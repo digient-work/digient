@@ -38,12 +38,14 @@ try {
         disk = content;
         return route.fulfill({ status: 200 });
       }
-      return route.fulfill({ json: { content: disk, size: Buffer.byteLength(disk), truncated: false, binary: false } });
+      return route.fulfill({ json: { content: disk, size: Buffer.byteLength(disk), truncated: false, binary: req.url().includes("report.xlsx") } });
     });
     await page.goto("http://localhost/");
     await page.addStyleTag({ content: css });
     await page.addScriptTag({ content: outputFiles[0].text });
     const button = name => page.getByRole("button", { name, exact: true });
+    await button("Edit").waitFor();
+    assert.equal(await button("Open With").count(), 0);
     await button("Edit").click();
     const editor = page.locator(".cm-content");
     await editor.waitFor();
@@ -99,7 +101,7 @@ try {
     await button("Saved").waitFor();
     await button("Redo").click();
     await rich.locator("strong").waitFor();
-    if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: "test-results/visual-" + width + ".png" });
+    if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: "test-results/visual-" + width + ".png", animations: "disabled" });
     await button("Split").click();
     await page.locator(".markdown-file-preview strong").waitFor();
     await editor.press("Control+Home");
@@ -220,6 +222,54 @@ try {
     await button("Save").click();
     await button("Saved").waitFor();
     assert.equal(disk, "const value = 1;\n// test");
+
+    await button("Close").click();
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "platform", { value: "Win32" });
+      window.calls = [];
+      window.__TAURI_INTERNALS__ = {
+        invoke: async (cmd, args) => {
+          if (cmd === "list_apps_for_file") return args.path.endsWith(".md") ? [] : [
+            { name: "Excel", path: "excel-id", isDefault: true },
+            { name: "LibreOffice", path: "office-id", isDefault: false },
+          ];
+          window.calls.push([cmd, args]);
+          return null;
+        },
+      };
+    });
+    await button("Binary").click();
+    const menu = button("Open With");
+    await menu.click();
+    const item = name => page.getByRole("menuitem", { name, exact: true });
+    await item("Excel (default)").waitFor();
+    assert.ok(await button("Edit").isDisabled());
+    const box = await page.getByRole("menu").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: "test-results/menu-" + width + ".png" });
+    await page.keyboard.press("Escape");
+    assert.ok(await menu.evaluate(el => document.activeElement === el));
+    for (const name of ["LibreOffice", "Other Application…", "Open Containing Folder", "Save As…"]) {
+      await menu.click();
+      await item(name).click();
+    }
+    await page.waitForFunction(() => window.calls.length === 4);
+    const calls = await page.evaluate(() => window.calls);
+    const path = "/project/report.xlsx";
+    assert.deepEqual(calls.slice(0, 3), [
+      ["open_path_with", { path, app: "office-id" }],
+      ["open_path_with", { path, app: "" }],
+      ["reveal_item_in_dir", { path }],
+    ]);
+    assert.equal(calls[3][0], "plugin:dialog|save");
+    assert.equal(calls[3][1].options.defaultPath, "report.xlsx");
+    await button("Markdown").click();
+    await menu.click();
+    await item("Open with default app").waitFor();
+    if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: "test-results/menu-md-" + width + ".png", animations: "disabled" });
+    assert.ok(await page.locator(".file-viewer-toolbar").evaluate(el => el.scrollWidth <= el.clientWidth));
+    await menu.click();
+    assert.equal(await page.getByRole("menu").count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
     console.log("File editor passed", width);

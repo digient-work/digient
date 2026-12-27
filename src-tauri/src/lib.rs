@@ -17,10 +17,14 @@ use std::os::windows::process::CommandExt as _;
 
 use tauri::{AppHandle, Emitter, Manager, RunEvent, Url};
 
+#[cfg(target_os = "linux")]
+mod linux_file_apps;
 mod logging;
 mod native_prefs;
 mod remote_workspace;
 mod shell;
+#[cfg(windows)]
+mod windows_file_apps;
 
 // Keep every application command out of remote webviews, independently of plugin ACLs.
 fn main_window_only<R: tauri::Runtime>(
@@ -512,10 +516,19 @@ fn open_path_with_app_macos(path: &Path, app: &Path) -> Result<(), String> {
     }
 }
 
-/// Applications that can open `path`, default first. Empty off macOS, where the
-/// UI offers no "Open With" menu yet.
+/// Applications registered for this file type, default first.
 #[tauri::command]
 async fn list_apps_for_file(path: String) -> Result<serde_json::Value, String> {
+    #[cfg(any(windows, target_os = "linux"))]
+    {
+        #[cfg(target_os = "linux")]
+        use linux_file_apps as apps;
+        #[cfg(windows)]
+        use windows_file_apps as apps;
+        return tauri::async_runtime::spawn_blocking(move || apps::list(Path::new(&path)))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     #[cfg(target_os = "macos")]
     {
         // osascript takes ~150ms; keep it off the IPC thread.
@@ -533,9 +546,28 @@ async fn list_apps_for_file(path: String) -> Result<serde_json::Value, String> {
     }
 }
 
-/// Opens `path` with the application bundle at `app` (Finder's "Open With").
+/// Open with a registered app or show the system application chooser.
 #[tauri::command]
-async fn open_path_with(path: String, app: String) -> Result<(), String> {
+async fn open_path_with(
+    window: tauri::WebviewWindow,
+    path: String,
+    app: String,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let parent = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
+        return tauri::async_runtime::spawn_blocking(move || {
+            windows_file_apps::open(Path::new(&path), &app, parent)
+        })
+        .await
+        .map_err(|error| error.to_string())?;
+    }
+    #[cfg(target_os = "linux")]
+    return tauri::async_runtime::spawn_blocking(move || linux_file_apps::open(window, path, app))
+        .await
+        .map_err(|error| error.to_string())?;
+    #[cfg(target_os = "macos")]
+    let _ = window;
     #[cfg(target_os = "macos")]
     {
         return tauri::async_runtime::spawn_blocking(move || {
@@ -548,7 +580,7 @@ async fn open_path_with(path: String, app: String) -> Result<(), String> {
     #[allow(unreachable_code)]
     {
         let _ = (path, app);
-        Err("Open With is only supported on macOS".into())
+        Err("Open With is unavailable on this platform".into())
     }
 }
 

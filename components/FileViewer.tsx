@@ -38,9 +38,7 @@ import { diffGapLabel, parseUnifiedPatch } from "@/lib/patch";
 import type { GitFileDiffResponse } from "@/lib/git-types";
 import { getFileIcon } from "./FileIcons";
 import { useI18n } from "@/hooks/useI18n";
-import { getDesktopPlatform } from "@/lib/desktop-window";
-import { revealLabelKey } from "@/lib/file-context-menu";
-import { appNotify } from "@/lib/notification-store";
+import { FileOpenMenu } from "./FileOpenMenu";
 import {
   resolveInitialFileDisplayMode,
   resolveInitialWrapLines,
@@ -331,56 +329,6 @@ function DownloadLink({ filePath, sourceSessionId }: { filePath: string; sourceS
   );
 }
 
-function DesktopPathActions({ filePath }: { filePath: string }) {
-  const { t } = useI18n();
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    void import("@/lib/desktop-native").then(({ isTauriDesktop }) => {
-      setDesktop(isTauriDesktop());
-    });
-  }, []);
-  if (!desktop) return null;
-
-  const openLabel = t("fileViewer.openDefaultApp");
-  const revealLabel = t(revealLabelKey(getDesktopPlatform()));
-  const run = (action: (nativeApi: typeof import("@/lib/desktop-native")) => Promise<void>) => {
-    import("@/lib/desktop-native").then(action).catch((error: unknown) => {
-      appNotify.error({
-        message: t("fileViewer.actionFailed", { error: error instanceof Error ? error.message : String(error) }),
-      });
-    });
-  };
-
-  return (
-    <>
-      <button
-        type="button"
-        title={openLabel}
-        aria-label={openLabel}
-        className="file-viewer-icon-button"
-        onClick={() => run(({ openPathNative }) => openPathNative(filePath))}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-          <polyline points="15 3 21 3 21 9" />
-          <line x1="10" y1="14" x2="21" y2="3" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        title={revealLabel}
-        aria-label={revealLabel}
-        className="file-viewer-icon-button"
-        onClick={() => run(({ revealItemInDirNative }) => revealItemInDirNative(filePath))}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-        </svg>
-      </button>
-    </>
-  );
-}
-
 function FileViewerToolbar({
   filePath,
   cwd,
@@ -418,7 +366,7 @@ function FileViewerToolbar({
       </span>
       <div className="file-viewer-controls">
         {children}
-        <DesktopPathActions filePath={filePath} />
+        <FileOpenMenu key={filePath} filePath={filePath} downloadUrl={getFileApiUrl(filePath, "download", sourceSessionId)} />
         <DownloadLink filePath={filePath} sourceSessionId={sourceSessionId} />
       </div>
     </div>
@@ -979,43 +927,8 @@ function VideoViewer({ filePath, cwd, sourceSessionId, watchEnabled = true }: Pr
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          padding: "4px 16px",
-          borderBottom: "var(--hairline) solid var(--border)",
-          fontSize: "var(--fs-micro)",
-          color: "var(--text-dim)",
-          background: "var(--bg)",
-          flexShrink: 0,
-        }}
-      >
-        <span style={{ fontFamily: "var(--font-mono)" }} title={filePath}>
-          {getRelativeFilePath(filePath, cwd)}
-        </span>
-        <span style={{ marginLeft: "auto" }}>{ext || "video"}</span>
-        {duration != null && <span>{formatDuration(duration)}</span>}
-        {size != null && <span>{formatSize(size)}</span>}
-        <span
-          title={watching ? t("i18n.liveSync") : t("i18n.notWatching")}
-          style={{ display: "flex", alignItems: "center", gap: 4, color: watching ? "var(--success)" : "var(--text-dim)" }}
-        >
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: "50%",
-              background: watching ? "var(--success)" : "var(--border)",
-              display: "inline-block",
-              boxShadow: watching ? "0 0 4px var(--success)" : "none",
-            }}
-          />
-          {watching ? "live" : "static"}
-        </span>
-        <DownloadLink filePath={filePath} sourceSessionId={sourceSessionId} />
-      </div>
+      <FileViewerToolbar filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} watching={watching}
+        metadata={[ext || "video", duration != null && formatDuration(duration), size != null && formatSize(size)].filter(Boolean).join(" · ")} />
       <div
         style={{
           flex: 1,
@@ -1787,6 +1700,7 @@ function TextFileViewer({
 
   if (!data && !isDeletedDiff) return null;
 
+  const showEdit = !!(onFileSaved && !openDraft && cwd && data && !isDeletedDiff);
   const restriction = cwd && data ? editRestriction(filePath, cwd, data) : "fileEdit.denied";
   const lines = sourceLines;
   const displayModes: DisplayMode[] = isDeletedDiff
@@ -1836,13 +1750,14 @@ function TextFileViewer({
         )}
 
         <div className="file-viewer-controls">
-          {onFileSaved && !openDraft && cwd && data && !isDeletedDiff && (
+          {showEdit && (
               <button type="button" className="file-viewer-mode-button"
                 disabled={!!restriction} title={restriction ? t(restriction) : undefined}
                 onClick={() => setDraft(filePath, { cwd, original: data.content, text: data.content })}>
                 {t("fileEdit.edit")}
               </button>
             )}
+          {!isDeletedDiff && <FileOpenMenu key={filePath} filePath={filePath} compact={showEdit} downloadUrl={getFileApiUrl(filePath, "download", sourceSessionId)} />}
           {displayModes.length > 1 && (
             <div className="file-viewer-mode-switch" aria-label={t("i18n.fileViewMode")}>
               {displayModes.map((mode) => {

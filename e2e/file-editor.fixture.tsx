@@ -9,6 +9,8 @@ function Fixture() {
   return <I18nProvider>
     <button onClick={() => setOpen(!open)}>Switch tab</button>
     <button onClick={() => setName("script.ts")}>Code</button>
+    <button onClick={() => setName("example.md")}>Markdown</button>
+    <button onClick={() => setName("report.xlsx")}>Binary</button>
     <div style={{ height: "85vh" }}>
       {open && <FileViewer cwd="/project" aiModel={{ provider: "fixture", modelId: "editor" }} onFileSaved={() => {}} key={name} filePath={"/project/" + name} watchEnabled={false} />}
     </div>

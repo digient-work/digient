@@ -36,7 +36,7 @@ function clamp(value: number, max: number): number {
   return Math.max(VIEWPORT_MARGIN, Math.min(value, max));
 }
 
-function MenuPanel({
+export function MenuPanel({
   entries,
   place,
   panelRef,
@@ -69,7 +69,7 @@ function MenuPanel({
   }, [panelRef, place, entries]);
 
   useEffect(() => {
-    if (position && autoFocus) panelRef.current?.focus({ preventScroll: true });
+    if (position && autoFocus && !panelRef.current?.contains(document.activeElement)) panelRef.current?.focus({ preventScroll: true });
   }, [position, autoFocus, panelRef]);
 
 

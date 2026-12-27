@@ -206,15 +206,15 @@ export async function revealItemInDirNative(path: string): Promise<void> {
   await invoke("reveal_item_in_dir", { path });
 }
 
-/** An application that can open a given file (Finder's "Open With" list). */
+/** An application that can open a given file. */
 export type FileOpenApp = {
   name: string;
-  /** Absolute path of the `.app` bundle. */
+  /** Opaque system handler ID, or an application bundle path on macOS. */
   path: string;
   isDefault: boolean;
 };
 
-/** Applications that can open `path`, default first. Empty where the shell cannot tell (non-macOS). */
+/** Applications that can open `path`, default first. Empty where the shell cannot tell. */
 export async function listAppsForFileNative(path: string): Promise<FileOpenApp[]> {
   if (!isTauriDesktop()) return [];
   const { invoke } = await import("@tauri-apps/api/core");
@@ -222,7 +222,7 @@ export async function listAppsForFileNative(path: string): Promise<FileOpenApp[]
   return Array.isArray(apps) ? apps : [];
 }
 
-/** Open a local path with a specific application bundle. */
+/** Open a local path with a registered app. An empty ID requests the Windows/Linux chooser. */
 export async function openPathWithNative(path: string, appPath: string): Promise<void> {
   if (!isTauriDesktop()) {
     throw new Error("Open With is only available in the desktop app.");
