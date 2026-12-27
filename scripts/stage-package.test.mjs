@@ -1,11 +1,35 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, findStagedCopies, stageCompletePackage, stageResolvedClosure } from "./stage-package.mjs";
+import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, findStagedCopies, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
+
+test("macOS ships only the bundled Node's node-pty architecture, including after a traced copy", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "stage-pty-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, "source");
+  const dest = join(root, "staged");
+  for (const variant of ["darwin-arm64", "darwin-x64", "win32-x64"]) {
+    const dir = join(source, "prebuilds", variant);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "pty.node"), variant);
+    await writeFile(join(dir, "spawn-helper"), variant, { mode: 0o644 });
+  }
+  await stagePtyPrebuilds(source, dest, "win32", "x64");
+  const prebuilds = join(dest, "prebuilds");
+  assert.ok(existsSync(join(prebuilds, "win32-x64", "pty.node")));
+  for (const arch of ["arm64", "x64"]) {
+    await stagePtyPrebuilds(source, dest, "darwin", arch);
+    const variant = `darwin-${arch}`;
+    assert.deepEqual(await readdir(prebuilds), [variant]);
+    assert.equal(await readFile(join(prebuilds, variant, "pty.node"), "utf8"), variant);
+    const helper = await stat(join(prebuilds, variant, "spawn-helper"));
+    if (process.platform !== "win32") assert.equal(helper.mode & 0o777, 0o755);
+  }
+});
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "stage-package-"));

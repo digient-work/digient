@@ -1,6 +1,28 @@
 import { constants } from "node:fs";
-import { access, cp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { access, chmod, cp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+
+// node-pty resolves its native code using the bundled Node's platform and arch.
+// macOS can flag even unused Intel helpers inside an Apple Silicon application.
+export async function stagePtyPrebuilds(source, destination, platform = process.platform, arch = process.arch) {
+  const from = join(source, "prebuilds");
+  const to = join(destination, "prebuilds");
+  try {
+    await access(from, constants.R_OK);
+  } catch (error) {
+    if (error.code === "ENOENT") return; // Built from source.
+    throw error;
+  }
+  if (platform !== "darwin") {
+    await cp(from, to, { recursive: true, force: true });
+    return;
+  }
+  const variant = `darwin-${arch}`;
+  // Replace any prebuilds already present in Next's traced output.
+  await rm(to, { recursive: true, force: true });
+  await cp(join(from, variant), join(to, variant), { recursive: true });
+  await chmod(join(to, variant, "spawn-helper"), 0o755);
+}
 
 /** Package directories directly under a node_modules dir, resolving @scope/name. */
 export async function listPackageDirs(nodeModulesDir) {

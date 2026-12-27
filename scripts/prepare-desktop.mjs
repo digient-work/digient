@@ -8,7 +8,7 @@ import { desktopTargetTriple } from "./desktop-platform.mjs";
 import { assertPayloadClean, findLocalConfigDirs, pruneLocalConfig } from "./packaged-payload.mjs";
 import { piPackageDirNames } from "./pi-packages.mjs";
 import { switchSdkToBundle } from "./sdk-bundle.mjs";
-import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, stageCompletePackage, stageResolvedClosure } from "./stage-package.mjs";
+import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const desktopBuildDir = join(rootDir, ".next-desktop");
@@ -210,35 +210,13 @@ async function assembleServer() {
 
   // node-pty loads its native binding through a runtime-computed path
   // (`prebuilds/${platform}-${arch}/*.node`), which Next's file tracer cannot
-  // follow — the standalone output ships only lib/ and package.json. Copy the
-  // full prebuilds tree (one signed build serves every platform it supports)
-  // and restore the executable bit macOS strips from spawn-helper.
+  // follow. Stage the binding for the bundled Node runtime.
   const ptySource = join(rootDir, "node_modules", "node-pty");
   const ptyDestination = join(serverResourcesDir, "node_modules", "node-pty");
   // Windows starts its output worker and console-list helper by computed path.
   // The tracer omits both; copying native prebuilds alone still exits with -1.
   await cp(join(ptySource, "lib"), join(ptyDestination, "lib"), { recursive: true, force: true });
-  const ptyPrebuildsSource = join(ptySource, "prebuilds");
-  let ptyPrebuildsPresent = false;
-  try {
-    await access(ptyPrebuildsSource, constants.R_OK);
-    ptyPrebuildsPresent = true;
-  } catch {
-    // node-pty without prebuilds (source build) — nothing to copy.
-  }
-  if (ptyPrebuildsPresent) {
-    await cp(ptyPrebuildsSource, join(ptyDestination, "prebuilds"), { recursive: true, force: true });
-    // macOS strips the executable bit from spawn-helper in every published
-    // prebuild (fix once upstream preserves it). Fix all darwin variants so a
-    // staged build works on either host architecture.
-    for (const variant of ["darwin-arm64", "darwin-x64"]) {
-      try {
-        await chmod(join(ptyDestination, "prebuilds", variant, "spawn-helper"), 0o755);
-      } catch {
-        // variant not present in this checkout — nothing to fix.
-      }
-    }
-  }
+  await stagePtyPrebuilds(ptySource, ptyDestination);
 
   // Next's file tracer drops files that a package loads through runtime
   // `require` / `import.meta.resolve`, so jiti and quickjs-wasi arrive

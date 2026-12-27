@@ -260,12 +260,10 @@ test("the Windows debug workflow cannot release or sign anything", async () => {
 
 test("desktop staging ships node-pty native prebuilds with executable helpers", async () => {
   const prepareSource = await readText(new URL("./prepare-desktop.mjs", import.meta.url), "utf8");
-  // Next's tracer cannot follow node-pty's runtime-computed prebuilds path;
-  // staging must copy the tree and fix the macOS spawn-helper bits for both
-  // darwin variants (a staged build may run on either architecture).
+  // The staging helper's architecture selection and permissions are exercised
+  // with both macOS targets in stage-package.test.mjs.
   assert.match(prepareSource, /node_modules", "node-pty"\)/);
-  assert.match(prepareSource, /\["darwin-arm64", "darwin-x64"\]/);
-  assert.match(prepareSource, /chmod\(join\(ptyDestination, "prebuilds", variant, "spawn-helper"\), 0o755\)/);
+  assert.match(prepareSource, /await stagePtyPrebuilds\(ptySource, ptyDestination\)/);
 });
 
 test("desktop staging ships the Amazon Bedrock SDK the file tracer cannot see", async () => {
