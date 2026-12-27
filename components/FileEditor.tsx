@@ -1,4 +1,7 @@
 "use client";
+import { isolateHistory } from "@codemirror/commands";
+import { FileAiPanel } from "./FileAiPanel";
+import type { FileAiModel, FileAiSelection } from "@/lib/file-ai";
 
 import { MarkdownVisualEditor } from "./MarkdownVisualEditor";
 import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
@@ -15,6 +18,7 @@ import { getFileName } from "@/lib/file-paths";
 import { changeText, closeDraft, dirty, saveDraft, type FileDraft } from "./file-edit-drafts";
 
 interface Props {
+  aiModel?: FileAiModel | null;
   path: string;
   url: string;
   draft: FileDraft;
@@ -24,10 +28,12 @@ interface Props {
   changed: boolean;
 }
 
-export default function FileEditor({ path, url, draft, preview, imageUrl, refresh, changed }: Props) {
+export default function FileEditor({ aiModel, path, url, draft, preview, imageUrl, refresh, changed }: Props) {
   const { t } = useI18n();
   const { isDark } = useTheme();
   const [mode, setMode] = useState<"source" | "visual" | "split" | "preview">("source");
+  const [selection, setSelection] = useState<FileAiSelection | null>(null);
+  const [aiHint, setAiHint] = useState(false);
   const deferredPreview = useDeferredValue(preview);
   const showSource = mode === "source" || mode === "split";
   const showPreview = mode === "preview" || mode === "split";
@@ -51,6 +57,24 @@ export default function FileEditor({ path, url, draft, preview, imageUrl, refres
         EditorView.lineWrapping,
         EditorView.updateListener.of(update => {
           if (update.docChanged) changeText(path, bom + endings.serialize(update.state));
+          if (!update.selectionSet && !update.docChanged) return;
+          const { doc, selection } = update.state;
+          const { from, to } = selection.main;
+          const text = doc.sliceString(from, to);
+          const valid = () => view.current === editor && editor.state.doc === doc;
+          setSelection(selection.ranges.length !== 1 || !text.trim() ? null : {
+            text, valid,
+            replace(insert) {
+              if (!valid()) return false;
+              editor.dispatch({
+                changes: { from, to, insert },
+                selection: { anchor: from + insert.length },
+                annotations: isolateHistory.of("full"), scrollIntoView: true,
+              });
+              editor.focus();
+              return true;
+            },
+          });
         }),
       ],
     });
@@ -96,6 +120,10 @@ export default function FileEditor({ path, url, draft, preview, imageUrl, refres
     }}>
       <div className="file-viewer-toolbar">
         <span className="file-viewer-path" title={path}>{modified && "● "}{getFileName(path)}</span>
+        {aiModel !== undefined && mode !== "preview" && (
+          <button type="button" className="file-viewer-mode-button" title={t("fileAi.label")}
+            aria-label={t("fileAi.label")} onClick={() => setAiHint(value => !value)}>✦ AI</button>
+        )}
         <button className="file-viewer-mode-button" disabled={draft.saving} onClick={() => {
           if (closeDraft(path, t("fileEdit.discard"))) void refresh(false);
         }}>{t("i18n.close")}</button>
@@ -109,6 +137,7 @@ export default function FileEditor({ path, url, draft, preview, imageUrl, refres
           {(["source", "visual", "split", "preview"] as const).map(item => (
             <button type="button" className="file-viewer-mode-button" key={item}
               aria-pressed={mode === item} onClick={() => {
+                if (mode !== item && (mode === "visual" || item === "visual")) setSelection(null);
                 setMode(item);
                 if (item === "source" || item === "split") requestAnimationFrame(() => {
                   view.current?.requestMeasure();
@@ -122,11 +151,15 @@ export default function FileEditor({ path, url, draft, preview, imageUrl, refres
       </div>}
       {mode === "visual" && <MarkdownVisualEditor
         markdown={draft.text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")}
-        imageUrl={imageUrl} onChange={applyVisualEdit} />}
+        imageUrl={imageUrl} onChange={applyVisualEdit} onSelection={setSelection} />}
       <div className="markdown-panes" hidden={mode === "visual"} data-split={mode === "split"}>
         <div ref={parent} hidden={!showSource} className="workspace-editor-body" />
         {showPreview && <div className="workspace-editor-body" tabIndex={0}>{deferredPreview}</div>}
       </div>
+      {aiModel !== undefined && mode !== "preview" && (
+        <FileAiPanel key={JSON.stringify([mode === "visual", aiModel?.sessionId, aiModel?.provider, aiModel?.modelId])}
+          cwd={draft.cwd} model={aiModel} selection={selection} hint={aiHint} onClose={() => setAiHint(false)} />
+      )}
     </div>
   );
 }

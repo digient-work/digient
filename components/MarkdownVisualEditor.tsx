@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
+import type { FileAiSelection } from "@/lib/file-ai";
 import type { FormatAction } from "./markdown-visual";
 
 const icons = {
@@ -21,6 +22,7 @@ const controls = [
 
 interface Props {
   markdown: string;
+  onSelection: (selection: FileAiSelection | null) => void;
   imageUrl: (src: string) => string;
   onChange: (markdown: string) => void;
 }
@@ -42,7 +44,7 @@ export function MarkdownVisualEditor(props: Props) {
     void import("./markdown-visual").then(async ({ createVisualEditor }) => {
       if (signal.aborted) return;
       const action = await createVisualEditor(root, initial.markdown, initial.onChange,
-        setActive, initial.imageUrl, signal);
+        setActive, initial.imageUrl, signal, initial.onSelection);
       if (!signal.aborted) {
         run.current = action;
         setStatus("ready");

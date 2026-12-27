@@ -66,6 +66,16 @@ Session references grant no write access. The server compares original bytes aga
 immediately before renaming a sibling temporary file. A mismatch returns 409 and leaves the
 draft intact. Other processes do not share a lock with the editor.
 
+Project editors show AI actions for a selection. The composer supplies the model.
+`POST /api/models/edit-selection` checks the workspace and visible model scope,
+then makes one tool-free completion using the live model runtime or a standalone
+runtime for a dormant session. It sends the selection and instruction without
+the rest of the file or transcript. Asking returns text only. Accepting an edit
+checks that the editor still owns the same document snapshot and dispatches
+one undoable replacement. Only Save writes the file. Changing tabs or models
+drops the review and aborts the request. Tests cover the model call with an
+isolated loopback provider in `app/api/models/edit-selection/route.test.mjs`.
+
 Tests live in `lib/workspace-edit.test.mjs`, `app/api/files/upload-route.test.mjs` and
 `e2e/file-editor.mjs`.
 

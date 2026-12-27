@@ -1,4 +1,5 @@
 "use client";
+import type { FileAiModel } from "@/lib/file-ai";
 import dynamic from "next/dynamic";
 import { setDraft, useFileDraft } from "./file-edit-drafts";
 import { instanceUrl } from "../lib/workspace-scope";
@@ -59,6 +60,7 @@ interface Props {
   onAtMention?: (relativePath: string, isDir: boolean) => void;
   /** Only the project workbench opts into editing. */
   onFileSaved?: () => void;
+  aiModel?: FileAiModel | null;
   gitRefreshKey?: number;
   initialDisplayMode?: DisplayMode;
   /** PDF page to open on first render (`#page=N` from a markdown link). */
@@ -1179,6 +1181,7 @@ export function FileViewer({
   onAtMention,
   gitRefreshKey,
   onFileSaved,
+  aiModel,
   initialDisplayMode,
   initialState,
   initialPage,
@@ -1203,7 +1206,7 @@ export function FileViewer({
   if (isDocumentPreviewPath(filePath)) {
     return <DocumentViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} initialPage={initialPage} watchEnabled={watchEnabled} />;
   }
-  return <TextFileViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} onOpenFile={onOpenFile} onMentionLines={onMentionLines} onAtMention={onAtMention} gitRefreshKey={gitRefreshKey} onFileSaved={onFileSaved} initialDisplayMode={initialDisplayMode} initialLines={initialLines} initialState={initialState} onStateChange={onStateChange} watchEnabled={watchEnabled} />;
+  return <TextFileViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} onOpenFile={onOpenFile} onMentionLines={onMentionLines} onAtMention={onAtMention} gitRefreshKey={gitRefreshKey} onFileSaved={onFileSaved} aiModel={aiModel} initialDisplayMode={initialDisplayMode} initialLines={initialLines} initialState={initialState} onStateChange={onStateChange} watchEnabled={watchEnabled} />;
 }
 
 function editRestriction(filePath: string, cwd: string, data: FileData) {
@@ -1227,6 +1230,7 @@ function TextFileViewer({
   onAtMention,
   gitRefreshKey,
   onFileSaved,
+  aiModel,
   initialDisplayMode,
   initialLines,
   initialState,
@@ -1755,7 +1759,7 @@ function TextFileViewer({
   ) : undefined;
 
   if (draft && onFileSaved) {
-    return <FileEditor key={filePath} path={filePath} draft={draft} preview={markdownView} imageUrl={src => markdownImageUrl(markdownUrlTransform(src))}
+    return <FileEditor aiModel={aiModel} key={filePath} path={filePath} draft={draft} preview={markdownView} imageUrl={src => markdownImageUrl(markdownUrlTransform(src))}
       url={instanceUrl("/api/files/" + encodeFilePathForApi(filePath))}
       changed={Boolean(error || (data && data.content !== draft.original))}
       refresh={async (saved) => {

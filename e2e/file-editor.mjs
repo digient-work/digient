@@ -17,9 +17,21 @@ try {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     let disk = "\uFEFF# Title\r\nsecond\n";
-    await page.route("**/*", route => {
+    const requests = [];
+    let resume;
+    let signalPaused;
+    const paused = new Promise(resolve => { signalPaused = resolve; });
+    await page.route("**/*", async route => {
       const req = route.request();
       if (req.url().endsWith("/")) return route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="root"></div>' });
+      if (req.url().endsWith("/api/models/edit-selection")) {
+        const input = req.postDataJSON();
+        requests.push(input);
+        if (input.instruction === "Pause") {
+          await new Promise(resolve => { resume = resolve; signalPaused(); });
+        }
+        return route.fulfill({ json: { text: input.action === "ask" ? "An answer" : "Hello world" } });
+      }
       if (req.method() === "PUT") {
         const { original, content } = req.postDataJSON();
         if (disk !== original) return route.fulfill({ status: 409 });
@@ -121,6 +133,83 @@ try {
     assert.match(disk, /\[x\] \*\*Hello\*\*/);
     assert.ok(disk.endsWith("~~~ts\nconst x = 1;\r\n~~~\n"));
     assert.ok(await page.locator(".markdown-format-bar").evaluate(el => el.scrollWidth <= el.clientWidth));
+    await button("Close").click();
+    disk = "# Private header\n\n**Hello**\n";
+    await button("Switch tab").click();
+    await button("Switch tab").click();
+    await button("Edit").click();
+    await button("Visual").click();
+    await rich.locator("strong").click();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Shift+End");
+    await button("Polish").click();
+    assert.equal(requests.length, 0);
+    await button("Send to AI").click();
+    await page.locator(".file-ai ins").waitFor();
+    assert.equal(requests[0].selection, "Hello");
+    assert.equal(requests[0].modelId, "editor");
+    assert.ok(!JSON.stringify(requests[0]).includes("Private header"));
+    if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: "test-results/ai-" + width + ".png" });
+    await button("Reject").click();
+    await button("Saved").waitFor();
+    await button("Expand").click();
+    await button("Send to AI").click();
+    await button("Apply to draft").click();
+    await rich.locator("strong").filter({ hasText: "Hello world" }).waitFor();
+    assert.equal(disk, "# Private header\n\n**Hello**\n");
+    await button("Undo").click();
+    await button("Saved").waitFor();
+    await button("Split").click();
+    await editor.press("Control+Home");
+    await editor.press("Shift+End");
+    await button("Ask AI").click();
+    await page.getByRole("textbox", { name: "What would you like to know?" }).fill("Explain");
+    await button("Send to AI").click();
+    await page.getByText("An answer").waitFor();
+    assert.equal(await button("Apply to draft").count(), 0);
+    await page.locator(".file-ai").getByRole("button", { name: "Close" }).click();
+    await button("Custom edit").click();
+    await page.locator(".file-ai textarea").fill("Pause");
+    await button("Send to AI").click();
+    await Promise.race([paused, page.waitForTimeout(5000)]);
+    await button("Cancel").click();
+    resume();
+    await button("Custom edit").click();
+    await page.locator(".file-ai textarea").fill("Shorten");
+    await button("Send to AI").click();
+    await button("Apply to draft").waitFor();
+    await editor.press("End");
+    await page.keyboard.insertText("!");
+    assert.ok(await button("Apply to draft").isDisabled());
+    await button("Reject").click();
+    await editor.press("Control+Home");
+    await editor.press("Shift+End");
+    await button("Translate").click();
+    await page.locator(".file-ai textarea").fill("English");
+    await button("Send to AI").click();
+    await button("Apply to draft").click();
+    assert.equal(requests.at(-1).instruction, "English");
+    await button("Save").click();
+    await button("Saved").waitFor();
+    assert.equal(disk, "Hello world\n\n**Hello**\n");
+    await button("Close").click();
+    disk = "# Title\n\nKeep original\n\nOther content\n\nTail\n";
+    await button("Switch tab").click();
+    await button("Switch tab").click();
+    await button("Edit").click();
+    await button("Visual").click();
+    await rich.locator("p").first().waitFor();
+    await rich.evaluate(el => {
+      const paragraphs = el.querySelectorAll("p");
+      getSelection().setBaseAndExtent(paragraphs[0].firstChild, 5, paragraphs[1].firstChild, 5);
+    });
+    await button("Polish").click();
+    await button("Send to AI").click();
+    await button("Apply to draft").click();
+    assert.equal(requests.at(-1).selection, "original\n\nOther");
+    await button("Save").click();
+    await button("Saved").waitFor();
+    assert.equal(disk, "# Title\n\nKeep Hello world content\n\nTail\n");
     await button("Close").click();
     disk = "const value = 1;\n";
     await button("Code").click();

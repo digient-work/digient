@@ -10,7 +10,7 @@ function Fixture() {
     <button onClick={() => setOpen(!open)}>Switch tab</button>
     <button onClick={() => setName("script.ts")}>Code</button>
     <div style={{ height: "85vh" }}>
-      {open && <FileViewer cwd="/project" onFileSaved={() => {}} key={name} filePath={"/project/" + name} watchEnabled={false} />}
+      {open && <FileViewer cwd="/project" aiModel={{ provider: "fixture", modelId: "editor" }} onFileSaved={() => {}} key={name} filePath={"/project/" + name} watchEnabled={false} />}
     </div>
   </I18nProvider>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import type { FileAiModel } from "@/lib/file-ai";
 
 import { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -547,6 +548,7 @@ export function AppShell() {
     setSystemInfoLoading(false);
   }, []);
 
+  const [editorModel, setEditorModel] = useState<FileAiModel | null>(null);
   // Session stats (tokens + cost) — populated by ChatWindow, used by the stats panel and ring hover summary
   const [sessionStats, setSessionStats] = useState<SessionStatsInfo | null>(null);
   const [autoNameStatus, setAutoNameStatus] = useState<AutoNameStatus>({ kind: "idle" });
@@ -3300,6 +3302,7 @@ export function AppShell() {
               onSystemPromptChange={handleSystemPromptChange}
               onSystemToolsChange={handleSystemToolsChange}
               onSystemInfoLoaderChange={handleSystemInfoLoaderChange}
+              onEditorModelChange={setEditorModel}
               onSessionStatsChange={handleSessionStatsChange}
               onSessionStatsPanelOpen={openSessionStatsPanel}
               onOpenSettings={openSettingsSection}
@@ -3688,6 +3691,7 @@ export function AppShell() {
             <FileViewer
               key={`${activeFileTab.id}:${activeFileTab.viewerRevision ?? 0}`}
               filePath={activeFileTab.filePath}
+              aiModel={isChatWorkspaceActive ? undefined : editorModel}
               onFileSaved={() => setExplorerRefreshKey(k => k + 1)}
               cwd={workbenchCwd ?? undefined}
               sourceSessionId={activeFileTab.sourceSessionId}

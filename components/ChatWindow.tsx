@@ -1,4 +1,5 @@
 "use client";
+import type { FileAiModel } from "@/lib/file-ai";
 import { registerAbortHandler } from "@/hooks/useKeyboardShortcuts";
 import { useChatBackground } from "@/hooks/useChatBackground";
 import { chatBackgroundStyle } from "@/lib/chat-background";
@@ -88,6 +89,7 @@ interface Props {
   onSystemInfoLoaderChange?: (
     loader: ((kind: "system" | "tools" | "mcp") => Promise<void>) | null,
   ) => void;
+  onEditorModelChange?: (model: FileAiModel | null) => void;
   onSessionStatsChange?: (stats: SessionStatsInfo | null) => void;
   onSessionStatsPanelOpen?: () => void;
   /** Opens Settings on a section: a bare `/mcp` that pi's built-in MCP extension owns opens Settings › MCP. */
@@ -304,7 +306,7 @@ function ProcessDetailsGroup({ messageCount, toolCallCount, defaultExpanded = fa
   );
 }
 
-export function ChatWindow({ session, workspaceKind, searchTarget, onSearchTargetHandled, initialScrollPosition, onScrollPositionChange, sessionRunning, newSessionCwd, newSessionDraftKey, onAgentEnd, onSessionEnded, onAttentionNeeded, onSessionCreated, onSessionForked, modelsRefreshKey, workspaceUnavailable, onRecheckWorkspace, chatInputRef, onBranchDataChange, onSystemPromptChange, onSystemToolsChange, onSystemInfoLoaderChange, onSessionStatsChange, onSessionStatsPanelOpen, onOpenSettings, onOpenModelsConfig, onContextUsageChange, onOpenFile, onOpenSession, panel = false, onSideSession, onSelectProject, projectOptions, onProjectChange, onProjectFilesImported, quoteSelectionEnabled = true, conversationNavigatorEnabled = true, initialPrompt, onInitialPromptConsumed, soundEnabled = true, playDoneSound = () => {}, unlockAudio }: Props) {
+export function ChatWindow({ session, workspaceKind, searchTarget, onSearchTargetHandled, initialScrollPosition, onScrollPositionChange, sessionRunning, newSessionCwd, newSessionDraftKey, onAgentEnd, onSessionEnded, onAttentionNeeded, onSessionCreated, onSessionForked, modelsRefreshKey, workspaceUnavailable, onRecheckWorkspace, chatInputRef, onBranchDataChange, onSystemPromptChange, onSystemToolsChange, onSystemInfoLoaderChange, onEditorModelChange, onSessionStatsChange, onSessionStatsPanelOpen, onOpenSettings, onOpenModelsConfig, onContextUsageChange, onOpenFile, onOpenSession, panel = false, onSideSession, onSelectProject, projectOptions, onProjectChange, onProjectFilesImported, quoteSelectionEnabled = true, conversationNavigatorEnabled = true, initialPrompt, onInitialPromptConsumed, soundEnabled = true, playDoneSound = () => {}, unlockAudio }: Props) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
   const { background } = useChatBackground();
@@ -376,6 +378,15 @@ export function ChatWindow({ session, workspaceKind, searchTarget, onSearchTarge
     deferInitialScroll: Boolean(pendingScrollRestore),
     onScrollPositionChange,
   });
+  const editorProvider = displayModelValue?.provider;
+  const editorModelId = displayModelValue?.modelId;
+  useEffect(() => {
+    onEditorModelChange?.(editorProvider && editorModelId && !modelSwitching
+      ? { provider: editorProvider, modelId: editorModelId, sessionId: session?.id }
+      : null);
+    return () => onEditorModelChange?.(null);
+  }, [editorProvider, editorModelId, modelSwitching, session?.id, onEditorModelChange]);
+
   const extensionStatuses = useConnectionStatuses(pluginStatuses, t);
   const sessionBusy = agentRunning || bashRunning;
   // An extension's dialog or panel waits on the person. In pi's TUI it holds the

@@ -98,6 +98,7 @@
     "codemirror": "6.0.2",
     "croner": "^10.0.1",
     "diagrammatic": "0.0.4",
+    "diff": "8.0.4",
     "js-yaml": "^5.4.2",
     "jszip": "3.10.1",
     "mammoth": "^1.12.0",

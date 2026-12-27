@@ -1,6 +1,6 @@
 import {
   Editor, commandsCtx, defaultValueCtx, editorViewCtx, editorViewOptionsCtx,
-  preserveSourceCtx, rootCtx,
+  preserveSourceCtx, rootCtx, parserCtx, serializerCtx,
 } from "@milkdown/kit/core";
 import { history, undoCommand, redoCommand } from "@milkdown/kit/plugin/history";
 import {
@@ -9,7 +9,10 @@ import {
   toggleOrderedListCommand,
 } from "@milkdown/kit/preset/commonmark";
 import { gfm, getGfmFormat, taskCheckboxPlugin, toggleStrikethroughCommand, toggleTaskListCommand } from "@milkdown/kit/preset/gfm";
-import { Plugin } from "@milkdown/kit/prose/state";
+import type { FileAiSelection } from "@/lib/file-ai";
+import { Slice } from "@milkdown/kit/prose/model";
+import { closeHistory } from "@milkdown/kit/prose/history";
+import { Plugin, TextSelection } from "@milkdown/kit/prose/state";
 import { getMarkdown } from "@milkdown/kit/utils";
 import { parseFrontmatter } from "@/lib/frontmatter";
 
@@ -24,7 +27,7 @@ export type FormatAction = keyof typeof commands | "h1" | "h2" | "h3";
 export async function createVisualEditor(
   root: HTMLElement, markdown: string, onChange: (text: string) => void,
   onFormat: (active: FormatAction[]) => void, imageUrl: (src: string) => string,
-  signal: AbortSignal,
+  signal: AbortSignal, onSelection: (selection: FileAiSelection | null) => void,
 ) {
   const { rest } = parseFrontmatter(markdown);
   const prefix = markdown.slice(0, markdown.length - rest.length);
@@ -55,12 +58,57 @@ export async function createVisualEditor(
               const body = editor.action(getMarkdown());
               onChange(prefix + body);
             }
+            if (!view.state.selection.eq(previous.selection) || view.state.doc !== previous.doc) {
+              // Incomplete table/list fragments may not serialize as a
+              // standalone document. Keep normal editing available.
+              try { onSelection(captureSelection()); }
+              catch { onSelection(null); }
+            }
             updateFormat();
           },
         }),
       })],
     });
   }).use(commonmark).use(gfm).use(taskCheckboxPlugin).use(history);
+
+  function captureSelection(): FileAiSelection | null {
+    const view = editor.ctx.get(editorViewCtx);
+    const { doc, selection, schema } = view.state;
+    if (selection.empty || !(selection instanceof TextSelection)) return null;
+    const { from, to, $from, $to } = selection;
+    const slice = doc.slice(from, to);
+    const first = slice.content.firstChild;
+    // For one text run, leave its surrounding emphasis, link or code intact.
+    const plain = $from.sameParent($to) && slice.content.childCount === 1 && first?.isText;
+    const text = plain ? first.text! : editor.ctx.get(serializerCtx)(
+      schema.topNodeType.create(null, $from.sameParent($to)
+        ? schema.nodes.paragraph.create(null, slice.content) : slice.content)
+    ).replace(/\n$/, "");
+    if (!text.trim()) return null;
+    const valid = () => !signal.aborted && view.state.doc === doc;
+    return {
+      text, valid,
+      replace(value) {
+        if (!valid()) return false;
+        const tr = closeHistory(view.state.tr);
+        if (plain && (!value.includes("\n") || $from.parent.type.spec.code)) {
+          tr.replaceWith(from, to, schema.text(value, first.marks));
+        } else {
+          const parsed = editor.ctx.get(parserCtx)(value);
+          tr.replace(from, to, Slice.maxOpen(parsed.content));
+        }
+        if (!tr.docChanged) return false;
+        let outside = false;
+        tr.mapping.maps.forEach(map => map.forEach((start, end) => {
+          if (start < from || end > to) outside = true;
+        }));
+        if (outside) return false;
+        view.dispatch(tr.scrollIntoView());
+        view.focus();
+        return true;
+      },
+    };
+  }
 
   function updateFormat() {
     const f = editor.action(getGfmFormat);
