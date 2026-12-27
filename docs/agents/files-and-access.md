@@ -43,6 +43,23 @@ and the viewer's normal missing-file handling remain authoritative.
 ## File viewer watches (`components/FileViewer.tsx`)
 - Only the active file tab's viewer watches (`?type=watch&holder=<page id>`, one SSE stream; the holder only labels it in the Debug panel's connected pages), and only while the right panel is open and the page has not been hidden for `HIDDEN_PAGE_GRACE_MS` (30 s, `usePageHiddenFor()`): such a page lets go of it as of the selected session's idle stream ([sessions.md](sessions.md), #1283). A reconnect's `connected` loads the file again only when its version (`lib/file-version.ts`: size and mtime, from `type=meta`, a text `type=read` and the `change` events) differs from the one on screen, so coming back neither restarts playback, loses a PDF's place, nor drops a text file's Load more chunks, scroll and highlighting. The text viewer reads the git diff again regardless: a commit made meanwhile changes it, not the file. A file never shown yet is read as before.
 
+## Workspace editing (fork)
+
+The project panel opts into editing through `onFileSaved`. The Artifacts viewer stays read-only.
+CodeMirror loads when Edit opens. Only fully loaded UTF-8 text up to 256 KiB with LF or CRLF
+is editable. The editor keeps the BOM and line endings and previews Markdown from the draft.
+Drafts live in memory across tab switches. A watch update can warn about an external change
+but cannot replace the draft. Closing a dirty tab asks for confirmation.
+
+`PUT /api/files/[...path]` accepts JSON with `cwd`, `original` and `content`. The cwd must
+match an allowed root. Both the requested and resolved paths must stay under that workspace.
+Session references grant no write access. The server compares original bytes against disk
+immediately before renaming a sibling temporary file. A mismatch returns 409 and leaves the
+draft intact. Other processes do not share a lock with the editor.
+
+Tests live in `lib/workspace-edit.test.mjs`, `app/api/files/upload-route.test.mjs` and
+`e2e/file-editor.mjs`.
+
 ## Uploads and chat drops
 - The explorer's Upload button and a non-image file dropped onto the chat share one client, `uploadFiles()` (`lib/file-upload-client.ts`), and the one endpoint, `POST /api/files/<cwd>?type=upload`; never add a second write path for drops. The explorer asks `upload-check` first and lets the user replace or skip; a chat drop goes straight to `conflict=skip`, so it never replaces a file. It then inserts `@name` for every file the response lists as uploaded *or* skipped (a skipped name is a file already there, often the very file dragged out of the project) and says in a notice that the mention points to the existing file.
 - Dropped images still attach to the prompt, as the original bytes (up to `MAX_ATTACHED_IMAGE_BYTES`, 10MB): the browser never resizes or re-encodes them. pi resizes prompt images itself in `_normalizePromptImages()`, following `images.autoResize` and the model's `inputLimits.images.resize`; a canvas pass first (1024px / JPEG 0.85 before #1442) blurred text in scans and screenshots and ignored both settings. Folders are left out with a notice: the endpoint writes flat file names only (`validateUploadFileNames()`), and the browser cannot tell where a dropped file lives on disk, so the copy always lands in the cwd root.

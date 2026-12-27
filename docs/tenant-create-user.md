@@ -93,6 +93,9 @@ curl.exe -i https://liuhongtian.pi.liuhongtian.com:8443/api/web-auth
 | `pi-cursor-sdk` | 0.5.71 |
 | `billion-context` | 0.1.219 |
 | `@kismet2496/pi-feishu-bridge` | 1.1.1 |
+| `wait-input` | 1.0.0 |
+
+`npm:wait-input` 提供 `wait_input` 工具。模型需要补充信息时，可在支持交互的会话中分步提问。
 
 在远程工作区的插件管理页查看。扩展代码来自只读镜像，用户的设置和数据各自保存在独立卷中。已有同名 npm 配置会保留。首次配置记录在 `~/.pi/agent/.pi-default-extensions.json`，用户停用或卸载后，重启不会强制恢复。微信、飞书和 Cursor 等服务需要用户自行授权，预装不包含账号、密钥或模型文件。
 

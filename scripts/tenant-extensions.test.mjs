@@ -14,7 +14,8 @@ test("tenant defaults are installed once and respect personal package settings",
   const manifest = read(new URL("../deploy/tenants/extensions/package.json", import.meta.url));
   write(join(root, "package.json"), manifest);
   const names = Object.keys(manifest.dependencies);
-  assert.equal(names.length, 5);
+  assert.equal(names.length, 6);
+  assert.equal(manifest.dependencies["wait-input"], "1.0.0");
   for (const name of names) {
     const path = join(root, "node_modules", name);
     mkdirSync(path, { recursive: true });
@@ -30,6 +31,15 @@ test("tenant defaults are installed once and respect personal package settings",
   write(settings, { packages: [] });
   seedTenantExtensions(agent, root);
   assert.deepEqual(read(settings).packages, []);
+
+  // Existing users get only the newly introduced package on upgrade.
+  const marker = join(agent, ".pi-default-extensions.json");
+  const installed = read(marker);
+  delete installed["wait-input"];
+  write(marker, installed);
+  seedTenantExtensions(agent, root);
+  seedTenantExtensions(agent, root);
+  assert.deepEqual(read(settings).packages, ["npm:wait-input"]);
 
   const other = join(root, "other");
   mkdirSync(other);

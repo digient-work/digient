@@ -90,6 +90,13 @@ export function changeAccount(state, action, name) {
 export function composePlan(state, config = enterprise) {
   validateDomain(state.domain);
   const authority = publicAuthority(state);
+  const timezone = process.env.PI_TENANT_TZ?.trim() || "Asia/Shanghai";
+  // Use geographical names recognised by both Node and Linux zoneinfo.
+  if (!/^(?:UTC|[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+)$/.test(timezone)) {
+    throw new Error("PI_TENANT_TZ must be UTC or an IANA time zone");
+  }
+  try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
+  catch { throw new Error("Unknown PI_TENANT_TZ"); }
   const idleSeconds = process.env.PI_TENANT_IDLE_SECONDS ?? "1800";
   if (!/^\d+$/.test(idleSeconds) || !Number.isSafeInteger(Number(idleSeconds))) {
     throw new Error("PI_TENANT_IDLE_SECONDS must be a non-negative integer");
@@ -134,6 +141,7 @@ export function composePlan(state, config = enterprise) {
       volumes: [service + "-home:/home/node", service + "-work:/workspace"],
       environment: {
         HOME: "/home/node", PI_CODING_AGENT_DIR: "/home/node/.pi/agent",
+        TZ: timezone,
         PI_TENANT_WORKSPACE: "/workspace", PI_TENANT_IDLE_SECONDS: idleSeconds,
         NPM_CONFIG_PREFIX: "/home/node/.local", NPM_CONFIG_CACHE: "/home/node/.npm",
         PATH: "/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",

@@ -17,7 +17,7 @@ test.after(() => {
 });
 
 const jiti = createJiti(import.meta.url, { alias: { "@": process.cwd() }, interopDefault: true });
-const { POST } = await jiti.import("./[...path]/route.ts");
+const { POST, PUT } = await jiti.import("./[...path]/route.ts");
 const { encodeFilePathForApi } = await jiti.import("../../../lib/file-paths.ts");
 const { NextRequest } = await jiti.import("next/server");
 
@@ -146,4 +146,19 @@ test("an upload into .git, by any spelling Git reads as .git, is refused (#1867)
   assert.equal((await upload(directory, "overwrite", [".git"])).status, 400);
   assert.deepEqual(fs.readdirSync(hooks), []);
   assert.equal(fs.readFileSync(path.join(directory, ".git", "config"), "utf8"), "[core]\n");
+});
+
+test("editor PUT checks origin and media type, then rejects a stale save", async () => {
+  const { directory, destination } = fixture();
+  const encoded = encodeFilePathForApi(destination);
+  const save = (headers = {}) => PUT(new NextRequest("http://localhost/api/files/" + encoded, {
+    method: "PUT",
+    headers: { host: "localhost", origin: "http://localhost", "content-type": "application/json", ...headers },
+    body: JSON.stringify({ cwd: directory, original: "original contents", content: "edited" }),
+  }), { params: Promise.resolve({ path: encoded.split("/").map(decodeURIComponent) }) });
+  assert.equal((await save({ origin: "https://other.example" })).status, 403);
+  assert.equal((await save({ "content-type": "text/plain" })).status, 415);
+  assert.equal((await save()).status, 200);
+  assert.equal((await save()).status, 409);
+  assert.equal(fs.readFileSync(destination, "utf8"), "edited");
 });

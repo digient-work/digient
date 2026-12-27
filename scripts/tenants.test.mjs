@@ -119,3 +119,20 @@ test("existing deployments retain their host-managed HTTPS proxy", () => {
   state.https = "invalid";
   assert.throws(() => composePlan(state));
 });
+
+test("tenant timezone defaults to Shanghai, accepts overrides and rejects invalid zones", t => {
+  const old = process.env.PI_TENANT_TZ;
+  t.after(() => {
+    if (old === undefined) delete process.env.PI_TENANT_TZ;
+    else process.env.PI_TENANT_TZ = old;
+  });
+  delete process.env.PI_TENANT_TZ;
+  const state = pair();
+  assert.equal(composePlan(state).services["pi-alice"].environment.TZ, "Asia/Shanghai");
+  process.env.PI_TENANT_TZ = "Europe/London";
+  assert.equal(composePlan(state).services["pi-bob"].environment.TZ, "Europe/London");
+  for (const zone of ["Asia/Missing", "../etc", "+08:00"]) {
+    process.env.PI_TENANT_TZ = zone;
+    assert.throws(() => composePlan(state), /PI_TENANT_TZ/);
+  }
+});

@@ -32,6 +32,7 @@ import { LazyTerminalPanel as TerminalPanel, preloadTerminalPanel } from "./Lazy
 const FileViewer = dynamic(() => import("./FileViewer").then((m) => m.FileViewer), { ssr: false });
 const FileExplorer = dynamic(() => import("./FileExplorer").then((m) => m.FileExplorer), { ssr: false });
 const TasksView = dynamic(() => import("./tasks/TasksView").then((m) => m.TasksView), { ssr: false });
+import { closeDraft } from "./file-edit-drafts";
 import { openFileTab, saveFileViewerState } from "./file-tab-state";
 import { SettingsPanel } from "./SettingsPanel";
 import { AutoOpenArtifactsContext, useServerSwitch } from "./ServerSwitchSettingRow";
@@ -1939,6 +1940,8 @@ export function AppShell() {
   };
 
   const handleCloseFileTab = useCallback((tabId: string) => {
+    const file = fileTabs.find(tab => tab.id === tabId);
+    if (file && !closeDraft(file.filePath, translate("fileEdit.discard"))) return;
     if (tabId.startsWith("agent:")) {
       const sessionId = tabId.slice("agent:".length);
       const remaining = visibleSideTabs.filter((tab) => tab.sessionId !== sessionId);
@@ -1968,7 +1971,7 @@ export function AppShell() {
       const remaining = fileTabs.filter((t) => t.id !== tabId);
       return remaining.at(-1)?.id ?? panelTerminalTabs.at(-1)?.id ?? artifactTabs.at(-1)?.id ?? null;
     });
-  }, [fileTabs, terminalTabs, panelTerminalTabs, artifactTabs, visibleSideTabs]);
+  }, [fileTabs, terminalTabs, panelTerminalTabs, artifactTabs, visibleSideTabs, translate]);
 
   // An extension's ctx.shutdown() ended the session's runtime, as pi quits: leave it the
   // way a deleted session is left (the refreshed list shows whether its file remains).
@@ -3685,6 +3688,7 @@ export function AppShell() {
             <FileViewer
               key={`${activeFileTab.id}:${activeFileTab.viewerRevision ?? 0}`}
               filePath={activeFileTab.filePath}
+              onFileSaved={() => setExplorerRefreshKey(k => k + 1)}
               cwd={workbenchCwd ?? undefined}
               sourceSessionId={activeFileTab.sourceSessionId}
               gitRefreshKey={explorerRefreshKey}

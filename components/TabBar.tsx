@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dirty, useFileDraft } from "./file-edit-drafts";
 import { getFileIcon } from "./FileIcons";
 import { useI18n } from "@/hooks/useI18n";
 import type { FileLineRange } from "@/lib/file-links";
@@ -33,6 +34,11 @@ interface Props {
   onNewTerminal?: () => void;
   /** A2: drop `source` before or after `target`; tabs drag only when it is set. */
   onReorderTab?: (source: string, target: string, after: boolean) => void;
+}
+
+function DraftMarker({ path }: { path: string }) {
+  const draft = useFileDraft(path);
+  return draft && dirty(draft) ? "● " : null;
 }
 
 export function TabBar({ label = "Open files", tabs, activeTabId, onSelectTab, onCloseTab, onNewTerminal, onReorderTab }: Props) {
@@ -171,7 +177,7 @@ export function TabBar({ label = "Open files", tabs, activeTabId, onSelectTab, o
               ) : getFileIcon(tab.label, 13)}
             </span>
             <span className="file-tab-label" title={tab.filePath}>
-              {tab.label}
+              {!tab.kind && <DraftMarker path={tab.filePath} />}{tab.label}
             </span>
             <button
               className="file-tab-close"

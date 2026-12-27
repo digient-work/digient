@@ -1,0 +1,10 @@
+{
+  "name": "pi-review-marks",
+  "version": "0.1.0",
+  "description": "Branch-local message bookmarks and a project README shortcut for Pi",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "files": ["index.ts"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" }
+}

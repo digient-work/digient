@@ -21,6 +21,7 @@ PI_DOMAIN=pi.example.com
 PI_HTTPS=public
 PI_SELF_LIMIT=10
 PI_TENANT_IDLE_SECONDS=1800
+PI_TENANT_TZ=Asia/Shanghai
 ```
 
 配置 `*.pi.example.com` 的 DNS 指向服务器，或逐个配置 `accounts.pi.example.com` 和用户子域名。公网模式需要 TCP 80、443，Caddy 按实际启用的站点申请证书。开放注册前确认 DNS、证书签发额度、主机容量和网络访问策略。已有代理选 `external`，只在本机试用选 `local`。
@@ -50,6 +51,8 @@ ssh -N -L 127.0.0.1:30883:127.0.0.1:30883 admin@your-server
 ## 远程开发和空闲管理
 
 更新时请一并构建运行镜像、管理镜像并重新部署，选择没有运行任务的维护时段。新管理服务依赖运行镜像内的 `bin/tenant-runtime.mjs`。使用步骤见[远程开发说明](remote-workspaces.md#在远程工作区开发)。
+
+用户容器默认按 `Asia/Shanghai` 显示时间。可在 Compose 的 `.env` 中设置 `PI_TENANT_TZ` 为其他 IANA 时区或 `UTC`，重新创建管理容器后由它同步用户容器。现有定时任务明确指定的时区不会被覆盖，UTC 格式的日志时间戳也保持原样。
 
 每个账号的容器保留一个轻量 TCP 监听进程。启动时先运行 Pi，确保自动计划可以在用户登录前恢复。默认连续 1800 秒无客户端连接且 Pi 确认可安全释放时，关闭该账号的 Pi 工作进程。下一次实际请求会重新启动它，初次连接可能稍慢。容器仍显示运行中，持久卷、登录凭证和用户地址不变。将 `PI_TENANT_IDLE_SECONDS` 设为 `0` 可禁用自动休眠。
 

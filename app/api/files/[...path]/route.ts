@@ -20,6 +20,8 @@ import {
   getVideoMime,
 } from "@/lib/file-types";
 import { isCredentialPath } from "@/lib/credential-paths";
+import { chatWorkspaceDir, legacyChatWorkspaceDir } from "@/lib/chat-workspace";
+import { saveWorkspaceEdit } from "@/lib/workspace-edit";
 import { resolveDirentIsDirectory } from "@/lib/file-dirent";
 import { getFileTreeHiddenReasons } from "@/lib/file-tree-visibility";
 import { isFilePathReferencedBySession } from "@/lib/session-file-references";
@@ -181,6 +183,18 @@ async function allowLinkedDirectory(
 function parseUploadFileNames(value: unknown): string[] | null {
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) return null;
   return value;
+}
+
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  if (!isApiRequestAllowed(request)) return new NextResponse(null, { status: 403 });
+  if (!hasJsonContentType(request)) return new NextResponse(null, { status: 415 });
+  const status = saveWorkspaceEdit(
+    filePathFromApiSegments((await params).path),
+    await request.json().catch(() => null),
+    await getAllowedFileRoots(),
+    new Set([chatWorkspaceDir(), legacyChatWorkspaceDir()]),
+  );
+  return new NextResponse(null, { status });
 }
 
 export async function POST(

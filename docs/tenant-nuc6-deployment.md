@@ -254,3 +254,10 @@ docker compose exec -T admin node scripts/tenants.mjs status
 ```
 
 如需重新切回本次版本，将命令中的 `pre-unified-20261226` 换为 `unified-20261226`。回退后应再次检查公网登录和三个用户实例的健康状态。
+
+## 9. 2026-12-27 用户容器时区与 wait-input
+
+- 管理和运行镜像已切换至 `wait-input-20261227`，原镜像保留为 `pre-wait-input-20261227`。网关镜像及 FRP 配置不变。用户容器由管理服务注入 `TZ=Asia/Shanghai`，可用 `PI_TENANT_TZ` 覆盖。未修改已有定时任务明确指定的时区。
+- 三个用户实例均已重建并通过健康检查和公网登录验证。各实例系统与 Node.js 均显示 UTC+8，用户配置均仅登记一次 `npm:wait-input`，版本 1.0.0。独立容器验证了六个默认扩展加载及 `wait_input` 模拟提交。
+- 升级前已备份配置和七个卷。归档为 `/opt/pi-tenants/wait-input-20261227/state.tar.gz.gpg`，密钥仅 root 可读，位于 `/root/pi-tenants-wait-input-20261227.key`。原 Compose 配置为同一归档目录下的 `compose.before.yaml`。
+- 回退时先备份最新数据。旧运行镜像缺少新扩展目录，需同步处理各用户的扩展引用、npm 链接与初始化标记，避免悬空链接。不要直接套用第 8 节的镜像回退命令。

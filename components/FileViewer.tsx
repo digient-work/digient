@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+import { setDraft, useFileDraft } from "./file-edit-drafts";
 import { instanceUrl } from "../lib/workspace-scope";
 
 import { useEffect, useState, useRef, useCallback, useMemo, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -12,6 +14,7 @@ import { fileLanguage, prismLanguageName } from "@/lib/prism-languages";
 import { calmCodeTheme } from "@/lib/code-theme";
 import ReactMarkdown from "react-markdown";
 import {
+  TEXT_PREVIEW_MAX_BYTES,
   DOCX_PREVIEW_MAX_BYTES,
   getFileExt,
   isAudioPath,
@@ -54,6 +57,8 @@ interface Props {
   onMentionLines?: (relativePath: string, startLine: number, endLine: number) => void;
   /** Insert this file's relative path into the chat input (@ mention). */
   onAtMention?: (relativePath: string, isDir: boolean) => void;
+  /** Only the project workbench opts into editing. */
+  onFileSaved?: () => void;
   gitRefreshKey?: number;
   initialDisplayMode?: DisplayMode;
   /** PDF page to open on first render (`#page=N` from a markdown link). */
@@ -1173,6 +1178,7 @@ export function FileViewer({
   onMentionLines,
   onAtMention,
   gitRefreshKey,
+  onFileSaved,
   initialDisplayMode,
   initialState,
   initialPage,
@@ -1197,8 +1203,20 @@ export function FileViewer({
   if (isDocumentPreviewPath(filePath)) {
     return <DocumentViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} initialPage={initialPage} watchEnabled={watchEnabled} />;
   }
-  return <TextFileViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} onOpenFile={onOpenFile} onMentionLines={onMentionLines} onAtMention={onAtMention} gitRefreshKey={gitRefreshKey} initialDisplayMode={initialDisplayMode} initialLines={initialLines} initialState={initialState} onStateChange={onStateChange} watchEnabled={watchEnabled} />;
+  return <TextFileViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} onOpenFile={onOpenFile} onMentionLines={onMentionLines} onAtMention={onAtMention} gitRefreshKey={gitRefreshKey} onFileSaved={onFileSaved} initialDisplayMode={initialDisplayMode} initialLines={initialLines} initialState={initialState} onStateChange={onStateChange} watchEnabled={watchEnabled} />;
 }
+
+function editableText(filePath: string, cwd: string, data: FileData) {
+  if (data.binary || data.truncated || data.size > TEXT_PREVIEW_MAX_BYTES) return false;
+  const relative = getRelativeFilePath(filePath, cwd);
+  if (relative === filePath || /(^|[\\/])(\.git|git~1|\.\.)([\\/]|$)/i.test(relative)) return false;
+  // A lossy decode or mixed endings would silently rewrite untouched lines.
+  if (/[\0\uFFFD]/.test(data.content)) return false;
+  const rest = data.content.replaceAll("\r\n", "");
+  return !rest.includes("\r") && !(rest.includes("\n") && data.content.includes("\r\n"));
+}
+
+const FileEditor = dynamic(() => import("./FileEditor"), { ssr: false });
 
 function TextFileViewer({
   filePath,
@@ -1208,6 +1226,7 @@ function TextFileViewer({
   onMentionLines,
   onAtMention,
   gitRefreshKey,
+  onFileSaved,
   initialDisplayMode,
   initialLines,
   initialState,
@@ -1463,14 +1482,17 @@ function TextFileViewer({
   // API sends none, so code fences and this view share one table (#307).
   const language = data ? fileLanguage(filePath) : "text";
 
+  const openDraft = useFileDraft(filePath);
+  const draft = onFileSaved && openDraft?.cwd === cwd ? openDraft : undefined;
+  const markdownText = draft?.text ?? data?.content;
   const markdownPreview = useMemo(
-    () => (data && language === "markdown" ? normalizeDisplayMath(data.content) : ""),
-    [data, language],
+    () => (markdownText && language === "markdown" ? normalizeDisplayMath(markdownText) : ""),
+    [markdownText, language],
   );
 
   const frontmatter = useMemo(
-    () => (data && language === "markdown" ? parseFrontmatter(data.content) : null),
-    [data, language],
+    () => (markdownText && language === "markdown" ? parseFrontmatter(markdownText) : null),
+    [markdownText, language],
   );
 
   const viewerContent = data?.content ?? "";
@@ -1664,6 +1686,86 @@ function TextFileViewer({
     void fetchContent(filePath, data.nextOffset).finally(() => setLoadingMore(false));
   }, [data, error, fetchContent, filePath, loadingMore, targetLineLoaded]);
 
+  const markdownDirectory = getFileDirectory(filePath);
+  const markdownView = isMarkdown ? (
+    <div
+      className="markdown-body markdown-file-preview"
+      style={{ padding: "24px 32px" }}
+    >
+      {frontmatter?.data && <FrontmatterCard data={frontmatter.data} />}
+      <ReactMarkdown
+        remarkPlugins={markdownPreviewRemarkPlugins}
+        rehypePlugins={markdownPreviewRehypePlugins}
+        urlTransform={onOpenFile ? markdownUrlTransform : undefined}
+        components={{
+          code({ className, children, ...props }) {
+            const lang = className?.replace("language-", "").toLowerCase() ?? "";
+            const raw = String(children);
+            const isBlock = className?.includes("language-") || raw.includes("\n");
+            if (isBlock) {
+              if (lang === "mermaid") {
+                return <MermaidBlock code={raw.replace(/\n$/, "")} defaultPreview />;
+              }
+              return <CodeBlock code={raw.replace(/\n$/, "")} lang={lang} />;
+            }
+            return (
+              <code className={className} {...props}>
+                {children}
+              </code>
+            );
+          },
+          pre({ children }) {
+            // Render the code block directly — CodeBlock provides its own wrapping.
+            // For non-mermaid blocks, pass through to default pre rendering.
+            return <>{children}</>;
+          },
+          a({ href, children, ...props }) {
+            delete props.node;
+            const linkedFile = onOpenFile
+              ? resolveLocalFileLink(href, markdownDirectory, cwd ?? markdownDirectory)
+              : null;
+            if (!linkedFile || !onOpenFile) {
+              return <a href={href} {...props}>{children}</a>;
+            }
+
+            const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+              if (!shouldOpenLocalFileInApp(event)) return;
+              event.preventDefault();
+              onOpenFile(linkedFile.path, linkedFile.target);
+            };
+
+            return <a href={href} {...props} onClick={handleClick}>{children}</a>;
+          },
+          img({ src, alt, ...props }) {
+            delete props.node;
+            const imagePath = typeof src === "string"
+              ? resolveLocalFileHref(src, markdownDirectory, cwd ?? markdownDirectory)
+              : null;
+            const imageSrc = imagePath
+              ? getFileApiUrl(imagePath, "read", sourceSessionId)
+              : src;
+            // Dynamic local paths are served directly by the file API.
+            // eslint-disable-next-line @next/next/no-img-element
+            return <img src={imageSrc} alt={alt ?? ""} loading="lazy" {...props} />;
+          },
+        }}
+      >
+        {markdownPreview}
+      </ReactMarkdown>
+    </div>
+  ) : undefined;
+
+  if (draft && onFileSaved) {
+    return <FileEditor key={filePath} path={filePath} draft={draft} preview={markdownView}
+      url={instanceUrl("/api/files/" + encodeFilePathForApi(filePath))}
+      changed={Boolean(error || (data && data.content !== draft.original))}
+      refresh={async (saved) => {
+        if (saved) onFileSaved();
+        else void fetchGitDiff(filePath);
+        await fetchContent(filePath);
+      }} />;
+  }
+
   if (loading || (requestedInitialDisplayMode === "diff" && gitDiffLoading && !data)) {
     return (
       <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontSize: "var(--fs-body)" }}>
@@ -1682,7 +1784,6 @@ function TextFileViewer({
 
   if (!data && !isDeletedDiff) return null;
 
-  const markdownDirectory = getFileDirectory(filePath);
   const lines = sourceLines;
   const displayModes: DisplayMode[] = isDeletedDiff
     ? ["diff"]
@@ -1731,6 +1832,12 @@ function TextFileViewer({
         )}
 
         <div className="file-viewer-controls">
+          {onFileSaved && !openDraft && cwd && data && !isDeletedDiff && editableText(filePath, cwd, data) && (
+              <button type="button" className="file-viewer-mode-button"
+                onClick={() => setDraft(filePath, { cwd, original: data.content, text: data.content })}>
+                {t("fileEdit.edit")}
+              </button>
+            )}
           {displayModes.length > 1 && (
             <div className="file-viewer-mode-switch" aria-label={t("i18n.fileViewMode")}>
               {displayModes.map((mode) => {
@@ -1883,71 +1990,7 @@ function TextFileViewer({
             />
           )
         ) : isMarkdown && effectiveDisplayMode === "preview" ? (
-          <div
-            className="markdown-body markdown-file-preview"
-            style={{ padding: "24px 32px" }}
-          >
-            {frontmatter?.data && <FrontmatterCard data={frontmatter.data} />}
-            <ReactMarkdown
-              remarkPlugins={markdownPreviewRemarkPlugins}
-              rehypePlugins={markdownPreviewRehypePlugins}
-              urlTransform={onOpenFile ? markdownUrlTransform : undefined}
-              components={{
-                code({ className, children, ...props }) {
-                  const lang = className?.replace("language-", "").toLowerCase() ?? "";
-                  const raw = String(children);
-                  const isBlock = className?.includes("language-") || raw.includes("\n");
-                  if (isBlock) {
-                    if (lang === "mermaid") {
-                      return <MermaidBlock code={raw.replace(/\n$/, "")} defaultPreview />;
-                    }
-                    return <CodeBlock code={raw.replace(/\n$/, "")} lang={lang} />;
-                  }
-                  return (
-                    <code className={className} {...props}>
-                      {children}
-                    </code>
-                  );
-                },
-                pre({ children }) {
-                  // Render the code block directly — CodeBlock provides its own wrapping.
-                  // For non-mermaid blocks, pass through to default pre rendering.
-                  return <>{children}</>;
-                },
-                a({ href, children, ...props }) {
-                  delete props.node;
-                  const linkedFile = onOpenFile
-                    ? resolveLocalFileLink(href, markdownDirectory, cwd ?? markdownDirectory)
-                    : null;
-                  if (!linkedFile || !onOpenFile) {
-                    return <a href={href} {...props}>{children}</a>;
-                  }
-
-                  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-                    if (!shouldOpenLocalFileInApp(event)) return;
-                    event.preventDefault();
-                    onOpenFile(linkedFile.path, linkedFile.target);
-                  };
-
-                  return <a href={href} {...props} onClick={handleClick}>{children}</a>;
-                },
-                img({ src, alt, ...props }) {
-                  delete props.node;
-                  const imagePath = typeof src === "string"
-                    ? resolveLocalFileHref(src, markdownDirectory, cwd ?? markdownDirectory)
-                    : null;
-                  const imageSrc = imagePath
-                    ? getFileApiUrl(imagePath, "read", sourceSessionId)
-                    : src;
-                  // Dynamic local paths are served directly by the file API.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  return <img src={imageSrc} alt={alt ?? ""} loading="lazy" {...props} />;
-                },
-              }}
-            >
-              {markdownPreview}
-            </ReactMarkdown>
-          </div>
+          markdownView
         ) : isDelimitedTable && effectiveDisplayMode === "preview" ? (
           <DelimitedTable
             content={viewerContent}
