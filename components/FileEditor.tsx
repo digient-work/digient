@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { fileLineEndings } from "./file-line-endings";
 import { minimalSetup } from "codemirror";
 import { EditorView, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { Compartment } from "@codemirror/state";
@@ -35,16 +36,16 @@ export default function FileEditor({ path, url, draft, preview, refresh, changed
     const language = LanguageDescription.matchFilename(languages, getFileName(path));
     const syntax = new Compartment();
     const bom = initial.startsWith("\uFEFF") ? "\uFEFF" : "";
-    const newline = initial.match(/\r\n|\r|\n/)?.[0] ?? "\n";
+    const endings = fileLineEndings(initial);
     const editor = new EditorView({
       parent: parent.current!,
       doc: initial.slice(bom.length),
       extensions: [
-        minimalSetup, theme.of([]), syntax.of([]),
+        minimalSetup, endings.extension, theme.of([]), syntax.of([]),
         lineNumbers(), highlightActiveLine(),
         EditorView.lineWrapping,
         EditorView.updateListener.of(update => {
-          if (update.docChanged) changeText(path, bom + update.state.doc.sliceString(0, undefined, newline));
+          if (update.docChanged) changeText(path, bom + endings.serialize(update.state));
         }),
       ],
     });

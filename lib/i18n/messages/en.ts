@@ -1573,6 +1573,8 @@ export const enLocale: LocalePlugin = {
     "i18n.downloadFile": "Download file",
     "i18n.liveSync": "Live sync active",
     "i18n.notWatching": "Not watching",
+    "fileEdit.binary": "Binary file",
+    "fileEdit.encoding": "Unsupported encoding",
     "fileEdit.edit": "Edit",
     "fileEdit.discard": "Discard unsaved changes to this file?",
     "fileEdit.conflict": "File changed on disk. Copy your edits before closing and reopening the file.",

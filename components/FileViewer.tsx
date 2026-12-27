@@ -1206,14 +1206,14 @@ export function FileViewer({
   return <TextFileViewer filePath={filePath} cwd={cwd} sourceSessionId={sourceSessionId} onOpenFile={onOpenFile} onMentionLines={onMentionLines} onAtMention={onAtMention} gitRefreshKey={gitRefreshKey} onFileSaved={onFileSaved} initialDisplayMode={initialDisplayMode} initialLines={initialLines} initialState={initialState} onStateChange={onStateChange} watchEnabled={watchEnabled} />;
 }
 
-function editableText(filePath: string, cwd: string, data: FileData) {
-  if (data.binary || data.truncated || data.size > TEXT_PREVIEW_MAX_BYTES) return false;
+function editRestriction(filePath: string, cwd: string, data: FileData) {
+  if (data.binary) return "fileEdit.binary";
+  if (data.truncated || data.size > TEXT_PREVIEW_MAX_BYTES) return "fileEdit.large";
   const relative = getRelativeFilePath(filePath, cwd);
-  if (relative === filePath || /(^|[\\/])(\.git|git~1|\.\.)([\\/]|$)/i.test(relative)) return false;
-  // A lossy decode or mixed endings would silently rewrite untouched lines.
-  if (/[\0\uFFFD]/.test(data.content)) return false;
-  const rest = data.content.replaceAll("\r\n", "");
-  return !rest.includes("\r") && !(rest.includes("\n") && data.content.includes("\r\n"));
+  if (relative === filePath || /(^|[\\/])(\.git|git~1|\.\.)([\\/]|$)/i.test(relative)) return "fileEdit.denied";
+  // A lossy decode would silently rewrite untouched lines.
+  if (/[\0\uFFFD]/.test(data.content)) return "fileEdit.encoding";
+  return null;
 }
 
 const FileEditor = dynamic(() => import("./FileEditor"), { ssr: false });
@@ -1784,6 +1784,7 @@ function TextFileViewer({
 
   if (!data && !isDeletedDiff) return null;
 
+  const restriction = cwd && data ? editRestriction(filePath, cwd, data) : "fileEdit.denied";
   const lines = sourceLines;
   const displayModes: DisplayMode[] = isDeletedDiff
     ? ["diff"]
@@ -1832,8 +1833,9 @@ function TextFileViewer({
         )}
 
         <div className="file-viewer-controls">
-          {onFileSaved && !openDraft && cwd && data && !isDeletedDiff && editableText(filePath, cwd, data) && (
+          {onFileSaved && !openDraft && cwd && data && !isDeletedDiff && (
               <button type="button" className="file-viewer-mode-button"
+                disabled={!!restriction} title={restriction ? t(restriction) : undefined}
                 onClick={() => setDraft(filePath, { cwd, original: data.content, text: data.content })}>
                 {t("fileEdit.edit")}
               </button>

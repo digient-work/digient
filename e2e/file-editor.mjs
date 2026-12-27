@@ -15,7 +15,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 640 }, locale: "en-US", colorScheme: width === 320 ? "dark" : "light" });
     page.setDefaultTimeout(5000);
     page.on("pageerror", e => console.error(e));
-    let disk = "\uFEFF# Title\r\n";
+    let disk = "\uFEFF# Title\r\nsecond\n";
     await page.route("**/*", route => {
       const req = route.request();
       if (req.url().endsWith("/")) return route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' });
@@ -34,6 +34,10 @@ try {
     await button("Edit").click();
     const editor = page.locator(".cm-content");
     await editor.waitFor();
+    await page.keyboard.press("Control+Home");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+z");
     await page.keyboard.press("Control+End");
     await page.keyboard.insertText("中文");
     await page.keyboard.press("Control+z");
@@ -49,7 +53,7 @@ try {
     assert.ok((await editor.innerText()).includes("中文"));
     await editor.press("Control+s");
     await button("Saved").waitFor();
-    assert.equal(disk, "\uFEFF# Title\r\n中文");
+    assert.equal(disk, "\uFEFF# Title\r\nsecond\n中文");
     assert.ok(await page.locator(".workspace-editor .file-viewer-toolbar").evaluate(el => el.scrollWidth <= el.clientWidth));
     await editor.press("End");
     await page.keyboard.insertText("draft");

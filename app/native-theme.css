@@ -12584,6 +12584,7 @@ html.dark .artifacts-thumb[data-tone="data"] { --tone: #4fc1d6; }
   color: var(--text);
 }
 .workspace-editor .file-viewer-mode-button { min-height: 32px; padding: 0 6px; }
+.file-viewer-controls > .file-viewer-mode-button:disabled,
 .workspace-editor .file-viewer-mode-button:disabled { opacity: .65; cursor: default; }
 .workspace-editor [role="alert"] {
   padding: 8px 14px;

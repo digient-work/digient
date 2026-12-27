@@ -1573,6 +1573,8 @@ export const zhTWLocale: LocalePlugin = {
     "i18n.downloadFile": "下載檔案",
     "i18n.liveSync": "即時同步已啟用",
     "i18n.notWatching": "未監看",
+    "fileEdit.binary": "二進位唯讀",
+    "fileEdit.encoding": "編碼唯讀",
     "fileEdit.edit": "編輯",
     "fileEdit.discard": "放棄此檔案尚未儲存的修改？",
     "fileEdit.conflict": "磁碟檔案已變更。請先複製修改內容，再關閉編輯器並重新開啟檔案。",

@@ -46,7 +46,7 @@ and the viewer's normal missing-file handling remain authoritative.
 ## Workspace editing (fork)
 
 The project panel opts into editing through `onFileSaved`. The Artifacts viewer stays read-only.
-CodeMirror loads when Edit opens. Only fully loaded UTF-8 text up to 256 KiB with LF or CRLF
+CodeMirror loads when Edit opens. Only fully loaded UTF-8 text up to 256 KiB with uniform or mixed line endings
 is editable. The editor keeps the BOM and line endings and previews Markdown from the draft.
 Drafts live in memory across tab switches. A watch update can warn about an external change
 but cannot replace the draft. Closing a dirty tab asks for confirmation.
