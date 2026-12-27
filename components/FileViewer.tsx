@@ -1687,6 +1687,10 @@ function TextFileViewer({
   }, [data, error, fetchContent, filePath, loadingMore, targetLineLoaded]);
 
   const markdownDirectory = getFileDirectory(filePath);
+  const markdownImageUrl = (src: string) => {
+    const local = resolveLocalFileHref(src, markdownDirectory, cwd ?? markdownDirectory);
+    return local ? getFileApiUrl(local, "read", sourceSessionId) : src;
+  };
   const markdownView = isMarkdown ? (
     <div
       className="markdown-body markdown-file-preview"
@@ -1738,12 +1742,7 @@ function TextFileViewer({
           },
           img({ src, alt, ...props }) {
             delete props.node;
-            const imagePath = typeof src === "string"
-              ? resolveLocalFileHref(src, markdownDirectory, cwd ?? markdownDirectory)
-              : null;
-            const imageSrc = imagePath
-              ? getFileApiUrl(imagePath, "read", sourceSessionId)
-              : src;
+            const imageSrc = typeof src === "string" ? markdownImageUrl(src) : src;
             // Dynamic local paths are served directly by the file API.
             // eslint-disable-next-line @next/next/no-img-element
             return <img src={imageSrc} alt={alt ?? ""} loading="lazy" {...props} />;
@@ -1756,7 +1755,7 @@ function TextFileViewer({
   ) : undefined;
 
   if (draft && onFileSaved) {
-    return <FileEditor key={filePath} path={filePath} draft={draft} preview={markdownView}
+    return <FileEditor key={filePath} path={filePath} draft={draft} preview={markdownView} imageUrl={src => markdownImageUrl(markdownUrlTransform(src))}
       url={instanceUrl("/api/files/" + encodeFilePathForApi(filePath))}
       changed={Boolean(error || (data && data.content !== draft.original))}
       refresh={async (saved) => {

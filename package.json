@@ -83,6 +83,7 @@
     "@earendil-works/pi-telemetry": "1.10.0",
     "@earendil-works/pi-tui": "1.10.0",
     "@hyzyla/pdfium": "3.0.1",
+    "@milkdown/kit": "7.27.0",
     "@radix-ui/react-select": "^2.3.8",
     "@tauri-apps/api": "^2.12.1",
     "@tauri-apps/plugin-autostart": "^2.7.0",

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MarkdownVisualEditor } from "./MarkdownVisualEditor";
+import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { fileLineEndings } from "./file-line-endings";
 import { minimalSetup } from "codemirror";
 import { EditorView, lineNumbers, highlightActiveLine } from "@codemirror/view";
@@ -18,14 +19,18 @@ interface Props {
   url: string;
   draft: FileDraft;
   preview?: ReactNode;
+  imageUrl: (src: string) => string;
   refresh: (saved: boolean) => Promise<void>;
   changed: boolean;
 }
 
-export default function FileEditor({ path, url, draft, preview, refresh, changed }: Props) {
+export default function FileEditor({ path, url, draft, preview, imageUrl, refresh, changed }: Props) {
   const { t } = useI18n();
   const { isDark } = useTheme();
-  const [showPreview, setShowPreview] = useState(false);
+  const [mode, setMode] = useState<"source" | "visual" | "split" | "preview">("source");
+  const deferredPreview = useDeferredValue(preview);
+  const showSource = mode === "source" || mode === "split";
+  const showPreview = mode === "preview" || mode === "split";
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const [theme] = useState(() => new Compartment());
@@ -61,6 +66,21 @@ export default function FileEditor({ path, url, draft, preview, refresh, changed
     view.current?.dispatch({ effects: theme.reconfigure(isDark ? oneDark : []) });
   }, [isDark, theme]);
 
+  // Keep CodeMirror as the single draft writer so BOM, mixed line endings
+  // and source undo continue to work after a visual edit.
+  function applyVisualEdit(next: string) {
+    const editor = view.current;
+    if (!editor) return;
+    const previous = editor.state.doc.toString();
+    if (previous === next) return;
+    let from = 0;
+    while (from < previous.length && previous[from] === next[from]) from++;
+    let to = previous.length;
+    let end = next.length;
+    while (to > from && end > from && previous[to - 1] === next[end - 1]) { to--; end--; }
+    editor.dispatch({ changes: { from, to, insert: next.slice(from, end) } });
+  }
+
   async function save() {
     await saveDraft(path, url, () => refresh(true));
   }
@@ -76,10 +96,6 @@ export default function FileEditor({ path, url, draft, preview, refresh, changed
     }}>
       <div className="file-viewer-toolbar">
         <span className="file-viewer-path" title={path}>{modified && "● "}{getFileName(path)}</span>
-        {preview && <button className="file-viewer-mode-button" onClick={() => {
-          setShowPreview(!showPreview);
-          if (showPreview) requestAnimationFrame(() => view.current?.focus());
-        }}>{showPreview ? t("fileEdit.edit") : t("i18n.preview")}</button>}
         <button className="file-viewer-mode-button" disabled={draft.saving} onClick={() => {
           if (closeDraft(path, t("fileEdit.discard"))) void refresh(false);
         }}>{t("i18n.close")}</button>
@@ -88,8 +104,29 @@ export default function FileEditor({ path, url, draft, preview, refresh, changed
         </button>
       </div>
       {error && <div role="alert">{t(error)}</div>}
-      <div ref={parent} hidden={showPreview} className="workspace-editor-body" />
-      {showPreview && <div className="workspace-editor-body" tabIndex={0}>{preview}</div>}
+      {preview && <div className="markdown-modes">
+        <div className="file-viewer-mode-switch" role="group" aria-label={t("i18n.fileViewMode")}>
+          {(["source", "visual", "split", "preview"] as const).map(item => (
+            <button type="button" className="file-viewer-mode-button" key={item}
+              aria-pressed={mode === item} onClick={() => {
+                setMode(item);
+                if (item === "source" || item === "split") requestAnimationFrame(() => {
+                  view.current?.requestMeasure();
+                  view.current?.focus();
+                });
+              }}>
+              {t(({ source: "i18n.source", visual: "fileEdit.visual", split: "fileEdit.split", preview: "i18n.preview" } as const)[item])}
+            </button>
+          ))}
+        </div>
+      </div>}
+      {mode === "visual" && <MarkdownVisualEditor
+        markdown={draft.text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")}
+        imageUrl={imageUrl} onChange={applyVisualEdit} />}
+      <div className="markdown-panes" hidden={mode === "visual"} data-split={mode === "split"}>
+        <div ref={parent} hidden={!showSource} className="workspace-editor-body" />
+        {showPreview && <div className="workspace-editor-body" tabIndex={0}>{deferredPreview}</div>}
+      </div>
     </div>
   );
 }

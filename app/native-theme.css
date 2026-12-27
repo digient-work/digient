@@ -12606,3 +12606,99 @@ html.dark .artifacts-thumb[data-tone="data"] { --tone: #4fc1d6; }
 @media (pointer: coarse) {
   .workspace-editor .file-viewer-mode-button { min-height: 44px; }
 }
+
+/* Markdown editing lives in a resizable panel, independent of viewport width. */
+.workspace-editor { container: workspace-editor / inline-size; }
+.workspace-editor .markdown-modes,
+.workspace-editor .markdown-format-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 6px 12px;
+  border-bottom: var(--hairline) solid var(--separator);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.workspace-editor .markdown-modes .file-viewer-mode-button { min-height: 28px; }
+.workspace-editor .markdown-format-bar { flex-wrap: wrap; gap: 2px; padding-block: 4px; }
+.markdown-format-bar button {
+  flex: none;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  font: var(--fw-medium) var(--fs-caption)/1 var(--font-ui);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.markdown-format-bar button:is(:nth-child(3), :nth-child(6), :nth-child(10)) { margin-inline-start: 7px; }
+.markdown-format-bar button:hover { background: var(--bg-hover); color: var(--text); }
+.markdown-format-bar button[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.markdown-format-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.workspace-editor > [role="status"] { padding: 12px; color: var(--text-dim); }
+.workspace-editor .markdown-panes:not([hidden]) { display: flex; flex: 1; min-height: 0; }
+.markdown-panes > .workspace-editor-body { min-width: 0; }
+.markdown-panes[data-split="true"] > :last-child { border-inline-start: var(--hairline) solid var(--separator); }
+.markdown-visual > div, .markdown-visual .milkdown { min-height: 100%; display: flex; flex-direction: column; }
+.markdown-visual .milkdown, .markdown-visual .ProseMirror { flex: 1; min-width: 0; }
+.markdown-visual .ProseMirror {
+  position: relative;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+  outline: none;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  caret-color: var(--accent);
+}
+.markdown-visual .ProseMirror h1 { font-size: 1.8em; }
+.markdown-visual .ProseMirror h2 { font-size: 1.45em; }
+.markdown-visual .ProseMirror pre {
+  white-space: pre-wrap;
+  padding: 12px 16px;
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--bg-hover);
+  font: var(--fs-body)/1.6 var(--font-mono);
+}
+.markdown-visual .ProseMirror pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.markdown-visual .ProseMirror li[data-item-type="task"] { list-style: none; }
+.markdown-visual .milkdown-task-checkbox {
+  position: absolute;
+  inset-inline-start: -1.35em;
+  top: .35em;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.markdown-visual .ProseMirror li { position: relative; }
+.markdown-visual .ProseMirror img { max-width: 100%; }
+.markdown-visual .ProseMirror .ProseMirror-selectednode { outline: 2px solid var(--accent); }
+.markdown-visual .ProseMirror [data-type="html"] { font-family: var(--font-mono); color: var(--text-muted); }
+.markdown-visual .ProseMirror .selectedCell { background: var(--bg-hover); }
+@container workspace-editor (max-width: 659px) {
+  .workspace-editor .markdown-panes { flex-direction: column; }
+  .markdown-panes[data-split="true"] > :last-child {
+    border-inline-start: none;
+    border-top: var(--hairline) solid var(--separator);
+  }
+  .markdown-visual .ProseMirror, .markdown-panes .markdown-file-preview { padding: 16px 18px 48px !important; }
+  .workspace-editor .markdown-modes { padding-inline: 6px; }
+  .workspace-editor .markdown-modes .file-viewer-mode-button { padding-inline: 6px; }
+}
+@media (pointer: coarse) {
+  .workspace-editor .markdown-modes .file-viewer-mode-button,
+  .markdown-format-bar button { min-width: 44px; min-height: 44px; }
+}

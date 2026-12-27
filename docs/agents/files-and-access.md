@@ -51,6 +51,15 @@ is editable. The editor keeps the BOM and line endings and previews Markdown fro
 Drafts live in memory across tab switches. A watch update can warn about an external change
 but cannot replace the draft. Closing a dirty tab asks for confirmation.
 
+For Markdown, Source is the default. Split keeps the same CodeMirror view next to the
+draft preview (stacked below 660 px of panel width). Visual loads Milkdown on demand
+with CommonMark, GFM, history and the task checkbox plugin. It edits the body only.
+Use Source or Split for YAML frontmatter, MDX and extensions outside those presets.
+Milkdown's `preserveSourceCtx` keeps unchanged blocks where possible. Changed blocks
+can use normalized Markdown. Each visual edit passes through CodeMirror as a minimal
+replacement so the existing line-ending map, draft, conflict checks and save path apply.
+Switching out of Visual destroys its local selection and undo history.
+
 `PUT /api/files/[...path]` accepts JSON with `cwd`, `original` and `content`. The cwd must
 match an allowed root. Both the requested and resolved paths must stay under that workspace.
 Session references grant no write access. The server compares original bytes against disk
