@@ -84,7 +84,7 @@
 - [ ] 注册域名 `digient.dev`（首选，开发者向）
 - [ ] 注册域名 `digient.app`
 - [x] 注册域名 `digient.work`
-- [x] 建 GitHub 组织 `digient-works`
+- [x] 建 GitHub 组织 `digient-work`
 - [x] CNIPA 商标检索（第 9 类 / 第 42 类）
 - [x] `.com` 不必等，现主已半死不活
 
