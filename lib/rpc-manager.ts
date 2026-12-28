@@ -3318,7 +3318,7 @@ export class AgentSessionWrapper {
       emit: (event) => this.emit(event as unknown as AgentEvent),
       startSession: async (id, file, cwd, options) => {
         if (file || !cwd || wechatNewSource.getStore() !== this.sessionId) return startRpcSession(id, file, cwd, options);
-        // The CLI tears down the old runtime. Pi Web keeps it alive, so stop
+        // The CLI tears down the old runtime. Digient Web keeps it alive, so stop
         // its poller explicitly after session_before_switch has allowed the move.
         if (this.isChat() || this.wechatMoving || !this.wechatConnection()) throw new Error("WeChat is no longer available");
         this.wechatMoving = true;
@@ -4374,7 +4374,7 @@ async function startUnlockedRpcSession(
       // Otherwise DO NOT pass a builtin-only allow-list: passing CODING_TOOL_NAMES
       // set allowedToolNames to coding builtins only, which filtered every
       // extension/package-provided tool (e.g. subagents, web access) out of the
-      // tool registry — so they were unavailable in Pi Web sessions even though the
+      // tool registry — so they were unavailable in Digient Web sessions even though the
       // `pi` CLI keeps them. Leaving the allow-list unset lets the SDK register all
       // tools (and activate extension tools); we narrow the ACTIVE set below.
       toolsOption = selectedToolNames.length === 0 ? [] : undefined;
@@ -4646,7 +4646,7 @@ async function startUnlockedRpcSession(
     // A pinned selection replaces only the coding tools of the SDK's initial loadout, which
     // already holds the extension tools pi activates on registration and whatever
     // `defaultTools` names (such as `+codemode`), so installed extensions stay usable in
-    // Pi Web just like in the `pi` CLI. A chat keeps `read` alone among the coding tools:
+    // Digient Web just like in the `pi` CLI. A chat keeps `read` alone among the coding tools:
     // its policy extension confines it to skill files, which is how a skill loads.
     if (!subagentResources && !chatOnly) {
       const initialToolNames = inner.getActiveToolNames();

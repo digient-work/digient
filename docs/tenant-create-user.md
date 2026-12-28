@@ -60,9 +60,9 @@ curl.exe -i https://liuhongtian.pi.liuhongtian.com:8443/api/web-auth
 
 `authenticated: false` 表示这次请求没有登录，符合预期。将**个人工作区地址**交给账号本人，通过安全渠道单独交付密码。不要发送管理员链接、SSH 私钥、服务器配置或其他用户的密码。交付后清理剪贴板和管理页面，回到终端一按 Ctrl+C 关闭隧道。关闭隧道不会停止远程工作区。
 
-## 4. 用户在 Pi Agent Desktop 首次登录
+## 4. 用户在 Digient Desktop 首次登录
 
-1. 打开 Pi Agent Desktop，进入「设置 → 远程工作区」。
+1. 打开 Digient Desktop，进入「设置 → 远程工作区」。
 2. 填写下表中的两项，点击「保存连接」，再点击该连接旁的「连接」。
 
    | 字段 | 示例 |

@@ -2,7 +2,7 @@
 
 在已有文本对话的项目会话里，输入 `/review-marks`，选一条消息加星。再次选择同一条即可取消。状态栏显示当前分支的书签数。
 
-在 pi-agent-desktop 仓库根目录运行以下命令。使用与桌面服务相同的用户和 Pi 配置目录，保留样例目录。
+在 digient-desktop 仓库根目录运行以下命令。使用与桌面服务相同的用户和 Pi 配置目录，保留样例目录。
 
 ```sh
 pi install ./examples/pi-review-marks

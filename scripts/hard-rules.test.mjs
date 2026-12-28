@@ -83,7 +83,7 @@ const unsafeSandbox = (value) => /allow-scripts/.test(value) && /allow-same-orig
 
 test("no iframe anywhere combines allow-scripts with allow-same-origin", () => {
   // Together they let previewed content run with the app's origin: its scripts
-  // could call the Pi Web API and run commands through the agent. A scripted
+  // could call the Digient Web API and run commands through the agent. A scripted
   // preview gets an opaque origin; a same-origin one gets no scripts.
   const offenders = ["lib", "hooks", "components", "app"]
     .flatMap(sourceFiles)

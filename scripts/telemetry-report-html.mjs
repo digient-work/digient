@@ -340,7 +340,7 @@ function page(body, title) {
 }
 
 export function renderReportHtml(model, { source = "" } = {}) {
-  const title = "Pi Agent 使用报表";
+  const title = "Digient Web 使用报表";
   if (model.empty) {
     return page(`<h1>${title}</h1><section class="empty"><p>还没有收到任何上报数据。</p>
       <p class="muted small">新版本发布后，用户使用的第二天才会出现第一批数据。${source ? `数据目录：${escapeHtml(source)}` : ""}</p></section>`, title);

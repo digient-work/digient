@@ -100,7 +100,7 @@ jobs:
             echo "::error::label must match ^[A-Za-z0-9._-]{1,40}$"
             exit 1
           fi
-          base="$(node -p "require('./src-tauri/pi-agent-desktop-package.json').version")"
+          base="$(node -p "require('./src-tauri/digient-desktop-package.json').version")"
           echo "value=${base}-${LABEL}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare packaged Next.js server
@@ -111,7 +111,7 @@ jobs:
       - name: Check the bundled Node architecture
         if: runner.os == 'macOS'
         run: |
-          archs="$(lipo -archs "src-tauri/resources/Pi Agent Server.app/Contents/MacOS/node")"
+          archs="$(lipo -archs "src-tauri/resources/Digient Web.app/Contents/MacOS/node")"
           echo "Bundled Node: $archs"
           test "$archs" = "${{ matrix.mac_arch }}"
 
@@ -133,7 +133,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: pi-agent-${{ steps.version.outputs.value }}-${{ matrix.target }}
+          name: digient-${{ steps.version.outputs.value }}-${{ matrix.target }}
           path: |
             src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
             src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb

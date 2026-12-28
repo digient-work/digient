@@ -1,4 +1,6 @@
-# Ownership boundaries
+# Historical ownership boundaries
+
+> This document records the pre-migration fork. Digient Works maintains Desktop and Web independently. See [current release procedures](release.md) and [Pi SDK maintenance](fork-sync.zh-CN.md).
 
 This repository is a fork of [`agegr/pi-web`](https://github.com/agegr/pi-web) that
 packages it, together with the [`earendil-works/pi`](https://github.com/earendil-works/pi)
@@ -19,8 +21,6 @@ set small and visible.
 [`scripts/fork-ownership.json`](../scripts/fork-ownership.json) is the single source of
 truth. It is consumed by:
 
-- `.github/workflows/component-updates.yml` — decides whether a component sync may push
-  to `main` unattended or must open a PR for review.
 - `scripts/fork-ownership.test.mjs` — fails if the manifest drifts from the tree.
 
 Update the manifest in the same commit that changes the boundary. Do not maintain a
@@ -200,7 +200,7 @@ Safe to edit freely; upstream never touches them. Full list in the manifest's
 
 ## Deliberate decisions that look like mistakes
 
-- **`package.json` is still named `@agegr/pi-web`.** This is intentional. Upstream
+- **`package.json` is still named `digient`.** This is intentional. Upstream
   edits its own name and version on every release; renaming the fork would produce a
   conflict in `package.json` on every single sync. The user-facing brand comes from
   `lib/branding.ts` and `src-tauri/tauri.conf.json` instead. (JSON has no comments,
@@ -215,38 +215,9 @@ Safe to edit freely; upstream never touches them. Full list in the manifest's
 - **`AGENTS.md` is an upstream file.** It does not mention Tauri and should not. Put
   desktop maintenance notes in `docs/` and, at most, leave a one-line pointer there.
 - **Local builds do not register the updater.** `src-tauri` reads the public key via
-  `option_env!`, so a build without `PI_AGENT_DESKTOP_UPDATER_PUBLIC_KEY` simply has no
+  `option_env!`, so a build without `DIGIENT_DESKTOP_UPDATER_PUBLIC_KEY` simply has no
   updater. Keep it that way — it prevents a local debug build from accepting update
   payloads.
-
-## What the component sync does
-
-`.github/workflows/component-updates.yml`, when dispatched manually (it has no schedule):
-
-1. Resolves the latest `pi` and `pi-web` releases; stops if neither moved.
-2. Skips if a review PR for this upstream tag is already open.
-3. **Classifies the incoming upstream changeset against the fork boundary, before
-   merging** — after the merge commit exists, the incoming changeset can no longer be
-   recovered with a plain diff. The gate is fail-closed: besides the manifest, the
-   classifier gets every file the fork changed since the upstream merge base
-   (`git diff --name-only <merge-base> HEAD`, passed as `--fork-touched`). An upstream
-   change to a registered file keeps that entry's risk; an upstream change to a
-   fork-touched file that is *not* registered counts as an overlap with risk `medium`
-   ("fork-modified upstream file not registered in fork-ownership.json"), so a stale
-   manifest asks for review instead of letting the change through. Tests, e2e scripts, docs and images that are
-   fork-touched but unregistered are reported at `low`: upstream edits its tests in
-   nearly every release, and none of them can change what the app ships. Called without the
-   list, the classifier assumes every changed file is fork-touched.
-4. Merges the upstream tag and updates the pi dependencies.
-5. Gates on `npm test` (including `components/*.test.mjs`), `tsc --noEmit`, `npm run lint`,
-   and a real standalone Next build.
-6. **No overlap** (upstream touched only files the fork never changed, or only
-   low-risk registered ones) → pushes to `main` and dispatches the signed release.
-   **Overlap at blocked risk** → pushes `sync/pi-web-<tag>` and opens a PR with the
-   boundary report. Merging that PR is what triggers the release.
-7. On failure, files or comments on a `component-sync-failure` issue.
-
-A merge conflict fails step 4 and nothing ships — that is the design.
 
 ## What is settled, and what is not
 

@@ -10,7 +10,9 @@
     "resources": [
       "resources/server",
       "resources/node",
-      "resources/component-versions.json"
+      "resources/component-versions.json",
+      "../LICENSE",
+      "../NOTICE.md"
     ],
     "linux": {
       "deb": {

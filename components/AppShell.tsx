@@ -62,7 +62,7 @@ import { DomContextMenuHost } from "./DomContextMenuHost";
 import { getFileName } from "@/lib/file-paths";
 import { isPathInside } from "@/lib/file-links";
 import { buildAtMentionText, buildFileAtMentionsText, buildFileLineMentionText } from "@/lib/file-fuzzy";
-import { PRODUCT_NAME } from "@/lib/branding";
+import { APP_DISTRIBUTION_NAME, WEB_NAME } from "@/lib/branding";
 import { isImeComposing } from "@/lib/ime";
 import {
   resolveInitialNavigation,
@@ -2237,6 +2237,7 @@ export function AppShell() {
     }
   };
   const activeCwdName = visibleProjectCwd ? getFileName(visibleProjectCwd) || visibleProjectCwd : null;
+  const appName = desktopMode ? APP_DISTRIBUTION_NAME : WEB_NAME;
   const topBarTitle = tasksOpen
     ? translate("tasks.title")
     : scheduledOpen
@@ -2251,17 +2252,17 @@ export function AppShell() {
       ? selectedSession.name || selectedSession.firstMessage || translate("appshell.untitledTask")
       : showChat
         ? translate(isChatWorkspaceActive ? "sidebar.newChatTitle" : "appshell.newTask")
-        : PRODUCT_NAME;
+        : appName;
   const topBarSubtitle = pageOpen
     ? ""
     : isChatWorkspaceActive
       ? translate("workspace.chatTitle")
       : activeCwdName ?? translate("appshell.subtitle");
   const windowTitle = isChatWorkspaceActive
-    ? `${topBarTitle} - ${PRODUCT_NAME}`
+    ? `${topBarTitle} - ${appName}`
     : activeCwdName
-      ? `${activeCwdName} - ${PRODUCT_NAME}`
-      : PRODUCT_NAME;
+      ? `${activeCwdName} - ${appName}`
+      : appName;
 
   useEffect(() => keepDocumentTitle(document, windowTitle), [windowTitle]);
 
@@ -3853,7 +3854,7 @@ export function AppShell() {
         onStatus={setProjectTrust}
       />
     )}
-    <UpdateReminder onOpenSettings={() => setSettingsSection("general")} />
+    {desktopMode && <UpdateReminder onOpenSettings={() => setSettingsSection("general")} />}
     {starPromptOpen && <StarPrompt onClose={() => setStarPromptOpen(false)} />}
     <DomContextMenuHost />
     <AppNoticeShelf />

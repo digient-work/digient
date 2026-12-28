@@ -19,7 +19,7 @@ const request = (body, headers = {}) => new Request("http://localhost/api/appear
   method: "PUT", headers: { Host: "localhost", "Content-Type": "application/json", ...headers }, body,
 });
 
-test("font saves and resets preserve backgrounds and other Pi Web preferences", async () => {
+test("font saves and resets preserve backgrounds and other Digient Web preferences", async () => {
   assert.deepEqual(await (await GET()).json(), { fonts: null });
   await mkdir(join(dir, "pi-web"), { recursive: true });
   await writeFile(file, JSON.stringify({ background: "mist", artifactsPrompt: false, other: { keep: true } }));

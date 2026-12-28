@@ -140,7 +140,7 @@ async function open(bridge: Bridge, root: string, credentials?: FeishuCredential
     const cmd = messages.parseBotCommand(parsed.text || "");
     if (cmd?.name === "stop") return handler.handle(msg);
     // No remote workspace changes, configuration writes or history browsing.
-    if (cmd && cmd.name !== "new") return transport.replyText(msg.messageId, "Pi Agent · /new 新建对话 · /stop 停止");
+    if (cmd && cmd.name !== "new") return transport.replyText(msg.messageId, "Digient Desktop · /new 新建对话 · /stop 停止");
     await serializeByKey(turns, messages.conversationKey(msg), async () => {
       if (current()) await handler.handle(msg);
     });

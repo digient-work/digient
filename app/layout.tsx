@@ -10,7 +10,7 @@ import "./settings.css";
 // Fork-local restyle layer — must come after the upstream stylesheets so its
 // equal-specificity rules win the cascade. See app/native-theme.css.
 import "./native-theme.css";
-import { PRODUCT_NAME } from "@/lib/branding";
+import { WEB_NAME } from "@/lib/branding";
 
 const CUSTOM_CSS_ACTIVATE_SCRIPT = `(function(){var l=document.querySelector("link[data-custom-css]");if(!l)return;var a=function(){l.media="all"};l.addEventListener("load",a);l.addEventListener("error",a);if(l.sheet)a()})();`;
 
@@ -21,9 +21,9 @@ const notoSansMono = Noto_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: PRODUCT_NAME,
-  description: `${PRODUCT_NAME} interface for the pi coding agent`,
-  applicationName: PRODUCT_NAME,
+  title: WEB_NAME,
+  description: `${WEB_NAME} interface for the pi coding agent`,
+  applicationName: WEB_NAME,
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: PRODUCT_NAME,
+    title: WEB_NAME,
   },
   formatDetection: {
     telephone: false,

@@ -78,7 +78,7 @@ export const PAYLOAD_ALLOWED = [
   },
   {
     rule: "private-key",
-    path: /(^|\/)Pi Agent Server\.app\/Contents\/MacOS\/node$/,
+    path: /(^|\/)Digient Web\.app\/Contents\/MacOS\/node$/,
     reason: "Node.js binary statically links an OpenSSL PEM parser; the -----BEGIN … PRIVATE KEY----- markers are string constants with no key body",
   },
 ];

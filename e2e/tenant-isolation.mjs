@@ -101,7 +101,7 @@ async function check(user, expected) {
       await wait(500);
     }
     console.error(compose("logs", "--tail", "15"));
-    throw new Error("Unexpected Pi Web availability for " + user);
+    throw new Error("Unexpected Digient Web availability for " + user);
   }
   let result;
   for (let i = 0; i < 20; i++) {

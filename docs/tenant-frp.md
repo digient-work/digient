@@ -18,7 +18,7 @@
 云端 Nginx 终止 HTTPS，可读取请求内容。两个 frpc 通过已有 frps 建立 [STCP 隧道](https://gofrp.org/zh-cn/docs/examples/stcp/)。新增用户时，Pi 网关按请求中的域名选择对应容器，无需为每个用户增加 FRP 代理。
 
 ```text
-Pi Agent Desktop → https://alice.pi.liuhongtian.com:8443
+Digient Desktop → https://alice.pi.liuhongtian.com:8443
   └─ 公有云 Nginx（edge）→ 云端 frpc（visitor）
       └─ 已有 frps（默认 frp.liuhongtian.com:7000）
           └─ 内网 frpc（Linux 宿主机网络）

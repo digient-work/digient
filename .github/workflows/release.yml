@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pi-agent-desktop-release
+  group: digient-desktop-release
   cancel-in-progress: false
 
 jobs:
@@ -58,14 +58,14 @@ jobs:
             apple_signing_identity: ""
     runs-on: ${{ matrix.runner }}
     steps:
-      - name: Check out pi-agent-desktop
+      - name: Check out digient-desktop
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Require updater signing secrets
         shell: bash
         env:
-          UPDATER_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
+          UPDATER_PRIVATE_KEY: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY }}
+          UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
         run: |
           test -n "$UPDATER_PRIVATE_KEY"
           test -n "$UPDATER_PUBLIC_KEY"
@@ -79,7 +79,7 @@ jobs:
 
       - name: Configure updater public key
         env:
-          TAURI_UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
+          TAURI_UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
         run: node scripts/configure-updater-public-key.mjs
 
       # The window controls are drawn by the AppKit the binary links, not the
@@ -116,7 +116,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          npm run release:manifest
           npm run release:verify
 
       - name: Prepare packaged Next.js server
@@ -133,7 +132,7 @@ jobs:
       - name: Check the bundled Node architecture
         if: runner.os == 'macOS'
         run: |
-          archs="$(lipo -archs "src-tauri/resources/Pi Agent Server.app/Contents/MacOS/node")"
+          archs="$(lipo -archs "src-tauri/resources/Digient Web.app/Contents/MacOS/node")"
           echo "Bundled Node: $archs"
           test "$archs" = "${{ matrix.mac_arch }}"
 
@@ -145,37 +144,17 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PI_AGENT_DESKTOP_UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          DIGIENT_DESKTOP_UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ matrix.apple_signing_identity }}
         with:
           tagName: v__VERSION__
-          releaseName: pi-agent-desktop v__VERSION__
+          releaseName: Digient Desktop v__VERSION__
           releaseBody: |
-            ## Pi Agent Desktop 0.9.4
+            Digient Desktop v__VERSION__
 
-            ### Improved
-
-            - **More files highlighted.** The file pane now highlights Verilog, VHDL, Tcl, CMake, Makefile, Solidity and many other source and config files, the same way chat code blocks already did.
-            - **Update check uses your token.** When `GITHUB_TOKEN` or `GH_TOKEN` is set (on macOS, exported in your login shell is enough), the update check uses it instead of GitHub's shared anonymous quota, and a rate-limit error now says when it resets.
-            - **Tighter security.** Shells, MCP servers and terminals the app starts no longer inherit its internal token or variables (so `npm install` no longer skips devDependencies), and "Open with default app" refuses programs and installers. Files on USB sticks and external drives still open normally.
-            - **Steadier background work.** A scheduled task no longer runs twice when two app processes race, and a session refresh no longer misses a very large entry written by another process.
-
-            Bundled components: pi 1.10.0, pi-web 0.15.0 with upstream fixes through 0.21.0.
-
-            ---
-
-            ## Pi Agent Desktop 0.9.4
-
-            ### 改进
-
-            - **更多文件高亮。** 文件面板现在为 Verilog、VHDL、Tcl、CMake、Makefile、Solidity 等更多源码和配置文件着色，与聊天里的代码块一致。
-            - **更新检查用 token。** 设置了 `GITHUB_TOKEN` 或 `GH_TOKEN`（macOS 上在登录 shell 里 export 即可）时，检查更新改用它，不再占用 GitHub 共享的匿名额度；遇到限流时会提示何时恢复。
-            - **安全加固。** 应用启动的 shell、MCP 服务器和终端不再继承它内部的 token 和环境变量（`npm install` 也不再跳过 devDependencies）；「用默认应用打开」会拒绝程序和安装包，U 盘和外接硬盘上的文件照常可以打开。
-            - **后台更稳。** 两个应用进程同时运行时，定时任务不会再被执行两次；会话刷新也不会再漏掉其他进程写入的超大条目。
-
-            内置组件版本：pi 1.10.0、pi-web 0.15.0（含上游至 0.21.0 的修复）。
+            [MIT license and attribution](https://github.com/digient-work/digient/blob/v__VERSION__/NOTICE.md)
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
@@ -188,14 +167,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pi-agent-desktop
+      - name: Check out digient-desktop
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Upload component manifest to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="$(node -p "require('./src-tauri/pi-agent-desktop-package.json').version")"
+          version="$(node -p "require('./src-tauri/digient-desktop-package.json').version")"
           gh release upload "v$version" src-tauri/resources/component-versions.json --clobber
           # A prerelease is never served by the updater. Say so explicitly
           # instead of relying on the value tauri-action used when it first
@@ -267,8 +246,8 @@ jobs:
           This issue is reused for subsequent failures; close it once a release is green."
           fi
 
-  # Keeps Casks/pi-agent.rb (the Homebrew tap: `brew tap abcwyc/pi-agent-desktop
-  # https://github.com/abcwyc/pi-agent-desktop`) on the release that was just
+  # Keeps Casks/digient.rb (the Homebrew tap: `brew tap digient-work/digient
+  # https://github.com/digient-work/digient`) on the release that was just
   # published. Runs only after `manifest` has published it, so a draft or partly
   # failed release never reaches Homebrew users. Placed after `notify` because
   # release-workflows.test.mjs slices the manifest job up to `notify:`.
@@ -278,7 +257,7 @@ jobs:
     needs: manifest
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pi-agent-desktop
+      - name: Check out digient-desktop
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
@@ -288,7 +267,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(node -p "require('./src-tauri/pi-agent-desktop-package.json').version")"
+          version="$(git show "$GITHUB_SHA:src-tauri/digient-desktop-package.json" | jq -r .version)"
           assets="$(gh release view "v$version" --json assets --jq '.assets')"
           arm_digest="$(jq -r '.[] | select(.name | endswith("_aarch64.dmg")) | .digest' <<<"$assets")"
           intel_digest="$(jq -r '.[] | select(.name | endswith("_x64.dmg")) | .digest' <<<"$assets")"
@@ -297,12 +276,12 @@ jobs:
             exit 1
           fi
           node scripts/update-homebrew-cask.mjs "$version" "$arm_digest" "$intel_digest"
-          if git diff --quiet -- Casks; then
+          git add Casks/digient.rb
+          if git diff --cached --quiet -- Casks/digient.rb; then
             echo "Cask already at $version"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/pi-agent.rb
           git commit -m "chore(homebrew): update cask to $version"
           git push origin HEAD:main

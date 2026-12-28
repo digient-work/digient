@@ -2,19 +2,16 @@
  * The set of `@earendil-works/*` packages this app bundles, derived from
  * package.json so it cannot drift when a pi package is added or removed.
  *
- * Deliberately NOT used for `serverExternalPackages` in next.config.ts: that
- * file is owned by agegr/pi-web upstream, which maintains its own copy of the
- * list. Deriving it here would manufacture a merge conflict on every sync.
- * See docs/ownership-boundaries.md.
- *
  * CLI:
+ *   npm run sdk:upgrade -- 1.10.0
  *   node scripts/pi-packages.mjs --install-spec 0.82.1  # npm install arguments
  *   node scripts/pi-packages.mjs --names                # bare package names
  */
 
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCOPE = "@earendil-works/";
@@ -45,13 +42,20 @@ async function main() {
     return;
   }
 
-  if (flag === "--install-spec") {
-    if (!version) {
-      console.error("--install-spec requires a version argument");
+  if (flag === "--install-spec" || flag === "--upgrade") {
+    if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) {
+      console.error("Expected a specific Pi SDK version (X.Y.Z)");
       process.exitCode = 2;
       return;
     }
-    console.log((await piPackageNames()).map((name) => `${name}@${version}`).join(" "));
+    const specs = (await piPackageNames()).map((name) => name + "@" + version);
+    if (flag === "--install-spec") return console.log(specs.join(" "));
+    const npm = process.env.npm_execpath;
+    if (!npm) throw new Error("Use npm run sdk:upgrade -- X.Y.Z");
+    const run = (...args) => execFileSync(process.execPath, args, { cwd: rootDir, stdio: "inherit" });
+    run(npm, "install", "--save-exact", ...specs);
+    run("--test", "lib/pi-packages.test.mjs");
+    run("scripts/write-component-versions.mjs");
     return;
   }
 
@@ -59,6 +63,6 @@ async function main() {
   process.exitCode = 2;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }

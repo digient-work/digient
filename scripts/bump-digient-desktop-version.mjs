@@ -7,13 +7,15 @@ import {
   rootDir,
 } from "./release-components.mjs";
 
-const packagePath = join(rootDir, "src-tauri", "pi-agent-desktop-package.json");
+const packagePath = join(rootDir, "src-tauri", "digient-desktop-package.json");
 const cargoPath = join(rootDir, "src-tauri", "Cargo.toml");
 const lockPath = join(rootDir, "src-tauri", "Cargo.lock");
 const desktopPackage = JSON.parse(await readFile(packagePath, "utf8"));
 const current = normalizeVersion(desktopPackage.version);
-const released = await fetchRecentReleases("abcwyc/pi-agent-desktop", { allowMissing: true });
-const next = nextDesktopVersion(current, released.map((release) => release.version));
+const requested = process.argv[2];
+if (requested && !/^\d+\.\d+\.\d+$/.test(requested)) throw new Error("Expected X.Y.Z");
+const released = requested ? [] : await fetchRecentReleases("digient-work/digient", { allowMissing: true });
+const next = requested ?? nextDesktopVersion(current, released.map((release) => release.version));
 
 desktopPackage.version = next;
 await writeFile(packagePath, `${JSON.stringify(desktopPackage, null, 2)}\n`);
@@ -24,6 +26,7 @@ await writeFile(cargoPath, cargo.replace(/^(version\s*=\s*")[^"]+("\s*)$/m, `$1$
 const lock = await readFile(lockPath, "utf8");
 await writeFile(
   lockPath,
-  lock.replace(/(name = "pi-agent-desktop"\nversion = ")[^"]+("\n)/, `$1${next}$2`),
+  lock.replace(/(name = "digient-desktop"\r?\nversion = ")[^"]+("\r?\n)/, `$1${next}$2`),
 );
-console.log(`pi-agent-desktop ${current} -> ${next}`);
+await import("./write-component-versions.mjs");
+console.log(`digient-desktop ${current} -> ${next}`);

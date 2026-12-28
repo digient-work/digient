@@ -43,12 +43,12 @@ test("the launcher logs the first request, its response and event-loop stalls", 
   assert.equal(result.status, 0, result.stderr);
   const log = result.stderr;
 
-  assert.match(log, /\[Pi Agent\] launcher started \+\d+\.\ds \(node v/);
-  assert.match(log, /\[Pi Agent\] first connection accepted \+\d+\.\ds/);
+  assert.match(log, /\[Digient Web\] launcher started \+\d+\.\ds \(node v/);
+  assert.match(log, /\[Digient Web\] first connection accepted \+\d+\.\ds/);
   // The query string is dropped: it may carry tokens.
-  assert.match(log, /\[Pi Agent\] first request GET \/api\/desktop\/identity received \+\d+\.\ds\n/);
-  assert.match(log, /\[Pi Agent\] first response 204 sent after \d+ ms/);
-  assert.match(log, /\[Pi Agent\] event loop blocked for \d+ ms \(ended \+\d+\.\ds\)/);
+  assert.match(log, /\[Digient Web\] first request GET \/api\/desktop\/identity received \+\d+\.\ds\n/);
+  assert.match(log, /\[Digient Web\] first response 204 sent after \d+ ms/);
+  assert.match(log, /\[Digient Web\] event loop blocked for \d+ ms \(ended \+\d+\.\ds\)/);
   // Only the first request is reported.
   assert.equal(log.match(/first request/g).length, 1);
 });

@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 export const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 
 export const componentRepositories = {
-  "pi-agent-desktop": "abcwyc/pi-agent-desktop",
+  "digient-desktop": "digient-work/digient",
   pi: "earendil-works/pi",
-  "pi-web": "agegr/pi-web",
+  "digient-web": "digient-work/digient",
 };
 
 export function normalizeVersion(value) {
@@ -75,37 +75,39 @@ export function nextDesktopVersion(current, releasedVersions) {
   return nextPatchVersion(newest);
 }
 
-/**
- * A component can be intentionally kept behind its upstream release only when
- * the exact bundled version and a human-readable reason are committed.
- * This keeps release verification strict by default while making fork pins
- * visible and reviewable.
- */
-export function isReleasePinValid(pin, localVersion) {
-  if (!pin || typeof pin !== "object" || Array.isArray(pin)) return false;
-  if (typeof pin.version !== "string" || typeof pin.reason !== "string" || !pin.reason.trim()) return false;
-  return normalizeVersion(pin.version) === normalizeVersion(localVersion);
-}
-
 async function readJson(path) {
   return JSON.parse(await readFile(path, "utf8"));
 }
 
 export async function readLocalComponentVersions() {
   const [desktopPackage, appPackage, piPackage, cargoManifest] = await Promise.all([
-    readJson(join(rootDir, "src-tauri", "pi-agent-desktop-package.json")),
+    readJson(join(rootDir, "src-tauri", "digient-desktop-package.json")),
     readJson(join(rootDir, "package.json")),
     readJson(join(rootDir, "node_modules", "@earendil-works", "pi-coding-agent", "package.json")),
     readFile(join(rootDir, "src-tauri", "Cargo.toml"), "utf8"),
   ]);
   const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(cargoManifest)?.[1];
   const versions = {
-    "pi-agent-desktop": normalizeVersion(desktopPackage.version),
+    "digient-desktop": normalizeVersion(desktopPackage.version),
     pi: normalizeVersion(piPackage.version),
-    "pi-web": normalizeVersion(appPackage.version),
+    "digient-web": normalizeVersion(appPackage.version),
   };
-  if (cargoVersion !== versions["pi-agent-desktop"]) {
-    throw new Error(`Cargo version ${cargoVersion ?? "missing"} does not match pi-agent-desktop ${versions["pi-agent-desktop"]}.`);
+  if (cargoVersion !== versions["digient-desktop"]) {
+    throw new Error(`Cargo version ${cargoVersion ?? "missing"} does not match digient-desktop ${versions["digient-desktop"]}.`);
+  }
+  const lock = await readJson(join(rootDir, "package-lock.json"));
+  const cargoLock = await readFile(join(rootDir, "src-tauri", "Cargo.lock"), "utf8");
+  const desktopLock = /name = "digient-desktop"\r?\nversion = "([^"]+)"/.exec(cargoLock)?.[1];
+  if (desktopLock !== cargoVersion) throw new Error("Desktop version differs in Cargo.lock");
+  if (lock.version !== appPackage.version || lock.packages[""].version !== appPackage.version) {
+    throw new Error("Web version differs in package-lock.json");
+  }
+  for (const [name, spec] of Object.entries(appPackage.dependencies)) {
+    if (!name.startsWith("@earendil-works/")) continue;
+    const installed = await readJson(join(rootDir, "node_modules", name, "package.json"));
+    if (spec !== installed.version || spec !== lock.packages["node_modules/" + name]?.version) {
+      throw new Error("SDK version mismatch for " + name);
+    }
   }
   return versions;
 }
@@ -114,7 +116,7 @@ export async function fetchLatestRelease(repository, options = {}) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "pi-agent-desktop-release-automation",
+    "User-Agent": "digient-desktop-release-automation",
   };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const response = await (options.fetcher ?? fetch)(
@@ -139,7 +141,7 @@ export async function fetchRecentReleases(repository, options = {}) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "pi-agent-desktop-release-automation",
+    "User-Agent": "digient-desktop-release-automation",
   };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const response = await (options.fetcher ?? fetch)(
@@ -168,20 +170,11 @@ export async function fetchRecentReleases(repository, options = {}) {
   });
 }
 
-export async function readRemoteComponentVersions() {
-  const [piAgentDesktop, pi, piWeb] = await Promise.all([
-    fetchLatestRelease(componentRepositories["pi-agent-desktop"], { allowMissing: true }),
-    fetchLatestRelease(componentRepositories.pi),
-    fetchLatestRelease(componentRepositories["pi-web"]),
-  ]);
-  return { "pi-agent-desktop": piAgentDesktop, pi, "pi-web": piWeb };
-}
-
 export function createComponentManifest(versions) {
   return {
     schemaVersion: 1,
-    appVersion: versions["pi-agent-desktop"],
-    components: ["pi-agent-desktop", "pi", "pi-web"].map((id) => ({
+    appVersion: versions["digient-desktop"],
+    components: ["digient-desktop", "pi", "digient-web"].map((id) => ({
       id,
       repository: componentRepositories[id],
       version: versions[id],

@@ -18,65 +18,33 @@ test("local desktop builds skip updater artifacts without changing release signi
   assert.equal(release.bundle.createUpdaterArtifacts, true);
 });
 
-const componentUpdates = await readText(
-  join(root, ".github", "workflows", "component-updates.yml"),
-  "utf8",
-);
-
-test("component updates are manual-only with the permissions the sync needs", () => {
-  assert.match(componentUpdates, /on:\s*\n\s*workflow_dispatch:/);
-  assert.doesNotMatch(componentUpdates, /schedule:/);
-  assert.doesNotMatch(componentUpdates, /actions: write/);
-  assert.match(componentUpdates, /contents: write/);
-  assert.match(componentUpdates, /pull-requests: write/);
-  assert.match(componentUpdates, /issues: write/);
-  assert.doesNotMatch(componentUpdates, /codex\/component-updates/);
-});
-
-test("the boundary is classified before the merge, not after", () => {
-  // Once a merge commit exists the incoming changeset can no longer be
-  // recovered with a plain diff, so ordering here is load-bearing.
-  const classifyAt = componentUpdates.indexOf("fork-ownership.mjs classify");
-  const mergeAt = componentUpdates.indexOf("git merge --no-edit --no-ff");
-  assert.ok(classifyAt > -1, "sync must classify the upstream changeset");
-  assert.ok(mergeAt > -1, "sync must still merge the upstream tag");
-  assert.ok(classifyAt < mergeAt, "classification must run before the merge");
-});
-
-test("a manually requested direct sync is gated on the fork boundary", () => {
-  // A clean merge into a fork-modified file can be a silent semantic conflict,
-  // so only a no-overlap sync may reach a signed release without review.
-  assert.match(
-    componentUpdates,
-    /steps\.boundary\.outputs\.review_required != 'true'[\s\S]{0,400}git push origin HEAD:main/,
-  );
-  const reviewStep = componentUpdates.slice(componentUpdates.indexOf("Open a review PR"));
-  assert.match(reviewStep, /steps\.boundary\.outputs\.review_required == 'true'/);
-  assert.match(reviewStep, /gh pr create/);
-  assert.doesNotMatch(componentUpdates, /gh workflow run release\.yml/);
+test("Web stays private and workflows cannot import upstream or publish Web", async () => {
+  const pkg = JSON.parse(await readText(join(root, "package.json"), "utf8"));
+  assert.equal(pkg.private, true);
+  assert.doesNotMatch(JSON.stringify(pkg.scripts), /npm publish|docker push/);
+  const { readdir } = await import("node:fs/promises");
+  const dir = join(root, ".github", "workflows");
+  for (const file of await readdir(dir)) {
+    const source = await readText(join(dir, file), "utf8");
+    assert.doesNotMatch(source, /npm publish|docker push|docker\/build-push-action|pi-web-upstream|agegr\/pi-web|abcwyc\/pi-agent-desktop|git merge --|git push .*--force/, file);
+  }
 });
 
 test("the signed release workflow is manual-only", async () => {
   const release = await readText(join(root, ".github", "workflows", "release.yml"), "utf8");
   assert.match(release, /on:\s*\n\s*workflow_dispatch:/);
   assert.doesNotMatch(release, /\bpush:/);
-});
-
-test("the merge gate covers tests, types, lint and a real build", () => {
-  assert.match(componentUpdates, /npm test/);
-  assert.match(componentUpdates, /tsc --noEmit/);
-  assert.match(componentUpdates, /npm run lint/);
-  assert.match(componentUpdates, /PI_WEB_DESKTOP_BUILD=1 node_modules\/\.bin\/next build/);
+  assert.match(release, /secrets\.DIGIENT_TAURI_SIGNING_PRIVATE_KEY/);
+  assert.match(release, /secrets\.DIGIENT_TAURI_UPDATER_PUBLIC_KEY/);
+  assert.match(release, /git add Casks\/digient\.rb\s+if git diff --cached --quiet/);
 });
 
 test("npm test covers every test directory, recursively", async () => {
-  // Upstream ships components/*.test.mjs covering fork-modified files, and the
-  // sync gate once ran only lib/ and scripts/, silently skipping them nightly.
   // The globs must recurse too: a flat components/*.test.mjs skips the
   // fork-owned tests under components/desktop/.
   const pkg = JSON.parse(await readText(join(root, "package.json"), "utf8"));
   assert.doesNotMatch(pkg.scripts.test, /'[^']*\.test\.mjs'/, "Windows cmd passes single quotes literally, silently running zero tests");
-  for (const dir of ["app", "lib", "scripts", "components", "hooks", "relay", "relay-shell", "telemetry-server"]) {
+  for (const dir of ["app", "lib", "scripts", "components", "hooks", "relay", "relay-shell", "telemetry-server", "examples", "public"]) {
     assert.match(
       pkg.scripts.test,
       new RegExp(`${dir}/\\*\\*/\\*\\.test\\.mjs`),
@@ -92,34 +60,12 @@ test("no test file is left out of npm test", async () => {
     .split("\n")
     .filter(Boolean);
 
-  const covered = tracked.filter((file) => /^(app|lib|scripts|components|hooks|relay|relay-shell|telemetry-server|public)\//.test(file));
+  const covered = tracked.filter((file) => /^(app|lib|scripts|components|hooks|relay|relay-shell|telemetry-server|public|examples)\//.test(file));
   assert.deepEqual(
     tracked.filter((file) => !covered.includes(file)),
     [],
-    "a .test.mjs file lives outside app/, lib/, scripts/, components/, hooks/, relay/, relay-shell/, telemetry-server/ and public/ — extend npm test",
+    "a .test.mjs file lives outside app/, lib/, scripts/, components/, hooks/, relay/, relay-shell/, telemetry-server/, examples/ and public/ — extend npm test",
   );
-});
-
-test("a sync already awaiting review is skipped, not retried nightly", () => {
-  // needs_update stays true while a review PR is open, so without this guard
-  // the job would rebuild and collide with its own branch every night — and
-  // file a failure issue each time.
-  assert.match(componentUpdates, /gh pr list[\s\S]{0,160}--head "sync\/pi-web-\$PI_WEB_TAG"/);
-  assert.match(componentUpdates, /awaiting_review=true/);
-
-  const gated = componentUpdates
-    .split("\n")
-    .filter((line) => line.trimStart().startsWith("if: steps.releases.outputs.needs_update"));
-  assert.ok(gated.length >= 3, "expected the sync/verify/publish steps to be gated");
-  for (const line of gated) {
-    assert.match(line, /steps\.pending\.outputs\.awaiting_review != 'true'/);
-  }
-});
-
-test("a failed sync is reported instead of failing silently", () => {
-  assert.match(componentUpdates, /if: failure\(\)/);
-  assert.match(componentUpdates, /gh issue create/);
-  assert.match(componentUpdates, /component-sync-failure/);
 });
 
 test("failure alerts do not depend on Issues being enabled", async () => {
@@ -127,27 +73,15 @@ test("failure alerts do not depend on Issues being enabled", async () => {
   // failed silently and reported nothing at all. The job summary always works.
   const release = await readText(join(root, ".github", "workflows", "release.yml"), "utf8");
 
-  for (const [name, workflow] of [["component-updates", componentUpdates], ["release", release]]) {
-    assert.match(workflow, /GITHUB_STEP_SUMMARY/, `${name} must always write a job summary`);
-    assert.match(
-      workflow,
-      /has_issues/,
-      `${name} must check whether Issues are enabled before using them`,
-    );
-  }
+  assert.match(release, /GITHUB_STEP_SUMMARY/);
+  assert.match(release, /has_issues/);
 });
 
-test("the pi package list is derived, never hand-written in the workflow", () => {
-  assert.match(componentUpdates, /scripts\/pi-packages\.mjs --install-spec/);
-  assert.doesNotMatch(componentUpdates, /@earendil-works\/pi-coding-agent@/);
-  assert.doesNotMatch(componentUpdates, /@earendil-works\/pi-tui@/);
-});
-
-test("history is never rewritten on main", () => {
-  // --force-with-lease on the disposable sync branch is fine; a bare --force
-  // anywhere, or any force push to main, is not.
-  assert.doesNotMatch(componentUpdates, /--force(?!-with-lease)/);
-  assert.doesNotMatch(componentUpdates, /push .*--force-with-lease origin HEAD:main/);
+test("the SDK upgrade only installs the requested pinned packages", async () => {
+  const script = await readText(join(root, "scripts", "pi-packages.mjs"), "utf8");
+  assert.match(script, /await piPackageNames\(\)/);
+  assert.match(script, /"install", "--save-exact", \.\.\.specs/);
+  assert.doesNotMatch(script, /git merge|git fetch|git push|@earendil-works\/pi-coding-agent@/);
 });
 
 test("a failed release build is reported instead of failing silently", async () => {
@@ -198,7 +132,7 @@ test("release workflow publishes Apple Silicon, Intel Mac, Linux x64, and Window
   // x86_64 app only fails at launch on an Intel Mac).
   assert.match(workflow, /target: x86_64-apple-darwin\n\s+args: --target x86_64-apple-darwin\n\s+apple_signing_identity: "-"\n\s+node_arch: x64\n\s+mac_arch: x86_64/);
   assert.match(workflow, /architecture: \$\{\{ matrix\.node_arch \}\}/);
-  assert.match(workflow, /lipo -archs "src-tauri\/resources\/Pi Agent Server\.app\/Contents\/MacOS\/node"/);
+  assert.match(workflow, /lipo -archs "src-tauri\/resources\/Digient Web\.app\/Contents\/MacOS\/node"/);
   assert.match(workflow, /test "\$archs" = "\$\{\{ matrix\.mac_arch \}\}"/);
   // The Homebrew cask needs both DMGs.
   assert.match(workflow, /endswith\("_aarch64\.dmg"\)/);
@@ -343,8 +277,8 @@ test("the Intel backfill only adds to a published release", async () => {
   assert.match(workflow, /on:\s*\n\s*workflow_dispatch:/);
   // Builds the release's own source, signed with the release key.
   assert.match(workflow, /ref: v\$\{\{ inputs\.version \}\}/);
-  assert.match(workflow, /test "\$\(node -p "require\('\.\/src-tauri\/pi-agent-desktop-package\.json'\)\.version"\)" = "\$VERSION"/);
-  assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/);
+  assert.match(workflow, /test "\$\(node -p "require\('\.\/src-tauri\/digient-desktop-package\.json'\)\.version"\)" = "\$VERSION"/);
+  assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.DIGIENT_TAURI_SIGNING_PRIVATE_KEY \}\}/);
   assert.match(workflow, /architecture: x64/);
   assert.match(workflow, /test "\$archs" = "x86_64"/);
   assert.match(workflow, /PAYLOAD_CANARY: "1"/);
@@ -353,7 +287,7 @@ test("the Intel backfill only adds to a published release", async () => {
   // release workflow's lock so the two cannot race on latest.json.
   assert.match(workflow, /test "\$\(jq -r \.isDraft <<<"\$release"\)" = false/);
   assert.match(workflow, /already has an Intel Mac DMG/);
-  assert.match(workflow, /group: pi-agent-desktop-release/);
+  assert.match(workflow, /group: digient-desktop-release/);
   // latest.json keeps every existing platform and gains darwin-x86_64.
   assert.match(workflow, /\.platforms\["darwin-x86_64"\] = \{signature: \$signature, url: \$url\}/);
   assert.match(workflow, /jq -e '\.platforms\["darwin-aarch64"\] and \.platforms\["darwin-x86_64"\]'/);

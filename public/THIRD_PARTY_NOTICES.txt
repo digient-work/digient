@@ -1,4 +1,4 @@
-Third-party notices for Pi Agent
+Third-party notices for Digient Works
 ===============================
 
 Color palette and background wash definitions

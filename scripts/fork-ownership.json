@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "upstreamBaseline": "v0.15.0@f130910 (pi-web release v0.15.0, merge base of HEAD and pi-web-upstream/main)",
-  "note": "Single source of truth for the pi-web merge boundary. `driftedUpstreamFiles` lists files agegr/pi-web owns that this fork has also edited — every one is a potential merge conflict, and a potential SILENT semantic conflict when git merges cleanly but the two sides changed different things. The automated sync (.github/workflows/component-updates.yml) intersects each incoming upstream release with this map to decide whether it may push to main unattended. Human-facing rationale lives in docs/ownership-boundaries.md.",
+  "note": "Historical fork comparison data for local analysis. No upstream merges are performed.",
   "ignored": [
     "package-lock.json",
     "bun.lock",
@@ -47,12 +47,6 @@
       "drift": 165,
       "disposition": "accepted",
       "reason": "Fork CI adds desktop, e2e and release-tool jobs around upstream's checks. Upstream edits conflict textually or add jobs the fork reviews when it next touches CI; nothing here ships to users."
-    },
-    ".github/workflows/publish.yml": {
-      "risk": "medium",
-      "drift": 21,
-      "disposition": "accepted",
-      "reason": "Every job is guarded with `if: github.repository == 'agegr/pi-web'` and actions are pinned by SHA. A new upstream job merges cleanly without the guard and would try to publish from the fork's tags."
     },
     ".gitignore": {
       "risk": "low",

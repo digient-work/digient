@@ -17,13 +17,13 @@ function checkNetworkExposure(hostname, env = process.env) {
   if (env.PI_WEB_PASSWORD) {
     return {
       fatal: false,
-      message: `Warning: pi-web is listening on ${hostname} with password authentication over HTTP. Use HTTPS or a trusted VPN to protect the password in transit.`,
+      message: `Warning: digient is listening on ${hostname} with password authentication over HTTP. Use HTTPS or a trusted VPN to protect the password in transit.`,
     };
   }
   if (env.PI_WEB_ALLOW_UNAUTHENTICATED === "1") {
     return {
       fatal: false,
-      message: `Warning: pi-web is listening on ${hostname} without authentication. Anyone who can reach this port can run shell commands and read files as you. Set PI_WEB_PASSWORD, or only use this on a trusted network.`,
+      message: `Warning: digient is listening on ${hostname} without authentication. Anyone who can reach this port can run shell commands and read files as you. Set PI_WEB_PASSWORD, or only use this on a trusted network.`,
     };
   }
   return {

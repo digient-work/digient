@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pi-agent-desktop-release
+  group: digient-desktop-release
   cancel-in-progress: false
 
 jobs:
@@ -51,8 +51,8 @@ jobs:
 
       - name: Require updater signing secrets
         env:
-          UPDATER_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
+          UPDATER_PRIVATE_KEY: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY }}
+          UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
         run: |
           test -n "$UPDATER_PRIVATE_KEY"
           test -n "$UPDATER_PUBLIC_KEY"
@@ -69,11 +69,11 @@ jobs:
           cache: npm
 
       - name: Require the tag's version
-        run: test "$(node -p "require('./src-tauri/pi-agent-desktop-package.json').version")" = "$VERSION"
+        run: test "$(node -p "require('./src-tauri/digient-desktop-package.json').version")" = "$VERSION"
 
       - name: Configure updater public key
         env:
-          TAURI_UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
+          TAURI_UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
         run: node scripts/configure-updater-public-key.mjs
 
       - name: Require the macOS 26 SDK
@@ -98,15 +98,15 @@ jobs:
 
       - name: Check the bundled Node architecture
         run: |
-          archs="$(lipo -archs "src-tauri/resources/Pi Agent Server.app/Contents/MacOS/node")"
+          archs="$(lipo -archs "src-tauri/resources/Digient Web.app/Contents/MacOS/node")"
           echo "Bundled Node: $archs"
           test "$archs" = "x86_64"
 
       - name: Build and sign
         env:
-          PI_AGENT_DESKTOP_UPDATER_PUBLIC_KEY: ${{ secrets.TAURI_UPDATER_PUBLIC_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          DIGIENT_DESKTOP_UPDATER_PUBLIC_KEY: ${{ secrets.DIGIENT_TAURI_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DIGIENT_TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_SIGNING_IDENTITY: "-"
         run: npx tauri build --target x86_64-apple-darwin
 
@@ -119,9 +119,9 @@ jobs:
           mkdir -p "$out"
           dmgs=("$bundle"/dmg/*_x64.dmg)
           test "${#dmgs[@]}" -eq 1 && test -f "${dmgs[0]}"
-          cp "${dmgs[0]}" "$out/Pi.Agent_${VERSION}_x64.dmg"
-          cp "$bundle/macos/Pi Agent.app.tar.gz" "$out/Pi.Agent_${VERSION}_x64.app.tar.gz"
-          cp "$bundle/macos/Pi Agent.app.tar.gz.sig" "$out/Pi.Agent_${VERSION}_x64.app.tar.gz.sig"
+          cp "${dmgs[0]}" "$out/Digient.Desktop_${VERSION}_x64.dmg"
+          cp "$bundle/macos/Digient Desktop.app.tar.gz" "$out/Digient.Desktop_${VERSION}_x64.app.tar.gz"
+          cp "$bundle/macos/Digient Desktop.app.tar.gz.sig" "$out/Digient.Desktop_${VERSION}_x64.app.tar.gz.sig"
           gh release upload "v$VERSION" -R "$GITHUB_REPOSITORY" "$out"/*
 
       - name: Add darwin-x86_64 to latest.json
@@ -129,10 +129,10 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/intel"
           asset_id="$(gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json assets \
-            --jq ".assets[] | select(.name == \"Pi.Agent_${VERSION}_x64.app.tar.gz\") | .apiUrl" | sed 's#.*/##')"
+            --jq ".assets[] | select(.name == \"Digient.Desktop_${VERSION}_x64.app.tar.gz\") | .apiUrl" | sed 's#.*/##')"
           test -n "$asset_id"
           url="https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$asset_id"
-          signature="$(cat "$out/Pi.Agent_${VERSION}_x64.app.tar.gz.sig")"
+          signature="$(cat "$out/Digient.Desktop_${VERSION}_x64.app.tar.gz.sig")"
           gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p latest.json -D "$RUNNER_TEMP/manifest"
           jq --arg url "$url" --arg signature "$signature" \
             '.platforms["darwin-x86_64"] = {signature: $signature, url: $url}
@@ -147,7 +147,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pi-agent-desktop
+      - name: Check out digient-desktop
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
@@ -171,12 +171,12 @@ jobs:
             exit 1
           fi
           node scripts/update-homebrew-cask.mjs "$VERSION" "$arm_digest" "$intel_digest"
-          if git diff --quiet -- Casks; then
+          git add Casks/digient.rb
+          if git diff --cached --quiet -- Casks/digient.rb; then
             echo "Cask already serves both architectures for $VERSION"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/pi-agent.rb
           git commit -m "chore(homebrew): serve Intel Macs from $VERSION"
           git push origin HEAD:main

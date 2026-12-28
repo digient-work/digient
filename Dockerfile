@@ -50,7 +50,7 @@ COPY --from=build --chown=node:node /app/lib/browser-open.js ./lib/browser-open.
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/next.config.ts /app/package.json ./
+COPY --from=build --chown=node:node /app/next.config.ts /app/package.json /app/LICENSE /app/NOTICE.md ./
 USER node
 COPY scripts/verify-tenant-extensions.mjs ./scripts/verify-tenant-extensions.mjs
 RUN --network=none node scripts/verify-tenant-extensions.mjs

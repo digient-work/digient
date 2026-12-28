@@ -36,7 +36,7 @@ try {
     nodeModule.enableCompileCache(cacheDir);
   }
 } catch (cacheError) {
-  console.error("[Pi Agent] compile cache unavailable:", cacheError);
+  console.error("[Digient Web] compile cache unavailable:", cacheError);
 }
 
 // Proxy-bypass guard. Next skips middleware (proxy.ts: the password gate and
@@ -93,7 +93,7 @@ try {
   }
 } catch (rotateError) {
   // The header strip above still blocks the bypass; this only loses the second layer.
-  console.error("[Pi Agent] could not rotate preview-mode secrets:", rotateError);
+  console.error("[Digient Web] could not rotate preview-mode secrets:", rotateError);
 }
 
 // Startup diagnostics (#157). On some Windows logins the shell's identity
@@ -103,7 +103,7 @@ try {
 // (module loading, antivirus scanning). Observation only, and only for the
 // first few minutes; times are seconds since this Node process started.
 const sinceStart = () => `+${process.uptime().toFixed(1)}s`;
-console.error(`[Pi Agent] launcher started ${sinceStart()} (node ${process.version})`);
+console.error(`[Digient Web] launcher started ${sinceStart()} (node ${process.version})`);
 {
   const STALL_TICK_MS = 250;
   const STALL_REPORT_MS = 2_000;
@@ -115,7 +115,7 @@ console.error(`[Pi Agent] launcher started ${sinceStart()} (node ${process.versi
     const gap = now - lastTick - STALL_TICK_MS;
     lastTick = now;
     if (gap >= STALL_REPORT_MS) {
-      console.error(`[Pi Agent] event loop blocked for ${gap} ms (ended ${sinceStart()})`);
+      console.error(`[Digient Web] event loop blocked for ${gap} ms (ended ${sinceStart()})`);
     }
     if (now > watchUntil) clearInterval(stallWatch);
   }, STALL_TICK_MS);
@@ -129,16 +129,16 @@ console.error(`[Pi Agent] launcher started ${sinceStart()} (node ${process.versi
   http.Server.prototype.emit = function emitWithStartupTiming(event, ...args) {
     if (event === "connection" && !sawConnection) {
       sawConnection = true;
-      console.error(`[Pi Agent] first connection accepted ${sinceStart()}`);
+      console.error(`[Digient Web] first connection accepted ${sinceStart()}`);
     } else if (event === "request" && !sawRequest) {
       sawRequest = true;
       const [request, response] = args;
       const received = Date.now();
       const label = `${request?.method ?? "?"} ${String(request?.url ?? "?").split("?")[0]}`;
-      console.error(`[Pi Agent] first request ${label} received ${sinceStart()}`);
+      console.error(`[Digient Web] first request ${label} received ${sinceStart()}`);
       response?.once?.("finish", () => {
         console.error(
-          `[Pi Agent] first response ${response.statusCode} sent after ${Date.now() - received} ms (${sinceStart()})`,
+          `[Digient Web] first response ${response.statusCode} sent after ${Date.now() - received} ms (${sinceStart()})`,
         );
       });
     }
@@ -156,14 +156,14 @@ const expectedParentPid = Number.parseInt(process.env.PI_WEB_PARENT_PID ?? "", 1
 // or is force-terminated by macOS.
 const parentWatchdog = setInterval(() => {
   if (!Number.isInteger(expectedParentPid) || process.ppid === 1) {
-    console.error("[Pi Agent] desktop shell is gone (orphaned); server exiting");
+    console.error("[Digient Web] desktop shell is gone (orphaned); server exiting");
     process.exit(0);
   }
 
   try {
     process.kill(expectedParentPid, 0);
   } catch {
-    console.error(`[Pi Agent] desktop shell (pid ${expectedParentPid}) is gone; server exiting`);
+    console.error(`[Digient Web] desktop shell (pid ${expectedParentPid}) is gone; server exiting`);
     process.exit(0);
   }
 }, 1_000);
@@ -171,10 +171,10 @@ parentWatchdog.unref();
 
 // Observation only: neither listener changes how the process dies.
 process.on("uncaughtExceptionMonitor", (error, origin) => {
-  console.error(`[Pi Agent] ${origin}:`, error);
+  console.error(`[Digient Web] ${origin}:`, error);
 });
 process.on("exit", (code) => {
-  console.error(`[Pi Agent] server process exit (code ${code})`);
+  console.error(`[Digient Web] server process exit (code ${code})`);
 });
 
 // ABI-mismatch tourniquet: wrap process.dlopen so a native module compiled
@@ -203,7 +203,7 @@ if (typeof process.dlopen === "function") {
         const compiledAbi = match[1];
         const runtimeAbi = secondMatch ? secondMatch[1] : String(process.versions.modules);
         const enhanced = new Error(
-          `[Pi Agent] Native module ABI mismatch: ${filename}\n` +
+          `[Digient Web] Native module ABI mismatch: ${filename}\n` +
             `  compiled for NODE_MODULE_VERSION ${compiledAbi}, runtime is NODE_MODULE_VERSION ${runtimeAbi} (Node ${process.version}).\n` +
             `  The desktop bundles Node ${process.version} but ~/.pi/agent/npm is shared with the CLI, which may\n` +
             `  have compiled this .node under a different Node major.\n` +
@@ -240,14 +240,14 @@ try {
       if (!entry.isDirectory()) continue;
       fs.rmSync(path.join(nestedScopeDir, entry.name), { recursive: true, force: true });
       console.error(
-        `[Pi Agent] removed stale ${pkg.name}/node_modules/@earendil-works/${entry.name} ` +
+        `[Digient Web] removed stale ${pkg.name}/node_modules/@earendil-works/${entry.name} ` +
           `left behind by an overwrite install (see issue #72)`,
       );
     }
   }
 } catch (cleanupError) {
   // Cleanup must never keep the server from starting.
-  console.error("[Pi Agent] stale-dependency cleanup failed:", cleanupError);
+  console.error("[Digient Web] stale-dependency cleanup failed:", cleanupError);
 }
 
 // #149 self-heal: the packaged build ships no `route-cache`, but at runtime
@@ -276,13 +276,13 @@ try {
       fs.rmSync(path.join(nextDir, "server", "route-cache"), { recursive: true, force: true });
       fs.writeFileSync(markerPath, buildId);
       console.error(
-        `[Pi Agent] cleared route cache for build ${buildId} (previous: ${recorded ?? "none"}; see issue #149)`,
+        `[Digient Web] cleared route cache for build ${buildId} (previous: ${recorded ?? "none"}; see issue #149)`,
       );
     }
   }
 } catch (cacheError) {
   // Cleanup must never keep the server from starting.
-  console.error("[Pi Agent] route-cache cleanup failed:", cacheError);
+  console.error("[Digient Web] route-cache cleanup failed:", cacheError);
 }
 
 // The standalone Next.js entrypoint is CommonJS.

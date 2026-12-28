@@ -1,4 +1,4 @@
-// One external HTTPS authority per account. Pi Web authenticates against the
+// One external HTTPS authority per account. Digient Web authenticates against the
 // independent password inside the selected runtime. No Docker API in this process.
 package main
 

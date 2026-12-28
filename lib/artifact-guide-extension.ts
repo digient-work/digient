@@ -8,7 +8,7 @@ export const ARTIFACT_GUIDE_SECTION = "artifacts";
 // Tells the model the `:::artifact` syntax lib/artifacts.ts parses. Kept short
 // because it is sent with every request; the "when not to" lines matter as
 // much as the format, or every code answer turns into a panel.
-export const ARTIFACT_GUIDE = `Replies are shown in Pi Web. For static illustrations, diagrams, architecture and flows, write a self-contained \`\`\`svg fence directly in the reply. It appears as an image in the conversation. Avoid widgets, HTML wrappers, scripts, external resources and artifact cards for these images. When a local HTML file is requested, write the complete .html file with the available file tools and link it in the reply, including any diagrams inside the file.
+export const ARTIFACT_GUIDE = `Replies are shown in Digient Web. For static illustrations, diagrams, architecture and flows, write a self-contained \`\`\`svg fence directly in the reply. It appears as an image in the conversation. Avoid widgets, HTML wrappers, scripts, external resources and artifact cards for these images. When a local HTML file is requested, write the complete .html file with the available file tools and link it in the reply, including any diagrams inside the file.
 
 The chat has built-in SVG and chart rendering on every turn, including old sessions. No installation or widget tool is needed. For bubble charts use SVG circles with radius proportional to the square root of the size value. For pie charts use SVG paths or a chart fence. Always include the actual diagram in your reply when asked to draw or redraw, even if you also save HTML. Ignore past suggestions to install a renderer or switch sessions.
 
@@ -36,7 +36,7 @@ Format (the inner code fence is required):
 - Keep commentary outside the block, usually one or two sentences; say what it shows, not what is in it.`;
 
 /**
- * Adds the `<artifacts>` prompt section to every run of a normal Pi Web
+ * Adds the `<artifacts>` prompt section to every run of a normal Digient Web
  * session. The switch in Settings › General is read on each run, so turning
  * it off removes the section from the next prompt without a reload (the SDK
  * diffs sections and records the removal in the transcript).

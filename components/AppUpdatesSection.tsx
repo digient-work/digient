@@ -8,8 +8,9 @@ import {
   APP_RELEASES_URL,
   APP_VERSION,
   APP_VERSION_DISPLAY,
+  WEB_VERSION,
 } from "@/lib/branding";
-import { handleExternalLinkClick } from "@/lib/desktop-native";
+import { handleExternalLinkClick, isTauriDesktop } from "@/lib/desktop-native";
 import { summarizeReleaseHighlights } from "@/lib/app-update-summary";
 import { installLatestDesktopRelease, type DesktopUpgradeProgress } from "@/lib/desktop-updater";
 import { useI18n } from "@/hooks/useI18n";
@@ -29,7 +30,8 @@ interface Props {
  */
 export function AppUpdatesSection(props: Props) {
   const { t } = useI18n();
-  if (APP_UPDATES_ENABLED) return <EnabledAppUpdates {...props} />;
+  const desktop = isTauriDesktop();
+  if (desktop && APP_UPDATES_ENABLED) return <EnabledAppUpdates {...props} />;
   return (
     <section className="settings-general-section settings-updates">
       <h3 className="settings-general-heading">{t("appSettings.version")}</h3>
@@ -37,7 +39,7 @@ export function AppUpdatesSection(props: Props) {
         <dl className="settings-update-versions">
           <div className="settings-update-row">
             <dt>{t("appSettings.currentVersion")}</dt>
-            <dd>v{APP_VERSION_DISPLAY}</dd>
+            <dd>v{desktop ? APP_VERSION_DISPLAY : WEB_VERSION}</dd>
           </div>
         </dl>
       </div>
@@ -64,7 +66,7 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
         setComponents(Array.isArray(data.components) ? data.components : []);
         // The route still answers from its cache when GitHub fails; saying
         // "up to date" from that cache hid a newer release (#257).
-        const failed = data.errors?.some((entry) => entry.project === "pi-agent-desktop");
+        const failed = data.errors?.some((entry) => entry.project === "digient-desktop");
         setLoadError(failed ? "checkFailed" : null);
       })
       .catch((error) => {
@@ -86,7 +88,7 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
   }, [busy, onBusyChange]);
 
   const appRelease = useMemo(
-    () => components.find((component) => component.project === "pi-agent-desktop"),
+    () => components.find((component) => component.project === "digient-desktop"),
     [components],
   );
   const updateAvailable = useMemo(

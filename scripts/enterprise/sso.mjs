@@ -10,7 +10,7 @@ import { publicAuthority } from "../tenants.mjs";
 const login = nonce => `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pi · 企业登录</title><link rel="stylesheet" href="/__sso/theme.css">
-<body class="tenant-admin"><header><div><b>π</b><strong>Pi Agent</strong><span>远程工作区</span></div></header>
+<body class="tenant-admin"><header><div><b>D</b><strong>Digient Web</strong><span>远程工作区</span></div></header>
 <main class="ta-self"><h1>企业登录</h1><form class="ta-list">
 <h2>使用企业账号访问工作区</h2>
 <p role="status">获取一次性登录码后，在系统浏览器中完成授权。请勿向他人转发登录码。</p>

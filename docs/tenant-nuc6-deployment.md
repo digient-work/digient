@@ -198,7 +198,7 @@ openssl x509 -in /opt/pi-edge/edge-kit/certs/fullchain.pem -noout -issuer -dates
 curl -i https://liuhongtian.pi.liuhongtian.com:8443/api/web-auth
 ```
 
-应返回 200 和 `{"enabled":true,"authenticated":false}`。在 Pi Agent Desktop 中输入相同域名及端口，不带 API 路径，测试登录、模型对话、流式输出、文件传输和终端。当前没有接入真实模型。公网访问已从内网出口验证，其他来源仍受云安全组和网络策略约束。
+应返回 200 和 `{"enabled":true,"authenticated":false}`。在 Digient Desktop 中输入相同域名及端口，不带 API 路径，测试登录、模型对话、流式输出、文件传输和终端。当前没有接入真实模型。公网访问已从内网出口验证，其他来源仍受云安全组和网络策略约束。
 
 ## 6. 证书维护、排错和回退
 

@@ -165,7 +165,7 @@ test("a previous run's payload copied into the new one is a finding", async () =
 
 test("the packaged manifest beside the server is not build output", async () => {
   const root = await fixture({
-    "server/src-tauri/pi-agent-desktop-package.json": "{}",
+    "server/src-tauri/digient-desktop-package.json": "{}",
     "server/src-tauri/resources/component-versions.json": "{}",
   });
   try {

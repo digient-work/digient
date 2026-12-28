@@ -15,7 +15,7 @@ test("streamed responses are not content-type sniffable", () => {
 
 test("inline SVG is served with a script-blocking content security policy", () => {
   // SVG is the only inline preview type a browser executes as a document, so
-  // it must never be able to run script in the Pi Web origin.
+  // it must never be able to run script in the Digient Web origin.
   assert.match(streamBlock, /contentType === "image\/svg\+xml"/);
   assert.match(streamBlock, /Content-Security-Policy/);
   assert.match(streamBlock, /default-src 'none'/);
@@ -39,7 +39,7 @@ test("local HTML previews are served as documents with a script-blocking CSP", (
 
 test("no file preview iframe combines scripts with the app origin", async () => {
   // allow-scripts + allow-same-origin would let a previewed file's JS call the
-  // Pi Web API (and run commands through the agent). Served-from-disk previews
+  // Digient Web API (and run commands through the agent). Served-from-disk previews
   // stay script-less; the opt-in scripted preview is an opaque-origin srcDoc.
   const viewer = await readFile(new URL("../../../components/FileViewer.tsx", import.meta.url), "utf8");
   const sandboxes = [...viewer.matchAll(/sandbox=(\{[^}]*\}|"[^"]*")/g)].map((match) => match[1]);

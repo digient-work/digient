@@ -7,8 +7,6 @@ const path = require("path");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { openInBrowser } = require("./browser-opener");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { runUpdate } = require("./pi-web-update");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const records = require("./run-records");
 
 const STOP_TIMEOUT_MS = 10_000;
@@ -47,18 +45,18 @@ async function stopServer(record, {
     else kill(pid, "SIGTERM");
   } catch (killError) {
     if (killError.code !== "ESRCH") {
-      error(`Could not stop pi-web (pid ${pid}): ${killError.message}`);
+      error(`Could not stop digient (pid ${pid}): ${killError.message}`);
       return 1;
     }
   }
   for (let waited = 0; isAlive(pid); waited += STOP_POLL_MS) {
     if (waited >= timeoutMs) {
-      error(`pi-web on ${record.url} (pid ${pid}) is still running after ${timeoutMs / 1000} s.`);
+      error(`digient on ${record.url} (pid ${pid}) is still running after ${timeoutMs / 1000} s.`);
       return 1;
     }
     await wait(STOP_POLL_MS);
   }
-  log(`Stopped pi-web on ${record.url} (pid ${pid}).`);
+  log(`Stopped digient on ${record.url} (pid ${pid}).`);
   return 0;
 }
 
@@ -79,8 +77,8 @@ async function runCommand(options, {
     case "status": {
       const running = await list();
       log(running.length === 0
-        ? "No pi-web server is running."
-        : `Running pi-web servers:\n${running.map(records.formatRunRecord).join("\n")}`);
+        ? "No digient server is running."
+        : `Running digient servers:\n${running.map(records.formatRunRecord).join("\n")}`);
       return 0;
     }
     case "stop":
@@ -99,16 +97,6 @@ async function runCommand(options, {
       open(selected.record.url);
       return 0;
     }
-    case "update":
-      return runUpdate({
-        check: options.check,
-        currentVersion: getPackageVersion(pkgDir),
-        pkgDir,
-        listRecords: list,
-        formatRecord: records.formatRunRecord,
-        log,
-        error,
-      });
     default:
       error(`Unknown command: ${options.command}`);
       return 1;

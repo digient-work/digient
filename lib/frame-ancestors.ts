@@ -1,9 +1,9 @@
-// Which pages may put Pi Web's own pages (`/`, `/login`) in a frame. The app
+// Which pages may put Digient Web's own pages (`/`, `/login`) in a frame. The app
 // drives an agent that runs commands, and with no password set it needs no
 // cookie, so a site that frames it gets a working UI it can lay its own
-// content over and steer clicks and drops into. Only Pi Web's own origin may
+// content over and steer clicks and drops into. Only Digient Web's own origin may
 // frame it unless PI_WEB_FRAME_ANCESTORS names more: a launcher or portal
-// that embeds Pi Web in an iframe from another origin.
+// that embeds Digient Web in an iframe from another origin.
 
 // One CSP source expression: a scheme (`https:`), `*`, or a host with an
 // optional scheme, wildcard subdomain and port, e.g. `https://portal.example`,
@@ -24,9 +24,9 @@ export function frameAncestorSources(value = process.env.PI_WEB_FRAME_ANCESTORS)
   return valid;
 }
 
-// Documents Pi Web serves for its own frames (the DOCX preview, an SVG
+// Documents Digient Web serves for its own frames (the DOCX preview, an SVG
 // opened as a document) name the same ancestors: frame-ancestors checks every ancestor up to the top page, so
-// 'self' alone blanks them once a launcher embeds Pi Web.
+// 'self' alone blanks them once a launcher embeds Digient Web.
 export function frameAncestorsDirective(value = process.env.PI_WEB_FRAME_ANCESTORS): string {
   return ["frame-ancestors", "'self'", ...frameAncestorSources(value)].join(" ");
 }

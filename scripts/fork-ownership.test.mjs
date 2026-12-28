@@ -281,13 +281,6 @@ test("without a fork-touched list every changed file is assumed fork-modified", 
   assert.deepEqual(result.overlaps.map((entry) => entry.path), ["lib/shell-words.ts"]);
 });
 
-test("the sync workflow hands the fork-touched list to the classifier", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const workflow = await readFile(join(rootDir, ".github/workflows/component-updates.yml"), "utf8");
-  assert.match(workflow, /git diff --name-only "\$base" HEAD > "\$fork_touched"/);
-  assert.match(workflow, /fork-ownership\.mjs classify - --fork-touched "\$fork_touched"/);
-});
-
 test("unregistered fork-touched tests, docs and images do not hold the sync", async () => {
   const manifest = await readForkOwnership();
   const changed = ["lib/shell-words.test.mjs", "docs/agents/tools.md", "e2e/run.mjs", "public/icons/icon.png", "lib/unregistered-fixture.ts"];

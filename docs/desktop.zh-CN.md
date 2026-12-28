@@ -1,6 +1,6 @@
-# Pi Agent 桌面 App
+# Digient Desktop 桌面 App
 
-Pi Agent 使用 Tauri 封装本地 Web UI 与 Agent 服务，支持 Mac（Apple Silicon 与 Intel）、Windows x64 和 Linux x64。由于应用包含本地 API 和 AgentSession，安装包会携带 Next.js standalone 服务与当前平台的 Node.js runtime；打开 App 时服务自动启动，退出 App 时自动停止，无需另开终端或安装 Node.js。
+Digient Desktop 使用 Tauri 封装本地 Web UI 与 Agent 服务，支持 Mac（Apple Silicon 与 Intel）、Windows x64 和 Linux x64。由于应用包含本地 API 和 AgentSession，安装包会携带 Next.js standalone 服务与当前平台的 Node.js runtime；打开 App 时服务自动启动，退出 App 时自动停止，无需另开终端或安装 Node.js。
 
 ## 要求
 
@@ -42,22 +42,22 @@ Windows 上项目与用户目录位于不同盘符时，不能只依赖 `outputF
 默认产物位于：
 
 ```text
-src-tauri/target/release/bundle/macos/Pi Agent.app
-src-tauri/target/release/bundle/dmg/Pi Agent_<version>_<arch>.dmg
-src-tauri/target/release/bundle/nsis/Pi Agent_<version>_x64-setup.exe
-src-tauri/target/release/bundle/deb/pi-agent-desktop_<version>_amd64.deb
+src-tauri/target/release/bundle/macos/Digient Desktop.app
+src-tauri/target/release/bundle/dmg/Digient Desktop_<version>_<arch>.dmg
+src-tauri/target/release/bundle/nsis/Digient Desktop_<version>_x64-setup.exe
+src-tauri/target/release/bundle/deb/digient-desktop_<version>_amd64.deb
 ```
 
 构建结果是当前机器架构的原生应用：Apple Silicon 构建 `aarch64` DMG，Linux x64 构建 `.deb`，Windows x64 构建 NSIS `-setup.exe`。正式流水线另外在 Apple Silicon runner 上用 x64 Node 交叉编译 Intel Mac（`x86_64-apple-darwin`）版本，打包前用 `lipo` 确认内置 Node 的架构与目标一致。发布给其他用户前，macOS 应使用 Apple Developer ID 签名并公证，Windows 应使用 Authenticode 证书签名；本地开发和测试不要求平台代码签名。
 
-桌面版会检查 `pi-agent-desktop`、Pi 与 Pi Web 的官方 GitHub Release。每个项目最多每 7 天检查一次；发现任一组件有新版后，用户可以从设置中安装包含全部最新组件的完整签名 App 并重启。详细机制见 [桌面升级与发布说明](./desktop-updates.md)。
+正式发布使用 Digient 专属密钥签署更新包。应用内自动更新目前关闭。详见[桌面升级与发布说明](desktop-updates.md)。
 
 ## 运行日志
 
 内置服务的 stdout/stderr 写入：
 
 ```text
-~/Library/Logs/com.abcwyc.pi-agent/server.log
+~/Library/Logs/work.digient.digient-works/server.log
 ```
 
 App 会把登录 shell 的 `PATH` 传给内置服务，以便从 Finder 启动时仍能找到用户通过 Homebrew、nvm、Volta 等方式安装的命令行工具。

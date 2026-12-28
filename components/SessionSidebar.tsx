@@ -929,7 +929,7 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
       };
       for (const id of completedWithNotifications) {
         void notifyDesktop({
-          title: "Pi Agent",
+          title: "Digient Desktop",
           body: `Finished: ${sessionName(id)}`,
         });
       }

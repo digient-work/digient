@@ -146,7 +146,7 @@ export function composePlan(state, config = enterprise) {
         NPM_CONFIG_PREFIX: "/home/node/.local", NPM_CONFIG_CACHE: "/home/node/.npm",
         PATH: "/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         PI_WEB_HOSTNAME: "0.0.0.0", PI_WEB_ALLOWED_HOSTS: host,
-        PI_WEB_PASSWORD: password, PI_WEB_SKIP_VERSION_CHECK: "1",
+        PI_WEB_PASSWORD: password,
         ...(Object.keys(config).length ? { PI_SHARED_PROFILE: profile(config, password) } : {}),
       },
     };

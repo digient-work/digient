@@ -1,47 +1,29 @@
-# Desktop release updates
+# Digient Desktop 签名发布
 
-`pi-agent-desktop` 会将已安装的 macOS、Windows 或 Linux 应用作为一个由 updater 签名的完整包更新。该安装包会记录三个组件在 `src-tauri/resources/component-versions.json` 中的确切版本：
+桌面端在 [digient-work/digient](https://github.com/digient-work/digient) 的 main 分支维护。桌面发布由维护者手动触发。推送代码或打标签不会自动发布。Web 的私有部署和独立版本管理详见 [版本管理](release.md)。
 
-1. `abcwyc/pi-agent-desktop`
-2. `earendil-works/pi`
-3. `agegr/pi-web`
+## 首次配置
 
-The settings screen checks only the latest stable `abcwyc/pi-agent-desktop` GitHub Release, at most once a week. If the installed desktop app version is older, its single **Upgrade** button downloads that signed release, installs the complete app, and restarts it. It never replaces JavaScript or dependencies inside an already installed signed app.
+在可信设备上使用本项目安装的 Tauri CLI 生成专属密钥。以下 PowerShell 示例在用户目录写入密钥，不使用覆盖参数。已有正式密钥时应继续使用，不要重新生成。
 
-## Automatic component sync
-
-`.github/workflows/component-updates.yml` runs every day and can also be started manually. It applies updates in dependency order:
-
-1. update all `@earendil-works/pi-*` packages to the released `pi` version;
-2. merge the released `pi-web` tag;
-3. bump `pi-agent-desktop`, regenerate the component manifest, and run tests, typecheck, and lint;
-4. commit and push the verified result directly to `main`;
-5. explicitly dispatch the signed desktop release workflow.
-
-The repository intentionally keeps only `main`; the automation does not create a component-update branch or pull request. Pushes use no force option. If an upstream merge conflicts or any validation fails, the workflow stops before updating `main` or publishing a Release, and the failed Actions run must be resolved manually.
-
-## One-time signing setup
-
-Tauri updater signatures are mandatory. Generate the updater signing key once on a trusted machine:
-
-```bash
-npm exec tauri signer generate -- -w ~/.tauri/pi-agent-desktop.key
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/.tauri"
+npm exec -- tauri signer generate -w "$HOME/.tauri/digient-desktop.key"
 ```
 
-Store these repository Actions secrets:
+按提示设置密码。将私钥和密码安全备份至受控位置，不要提交到仓库。将以下三项配置到新仓库的 GitHub Actions Secrets。
 
-- `TAURI_SIGNING_PRIVATE_KEY`: contents of the private key file;
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: password chosen during generation;
-- `TAURI_UPDATER_PUBLIC_KEY`: the exact Base64 contents of the `.pub` file generated next to the private key.
+| 名称 | 内容 |
+|---|---|
+| `DIGIENT_TAURI_SIGNING_PRIVATE_KEY` | 私钥文件内容 |
+| `DIGIENT_TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 生成密钥时设置的密码 |
+| `DIGIENT_TAURI_UPDATER_PUBLIC_KEY` | 对应 .pub 文件的完整 Base64 文本 |
 
-The release workflow validates this public key before installing dependencies and
-injects it into Tauri's updater configuration for both bundle signing and runtime
-verification. The key is never printed by the workflow.
+Tauri 更新签名用于验证应用更新包。Apple Developer ID、公证和 Windows 代码签名需分别配置。应用内更新开关位于 `lib/app-update-policy.ts`，目前关闭。正式构建仍生成签名更新包。本地构建不需要生产密钥。
 
-Never commit the private key or its password. The public key is embedded at compile time only in release builds. Local builds deliberately do not register the updater plugin.
+## 发布步骤
 
-## Publishing
-
-After a successful component sync updates `main`, it explicitly starts **Publish signed desktop release**. The release workflow can also be started manually. It verifies that the bundled `pi` and `pi-web` versions exactly match their latest stable Releases, then sequentially creates Apple Silicon (`aarch64`) and Intel Mac (`x86_64-apple-darwin`, `x64` assets) DMG/updater artifacts, a Linux x64 `.deb`, and a Windows x64 NSIS `-setup.exe`/updater archive. The Intel build is cross-compiled on the Apple Silicon runner with an x64 Node, which `prepare-desktop` bundles as the server runtime; a `lipo` check fails the job if that runtime does not match the target. `latest.json` carries both `darwin-aarch64` and `darwin-x86_64`, and the Homebrew job writes both DMG digests into the cask. The Release stays in draft until all platforms and the component manifest are present; only then is `v<pi-agent-desktop version>` published as the latest Release.
-
-The workflow currently uses ad-hoc macOS application signing, Tauri updater signatures, and the native Linux package format. Before distributing outside a controlled environment, configure an Apple Developer ID certificate/notarization and a Windows Authenticode certificate. Without Authenticode, Windows may show a SmartScreen warning even though updater verification remains cryptographically signed.
+1. 在 main 核对版本，执行 `npm ci`、`npm run release:verify -- --offline`、测试和类型检查。提交并推送审核通过的版本文件及组件清单。
+2. 在 Actions 中选择 **Publish signed desktop release**，从 main 手动运行。工作流检查签名配置和桌面版本，再构建 macOS ARM64、macOS Intel、Windows x64 和 Linux x64。
+3. 所有平台成功后，工作流上传组件清单并发布正式 Release。检查安装包、签名以及 `latest.json`。构建失败时保留草稿，修复问题后再发布。
+4. Homebrew 任务读取两份已发布 DMG 的 SHA-256，用 `Casks/digient.rb.in` 生成 `Casks/digient.rb` 并回写 main。首次成功前没有可用配方。若分支保护阻止回写，使用已发布的两个摘要运行 `node scripts/update-homebrew-cask.mjs X.Y.Z ARM_SHA256 INTEL_SHA256`，审核生成结果后按仓库规则合入。

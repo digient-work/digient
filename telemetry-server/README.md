@@ -1,8 +1,8 @@
 # pi-telemetry-server
 
-Receiver for Pi Agent's **Send error reports and usage data** (`lib/telemetry/` in the app). It accepts `POST /v1/report` with one install's finished days and appends each report as one line to `data/YYYY-MM-DD.jsonl` (UTC day it arrived). It never writes the client's IP address. `GET /healthz` answers `{ "ok": true }`.
+Receiver for Digient Web's **Send error reports and usage data** (`lib/telemetry/` in the app). It accepts `POST /v1/report` with one install's finished days and appends each report as one line to `data/YYYY-MM-DD.jsonl` (UTC day it arrived). It never writes the client's IP address. `GET /healthz` answers `{ "ok": true }`.
 
-The app sends to `https://pi-telemetry.348580.xyz/v1/report` unless `PI_WEB_TELEMETRY_URL` says otherwise (plain `http://` only for `localhost`).
+Digient Works uploads only when telemetry is enabled and PI_WEB_TELEMETRY_URL is configured. Plain HTTP is accepted only on loopback.
 
 ## Run
 

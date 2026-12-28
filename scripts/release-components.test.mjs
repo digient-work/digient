@@ -3,7 +3,6 @@ import test from "node:test";
 import {
   compareVersions,
   createComponentManifest,
-  isReleasePinValid,
   nextDesktopVersion,
   nextPatchVersion,
   normalizeVersion,
@@ -35,22 +34,16 @@ test("never reuses a released version, including a prerelease", () => {
   assert.equal(nextDesktopVersion("0.7.3", ["0.7.2", "0.7.3", "0.7.4-rc.1"]), "0.7.5");
 });
 
-test("only accepts explicit pins for the exact bundled component version", () => {
-  assert.equal(isReleasePinValid({ version: "0.8.7", reason: "Fork compatibility review" }, "0.8.7"), true);
-  assert.equal(isReleasePinValid({ version: "0.8.8", reason: "Wrong version" }, "0.8.7"), false);
-  assert.equal(isReleasePinValid({ version: "0.8.7", reason: "" }, "0.8.7"), false);
-});
-
 test("writes an auditable three-component manifest", () => {
   assert.deepEqual(
-    createComponentManifest({ "pi-agent-desktop": "0.1.0", pi: "0.81.1", "pi-web": "0.7.17" }),
+    createComponentManifest({ "digient-desktop": "0.1.0", pi: "0.81.1", "digient-web": "0.7.17" }),
     {
       schemaVersion: 1,
       appVersion: "0.1.0",
       components: [
-        { id: "pi-agent-desktop", repository: "abcwyc/pi-agent-desktop", version: "0.1.0" },
+        { id: "digient-desktop", repository: "digient-work/digient", version: "0.1.0" },
         { id: "pi", repository: "earendil-works/pi", version: "0.81.1" },
-        { id: "pi-web", repository: "agegr/pi-web", version: "0.7.17" },
+        { id: "digient-web", repository: "digient-work/digient", version: "0.7.17" },
       ],
     },
   );

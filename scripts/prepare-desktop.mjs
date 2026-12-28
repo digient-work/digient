@@ -15,7 +15,7 @@ const desktopBuildDir = join(rootDir, ".next-desktop");
 const standaloneDir = join(desktopBuildDir, "standalone");
 const tauriTargetDir = join(rootDir, "src-tauri", "target");
 const serverResourcesDir = join(rootDir, "src-tauri", "resources", "server");
-const serverHelperDir = join(rootDir, "src-tauri", "resources", "Pi Agent Server.app");
+const serverHelperDir = join(rootDir, "src-tauri", "resources", "Digient Web.app");
 const nodeResourcesDir = join(rootDir, "src-tauri", "resources", "node");
 
 /**
@@ -298,7 +298,7 @@ async function assembleServer() {
 async function findOverlongPaths() {
   // Mirrors the checkout location on a windows-latest runner. Measured even on
   // macOS so a long path fails the build here instead of inside makensis.
-  const windowsPrefix = "D:\\a\\pi-agent-desktop\\pi-agent-desktop\\src-tauri\\resources\\server";
+  const windowsPrefix = "D:\\a\\digient\\digient\\src-tauri\\resources\\server";
   const overlong = [];
 
   async function walk(dir, relative) {
@@ -346,7 +346,7 @@ async function bundleNodeRuntime() {
   let binaryPath;
   if (process.platform === "darwin") {
     // Wrap Node in an LSBackgroundOnly .app so it does not appear in the Dock.
-    // Info.plist uses the parent CFBundleIdentifier (com.abcwyc.pi-agent) so
+    // Info.plist uses the parent CFBundleIdentifier (work.digient.digient-works) so
     // macOS TCC SystemPolicyAppData grants persist across launches — a distinct
     // helper id re-prompts "access data from other apps" every cold start.
     const contentsDir = join(serverHelperDir, "Contents");

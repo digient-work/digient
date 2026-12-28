@@ -1,4 +1,4 @@
-import { APP_VERSION } from "../branding";
+import { APP_VERSION, WEB_VERSION } from "../branding";
 import { DESKTOP_API_TOKEN_ENV } from "../desktop-api";
 import { isDesktopServer } from "../desktop-server-token";
 import {
@@ -19,7 +19,6 @@ import {
  * answers 2xx; an offline machine keeps at most MAX_KEPT_DAYS of them.
  */
 
-export const DEFAULT_TELEMETRY_URL = "https://pi-telemetry.348580.xyz/v1/report";
 export const TELEMETRY_SCHEMA_VERSION = 1;
 const FIRST_SEND_DELAY_MS = 60_000;
 const SEND_INTERVAL_MS = 60 * 60_000;
@@ -36,8 +35,8 @@ export interface TelemetryReport {
 }
 
 export function telemetryUrl(env: NodeJS.ProcessEnv = process.env): string | null {
-  const configured = env.PI_WEB_TELEMETRY_URL?.trim();
-  const url = configured || DEFAULT_TELEMETRY_URL;
+  const url = env.PI_WEB_TELEMETRY_URL?.trim();
+  if (!url) return null;
   try {
     const parsed = new URL(url);
     // Plain http only for a receiver on this computer (development, tests).
@@ -56,13 +55,14 @@ export function buildTelemetryReport(today: string, env: NodeJS.ProcessEnv = pro
     .map((day) => ({ day, ...file.days[day] }))
     .filter((day) => Object.keys(day.usage).length > 0 || day.errors.length > 0);
   if (days.length === 0) return null;
+  const desktop = env === process.env ? isDesktopServer() : Boolean(env[DESKTOP_API_TOKEN_ENV]);
   return {
     schema: TELEMETRY_SCHEMA_VERSION,
     installId: file.installId,
-    appVersion: APP_VERSION,
+    appVersion: desktop ? APP_VERSION : WEB_VERSION,
     platform: process.platform,
     arch: process.arch,
-    channel: (env === process.env ? isDesktopServer() : Boolean(env[DESKTOP_API_TOKEN_ENV])) ? "desktop" : "web",
+    channel: desktop ? "desktop" : "web",
     days,
   };
 }
@@ -97,7 +97,7 @@ export function sendPendingTelemetry(fetchImpl: typeof fetch = fetch, env: NodeJ
     try {
       const response = await fetchImpl(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "User-Agent": `pi-agent-desktop/${APP_VERSION}` },
+        headers: { "Content-Type": "application/json", "User-Agent": `digient-${report.channel}/${report.appVersion}` },
         body: JSON.stringify(report),
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
@@ -116,7 +116,7 @@ export function sendPendingTelemetry(fetchImpl: typeof fetch = fetch, env: NodeJ
 
 export function startTelemetryUploader(): void {
   const state = uploaderState();
-  if (state.timer) return;
+  if (state.timer || !telemetryUrl()) return;
   const tick = (delay: number) => {
     state.timer = setTimeout(() => {
       void sendPendingTelemetry().finally(() => tick(SEND_INTERVAL_MS));

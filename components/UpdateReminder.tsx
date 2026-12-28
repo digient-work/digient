@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { APP_UPDATES_ENABLED } from "@/lib/app-update-policy";
 import type { AppUpdateInfo, AppUpdatesResponse } from "@/lib/app-update-types";
-import { PRODUCT_NAME } from "@/lib/branding";
+import { APP_DISTRIBUTION_NAME } from "@/lib/branding";
 import { APP_PREF_KEYS, getPrefJson, setPrefJson } from "@/lib/app-prefs";
 import { handleExternalLinkClick } from "@/lib/desktop-native";
 import { useI18n } from "@/hooks/useI18n";
@@ -184,7 +184,7 @@ export function UpdateReminder({ onOpenSettings }: { onOpenSettings: () => void 
           </div>
         ))}
         <div className="native-update-reminder-caption" style={{ color: "var(--text-dim)", fontSize: "var(--fs-micro)", lineHeight: 1.45 }}>
-          {t("updates.caption", { product: PRODUCT_NAME })}
+          {t("updates.caption", { product: APP_DISTRIBUTION_NAME })}
         </div>
         <button
           className="native-button native-button-primary"

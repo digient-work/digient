@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "appVersion": "0.9.4",
+  "appVersion": "1.0.0",
   "components": [
     {
-      "id": "pi-agent-desktop",
-      "repository": "abcwyc/pi-agent-desktop",
-      "version": "0.9.4"
+      "id": "digient-desktop",
+      "repository": "digient-work/digient",
+      "version": "1.0.0"
     },
     {
       "id": "pi",
@@ -13,9 +13,9 @@
       "version": "1.10.0"
     },
     {
-      "id": "pi-web",
-      "repository": "agegr/pi-web",
-      "version": "0.15.0"
+      "id": "digient-web",
+      "repository": "digient-work/digient",
+      "version": "1.0.0"
     }
   ]
 }

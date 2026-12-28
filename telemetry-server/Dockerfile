@@ -1,4 +1,4 @@
-# Receiver for Pi Agent's "Send error reports and usage data".
+# Receiver for Digient Works's "Send error reports and usage data".
 # Build:  docker build -t pi-telemetry telemetry-server/
 # Run:    see telemetry-server/README.md
 FROM node:22-alpine

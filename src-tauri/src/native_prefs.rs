@@ -115,11 +115,16 @@ pub async fn clear_app_cache(app: AppHandle) -> Result<u64, String> {
         .map_err(|error| error.to_string())
 }
 
+fn preferences_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    #[cfg(target_os = "windows")]
+    let dir = app.path().config_dir().map(|base| base.join("Digient"));
+    #[cfg(not(target_os = "windows"))]
+    let dir = app.path().app_config_dir();
+    dir.map_err(|error| error.to_string())
+}
+
 fn ui_prefs_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_config_dir()
-        .map_err(|error| error.to_string())?;
+    let dir = preferences_dir(app)?;
     Ok(dir.join("ui-prefs.json"))
 }
 
@@ -155,10 +160,7 @@ const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Path to a small JSON file recording the version that last ran successfully.
 fn last_version_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_config_dir()
-        .map_err(|error| error.to_string())?;
+    let dir = preferences_dir(app)?;
     Ok(dir.join("last-version.json"))
 }
 

@@ -135,7 +135,7 @@ export function sanitizeText(value: string, context: SanitizeContext, options: {
   text = text.replace(URL_PATTERN, (url) => hold(scrubUrl(url, context, options.keepUrlOrigin !== false)));
   text = text.replace(EMAIL_PATTERN, () => hold("<email>"));
   // Known roots first, matched literally since they may contain spaces
-  // ("/Applications/Pi Agent.app", "C:\\Users\\Jane Doe"), each with the rest of
+  // ("/Applications/Digient Desktop.app", "C:\\Users\\Jane Doe"), each with the rest of
   // its path; then any other absolute path.
   const roots = [context.appRoot, ...context.homes].filter((root): root is string => Boolean(root && root.length > 1));
   for (const root of roots.sort((a, b) => b.length - a.length)) {

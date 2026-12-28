@@ -62,7 +62,7 @@ const UNAUTHORIZED = [
   ["a non-loopback host", { host: "192.168.1.20:30141" }],
   ["a cross-site request", { headers: { "sec-fetch-site": "cross-site" } }],
   // The WebView's User-Agent is no credential: any local page or script can send it.
-  ["a desktop User-Agent without the token", { token: null, headers: { "user-agent": "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Tauri/2.0 Pi Agent Desktop" } }],
+  ["a desktop User-Agent without the token", { token: null, headers: { "user-agent": "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Tauri/2.0 Digient Desktop" } }],
 ];
 
 test("both routes refuse every request that is not the desktop WebView", async (t) => {

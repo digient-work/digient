@@ -42,16 +42,16 @@ const newer = `${major}.${minor}.${patch + 1}`;
 function cachedState(latestVersion, checkedAt = Date.now()) {
   return {
     version: 3,
-    lastCheckedAt: { "pi-agent-desktop": checkedAt },
+    lastCheckedAt: { "digient-desktop": checkedAt },
     releases: {
-      "pi-agent-desktop": {
-        project: "pi-agent-desktop",
-        name: "pi-agent-desktop",
-        repository: "abcwyc/pi-agent-desktop",
-        repositoryUrl: "https://github.com/abcwyc/pi-agent-desktop",
+      "digient-desktop": {
+        project: "digient-desktop",
+        name: "digient-desktop",
+        repository: "digient-work/digient",
+        repositoryUrl: "https://github.com/digient-work/digient",
         currentVersion: latestVersion,
         latestVersion,
-        releaseUrl: `https://github.com/abcwyc/pi-agent-desktop/releases/tag/v${latestVersion}`,
+        releaseUrl: `https://github.com/digient-work/digient/releases/tag/v${latestVersion}`,
         updateAvailable: false,
         releaseStatus: "available",
       },
@@ -62,7 +62,7 @@ function cachedState(latestVersion, checkedAt = Date.now()) {
 function githubRelease(version) {
   return {
     tag_name: `v${version}`,
-    html_url: `https://github.com/abcwyc/pi-agent-desktop/releases/tag/v${version}`,
+    html_url: `https://github.com/digient-work/digient/releases/tag/v${version}`,
     body: "",
     draft: false,
     prerelease: false,
@@ -101,7 +101,7 @@ test("re-checks a fresh cache whose latest release is older than the installed a
   assert.equal(calls.length, 1);
   assert.equal(data.components[0].latestVersion, newer);
   assert.equal(data.updates[0]?.latestVersion, newer);
-  assert.equal(JSON.parse(await readFile(statePath, "utf8")).releases["pi-agent-desktop"].latestVersion, newer);
+  assert.equal(JSON.parse(await readFile(statePath, "utf8")).releases["digient-desktop"].latestVersion, newer);
 });
 
 test("answers from a fresh cache that is not behind the installed app", async () => {
@@ -119,7 +119,7 @@ test("a forced refresh reports a failed GitHub request next to the cached releas
 
   const data = await get("?refresh=1");
   assert.equal(data.components[0].latestVersion, APP_VERSION);
-  assert.deepEqual(data.errors?.map((entry) => entry.project), ["pi-agent-desktop"]);
+  assert.deepEqual(data.errors?.map((entry) => entry.project), ["digient-desktop"]);
 });
 
 test("a forced refresh does not settle for a background check already in flight", async () => {
