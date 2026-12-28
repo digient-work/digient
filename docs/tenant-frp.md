@@ -2,7 +2,7 @@
 
 本文适用当前仓库的源码部署。维护已有 [NUC6 离线环境](tenant-nuc6-deployment.md)时保留其离线覆盖文件和 profile。巡检或升级前先看[运维手册](operations.md)。
 
-**公网服务器保留现有的 80 和 443 服务，Pi 单独使用 TCP 8443。** 内网服务器运行 Pi 和每用户独立容器。公有云服务器复用现有 frps，新增 Nginx 和一个 frpc 访问端。本文按仓库中两份 Compose 配置的默认值编写，未核验线上 DNS、证书、端口占用或已有 frps 的实际配置。
+**公网服务器保留现有的 80 和 443 服务，Digient Web 单独使用 TCP 8443。** 内网服务器运行 Digient Web 和每用户独立容器。公有云服务器复用现有 frps，新增 Nginx 和一个 frpc 访问端。本文按仓库中两份 Compose 配置的默认值编写，未核验线上 DNS、证书、端口占用或已有 frps 的实际配置。
 
 ## 地址速查
 
@@ -17,7 +17,7 @@
 
 ## 流量路径与端口
 
-云端 Nginx 终止 HTTPS，可读取请求内容。两个 frpc 通过已有 frps 建立 [STCP 隧道](https://gofrp.org/zh-cn/docs/examples/stcp/)。新增用户时，Pi 网关按请求中的域名选择对应容器，无需为每个用户增加 FRP 代理。
+云端 Nginx 终止 HTTPS，可读取请求内容。两个 frpc 通过已有 frps 建立 [STCP 隧道](https://gofrp.org/zh-cn/docs/examples/stcp/)。新增用户时，Digient Web 网关按请求中的域名选择对应容器，无需为每个用户增加 FRP 代理。
 
 ```text
 Digient Desktop → https://alice.pi.liuhongtian.com:8443
@@ -34,7 +34,7 @@ Digient Desktop → https://alice.pi.liuhongtian.com:8443
 | 云端 visitor | `127.0.0.1:30880`、`127.0.0.1:30884` | 与 Nginx 共用容器网络命名空间，未发布到公网宿主机 |
 | 内网宿主机 | `127.0.0.1:30880`、`127.0.0.1:30884` | 内网 frpc 分别连接工作区网关和自助服务 |
 | 内网宿主机 | `127.0.0.1:30883` | 用户管理，不配置 STCP 转发 |
-| Docker 内部网络 | `gateway:8080`、`pi-用户名:30141` | 网关与各用户 Pi 实例 |
+| Docker 内部网络 | `gateway:8080`、`pi-用户名:30141` | 网关与各用户的 Digient Web 实例 |
 | 企业功能内部网络 | `gateway:8081`、`admin:30885` | 模型网关和企业服务，按配置启用，不向公网发布 |
 
 两端的 `127.0.0.1` 指向不同的网络空间。云端 Nginx 将 `accounts.pi.liuhongtian.com` 转给 `pi-accounts`，将用户子域名转给 `pi-workspace`。无需在 frps 上开放 30880 或 30884。
@@ -104,7 +104,7 @@ docker compose -f compose.yaml -f compose.frp.yaml exec admin cat /tmp/admin-url
 
 ### 备机制作私有镜像包
 
-以下示例在与目标机同架构的 Linux 构建机上，从已审核的干净源码根目录执行。使用独立构建主机，设置 `OUT` 指向仓库外的专用绝对路径。示例使用默认的 frpc 镜像；若现场覆盖 `FRPC_IMAGE`，构建机与目标机必须一致。仅在授权的主机之间传输，禁止推送到公共镜像仓库。
+以下示例在与目标机同架构的 Linux 构建机上，从 [digient-work/digient](https://github.com/digient-work/digient) 的 `main` 分支中已审核的干净提交构建，在源码根目录执行。使用独立构建主机，设置 `OUT` 指向仓库外的专用绝对路径。示例使用默认的 frpc 镜像；若现场覆盖 `FRPC_IMAGE`，构建机与目标机必须一致。仅在授权的主机之间传输，禁止推送到公共镜像仓库。
 
 ```bash
 (

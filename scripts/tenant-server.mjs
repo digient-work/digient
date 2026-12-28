@@ -16,7 +16,7 @@ if (enterprise.gateway || enterprise.oidc) {
 const { server, url } = await startAdmin({ bind });
 writeFileSync("/tmp/admin-url", url + "\n", { mode: 0o600 });
 const self = await startSelf({ bind });
-console.log("Pi admin ready. Retrieve the private link with: docker compose exec admin cat /tmp/admin-url");
+console.log("Digient Web admin ready. Retrieve the private link with: docker compose exec admin cat /tmp/admin-url");
 function shutdown() {
   server.close();
   self.close();

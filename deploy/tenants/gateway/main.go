@@ -114,7 +114,7 @@ func hostOnly(next http.Handler, addrs []net.Addr) http.Handler {
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
-		log.Print("Pi tenant gateway v1")
+		log.Print("Digient Web tenant gateway v1")
 		return
 	}
 	var routes map[string]string

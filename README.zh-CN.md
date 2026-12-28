@@ -1,6 +1,6 @@
 # Digient Works（数码体）
 
-[English](./README.md) | **简体中文**
+[English](./README.md) | **简体中文** | [文档索引](./docs/INDEX.md)
 
 **Digient Desktop** 是适用于 macOS、Windows 和 Linux 的桌面应用。**Digient Web** 提供浏览器界面和服务端运行环境。两者基于 [pi](https://github.com/earendil-works/pi) 构建。服务端 npm 包名为 `digient`，命令为 `digient` 或 `dg`。
 

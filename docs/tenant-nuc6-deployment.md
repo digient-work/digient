@@ -1,15 +1,34 @@
-# Digient Web · NUC6 与公网 FRP 部署档案
+# Digient Works · NUC6 上的 Digient Web 部署与维护
 
 ## 现行维护入口
 
-本页是 **2026-12-23 至 12-27 的现场记录**。最后记录的管理与运行镜像为 `wait-input-20261227`。仓库迁移和产品改名不代表 NUC6 已升级到 Digient Web 1.0.0。以下主机名、账号、镜像标签、校验值及旧产品名用于历史追溯。维护前以目标主机实查为准。
+2026-12-28 已在 NUC6 上部署 **Digient Web 1.0.0**。构建来源、验收结果、备份和回退步骤见第 10 节。
 
-| 项目 | 当时的 NUC6 离线部署 | 当前仓库源码部署 |
-|---|---|---|
-| 来源 | 旧工作树导出的离线镜像与配置包 | `digient-work/digient` 的 `main`，按提交构建 |
-| Compose | 现场 `.env` 选择三个文件，含 `compose.frp-offline.yaml`，使用 `tunnel` profile | 源码模式仅用前两份。仓库也保留第三份文件，见[离线交付](tenant-frp.md#内网离线交付) |
-| 管理镜像 | `pi-tenant-admin:local` | 默认项目下本地构建名为 `pi-tenant-server-admin` |
-| FRP 控制地址 | 见第 1、2 节的现场配置 | 模板默认 `frp.liuhongtian.com:7000`，不能覆盖原配置 |
+NUC6 运行 **Digient Web**，用户通过 **Digient Desktop** 或浏览器连接。今后从 [digient-work/digient 的 main 分支](https://github.com/digient-work/digient/tree/main) 构建交付物，仍采用**构建机制作 Linux amd64 镜像 → SSH 离线传输 → NUC6 导入镜像 → 原 Compose 项目启动**的方式。NUC6 不需要克隆仓库、安装 Node.js 或切换到在线拉取镜像。
+
+| 项目 | NUC6 沿用的配置 |
+|---|---|
+| 构建来源 | `https://github.com/digient-work/digient.git`，分支 `main`。交付时记录实际提交和根目录 `package.json` 中的 Web 版本 |
+| 部署路径 | `/opt/pi-tenants/deploy/tenants`。沿用现场 `.env` 中的 `COMPOSE_FILE=compose.yaml:compose.frp.yaml:compose.frp-offline.yaml` 和 `COMPOSE_PROFILES=tunnel` |
+| 运行镜像 | `pi-tenant-runtime:local`、`pi-tenant-admin:local`、`pi-tenant-gateway:local`。交付包带提交号，切换时仍使用原标签 |
+| 数据与账号 | 主项目 `pi-tenant-server`、管理卷 `pi-tenant-server_tenant-state`、原账号库中的工作区项目 ID 及用户 home、work 卷全部沿用 |
+| 网络入口 | `https://<用户名>.pi.liuhongtian.com:8443`，FRP 控制端 `www.liuhongtian.com:7000`。保留 STCP、现有证书和续期任务。管理面仍只在内网主机回环 30883 |
+
+### 从新仓库准备交付物
+
+仅在独立构建机的新目录运行下面的命令。已有干净工作副本可直接核对 `origin`、分支和提交。当前源码中 Digient Web 为 1.0.0，桌面版本独立。版本号不能代替镜像构建提交，也不能据此判断 NUC6 已升级。
+
+```bash
+git clone --branch main --single-branch https://github.com/digient-work/digient.git digient
+cd digient
+git remote get-url origin
+git status --short --branch
+git rev-parse HEAD
+```
+
+从该目录按[内网离线交付](tenant-frp.md#内网离线交付)准备应用镜像和校验清单。已有站点更新产品名称时，勿用示例 `.env` 或通用配置包替换现场文件。仅在需要时更新应用镜像，保留原有 Caddy、frpc、云端 Nginx 和 visitor。旧仓库的开发分支仅供历史追溯。
+
+### 主机核对与验收
 
 **只读盘点**：登录内网宿主机后执行。若文件、项目名或镜像标签不符，先查明当前启动方式，暂停切换。
 
@@ -28,7 +47,9 @@ docker compose exec -T admin node scripts/tenants.mjs status
 
 ## 历史部署概览
 
-部署日期为 2026-12-23。内网主机 `ubuntu-nuc6` 与公网主机 `hcss-ecs-f0aa` 已完成部署。**DNS 泛解析已生效，公网 8443 与 STCP 链路实测通过。Let’s Encrypt 公信证书与续期检查已启用，正式账号及最近一次联调见第 8 节。** 第 1 至 3 节记录内网服务及管理方法，第 4 至 6 节记录公网变更、待办及回退。
+第 1 至 9 节为 2026-12-23 至 12-27 的现场记录。12 月 27 日的管理和运行镜像为 `wait-input-20261227`。旧仓库分支、旧安装包名称、校验值和当时的验收结果保留供追溯，不能作为新版本的安装指令。
+
+部署日期为 2026-12-23。内网主机 `ubuntu-nuc6` 与公网主机 `hcss-ecs-f0aa` 已完成部署。**DNS 泛解析已生效，公网 8443 与 STCP 链路实测通过。Let’s Encrypt 公信证书与续期检查已启用，正式账号及后续联调见第 8、9 节。** 第 1 至 3 节记录内网服务及管理方法，第 4 至 6 节记录公网变更、待办及回退。
 
 ## 1. 本次部署内容
 
@@ -45,15 +66,15 @@ docker compose exec -T admin node scripts/tenants.mjs status
 | 登录 | 初始无正式用户，使用每用户独立密码。企业 SSO、共享配置、统一模型及配额未启用 |
 | 域名与 HTTPS | `PI_DOMAIN=pi.liuhongtian.com`、`PI_HTTPS=external`、`PI_PUBLIC_HTTPS_PORT=8443`。不占用现有 80、443 |
 | 已有系统 frpc | 版本 0.70.0，配置 `/usr/local/etc/frpc.toml`，实际目标 `www.liuhongtian.com:7000`。原有转发保持运行 |
-| Pi 专用 frpc | `ghcr.io/fatedier/frpc:v0.72.1`，Compose 的 `tunnel` profile。STCP 名称为 `pi-workspace` 和 `pi-accounts` |
+| Digient Web 专用 frpc | `ghcr.io/fatedier/frpc:v0.72.1`，Compose 的 `tunnel` profile。STCP 名称为 `pi-workspace` 和 `pi-accounts` |
 | 公网入口包 | `/opt/pi-tenants/pi-frp-edge.tar.gz`，仅包含云端 Compose、Nginx、visitor 配置和无密钥模板 |
 
-实际链路为客户端 → 公网 Nginx 的 HTTPS 8443 → 同网络命名空间的 visitor → 已有 frps → 内网 Pi 专用 frpc → 工作区网关或自助服务。管理端口 30883 不经 FRP。云端 Nginx 能读取业务内容，应交由可信人员维护。
+实际链路为客户端 → 公网 Nginx 的 HTTPS 8443 → 同网络命名空间的 visitor → 已有 frps → 内网 Digient Web 专用 frpc → 工作区网关或自助服务。管理端口 30883 不经 FRP。云端 Nginx 能读取业务内容，应交由可信人员维护。
 
 ## 2. 内网安装步骤
 
 1. 使用 SSH 密钥连接服务器，确认 Docker、磁盘、端口和既有服务。通过现有配置确认 frps 的实际地址和认证方式。通用模板里的 `frp.liuhongtian.com` 在本次部署中已替换为 `www.liuhongtian.com`。
-2. 在开发机从 `remote-workspace` 工作树构建 Linux 镜像，包含尚未提交的修改。将三个 Pi 镜像及 Caddy、frpc 一起通过 SSH 离线传输。服务端无需安装 Node.js、Go 或 npm。服务器保留 `pi-deploy.tar` 配置包及 `nuc6.tar` 镜像包，后者 SHA-256 为 `6ba42c5dc36480dfa711f0f7b5c1a7766e31842575899c39ac7520599fc67c9b`。
+2. 在开发机从 `remote-workspace` 工作树构建 Linux 镜像，包含尚未提交的修改。将三个应用镜像及 Caddy、frpc 一起通过 SSH 离线传输。服务端无需安装 Node.js、Go 或 npm。服务器保留 `pi-deploy.tar` 配置包及 `nuc6.tar` 镜像包，后者 SHA-256 为 `6ba42c5dc36480dfa711f0f7b5c1a7766e31842575899c39ac7520599fc67c9b`。
 3. 解包配置、校验镜像并导入。下列命令仅供重建本次版本参考，日常重启不需重复导入。
 
    ```sh
@@ -96,7 +117,7 @@ docker compose exec -T admin node scripts/tenants.mjs status
 
 首次开通账号请参阅[正式用户创建与首次登录操作手册](tenant-create-user.md)，其中包括密码交付、桌面连接和验收步骤。
 
-**本机也运行 Pi 或 30883 已占用时**，在管理电脑的项目根目录执行 `node scripts/tenant-admin-tunnel.mjs`，打开输出的完整 `http://127.0.0.1:40883/#…` 链接。脚本还会使用本地 39883 作为 SSH 隧道端口。保持窗口开启，结束时按 Ctrl+C。无需再执行下面的命令。
+**本机也运行 Digient Web 或 30883 已占用时**，在管理电脑的项目根目录执行 `node scripts/tenant-admin-tunnel.mjs`，打开输出的完整 `http://127.0.0.1:40883/#…` 链接。脚本还会使用本地 39883 作为 SSH 隧道端口。保持窗口开启，结束时按 Ctrl+C。无需再执行下面的命令。
 
 若本机 30883 空闲，也可在管理电脑运行以下命令并保持终端开启。
 
@@ -131,8 +152,8 @@ ssh liuhongtian@10.235.1.249 "cd /opt/pi-tenants/deploy/tenants && docker compos
 
 ### 4.2 已完成的变更
 
-1. 核对现有 frps 监听端口并检查证书。原 7000 端口证书没有可验证的 DNS 名称，两个 Pi 专用客户端无法通过严格校验。
-2. 在公网机 `/etc/pi-frps-tls/` 创建 Pi 隧道专用 CA 和 DNS SAN 为 `www.liuhongtian.com` 的服务端证书。原配置备份为 `frps.toml.before`。在原配置基础上新增下列 TLS 设置，保留原有认证、控制端口及业务代理。配置文件及新私钥均为 0600。
+1. 核对现有 frps 监听端口并检查证书。原 7000 端口证书没有可验证的 DNS 名称，两个 Digient Web 专用客户端无法通过严格校验。
+2. 在公网机 `/etc/pi-frps-tls/` 创建 Digient Web 隧道专用 CA 和 DNS SAN 为 `www.liuhongtian.com` 的服务端证书。原配置备份为 `frps.toml.before`。在原配置基础上新增下列 TLS 设置，保留原有认证、控制端口及业务代理。配置文件及新私钥均为 0600。
 
    ```toml
    [transport.tls]
@@ -140,9 +161,9 @@ ssh liuhongtian@10.235.1.249 "cd /opt/pi-tenants/deploy/tenants && docker compos
    keyFile = "/etc/pi-frps-tls/server.key"
    ```
 
-3. 分发并校验 CA 公钥。公网副本位于 `/opt/pi-edge/edge-kit/trust/frps-ca.crt`，内网副本位于 `/opt/pi-tenants/deploy/tenants/frp/trust/frps-ca.crt`。文件 SHA-256 为 `07283480d402577cb3f8c712450774695d8036c5e525cd69255ec009d7b20f8f`。仅 Pi 客户端使用这份信任配置，未修改系统信任库。
+3. 分发并校验 CA 公钥。公网副本位于 `/opt/pi-edge/edge-kit/trust/frps-ca.crt`，内网副本位于 `/opt/pi-tenants/deploy/tenants/frp/trust/frps-ca.crt`。文件 SHA-256 为 `07283480d402577cb3f8c712450774695d8036c5e525cd69255ec009d7b20f8f`。仅这两个 frpc 客户端使用这份信任配置，未修改系统信任库。
 4. 验证 frps 配置，执行一次受控重启。重启后原有 39 个监听端口均已恢复，包括 80、443。对比记录为 `/etc/pi-frps-tls/listeners.before` 和 `listeners.after`。未逐一验证其他业务的应用层功能。内网系统 frpc 未重启。
-5. 将云端包和镜像经 SSH 上传并校验，导入镜像，配置 Nginx、visitor、临时站点证书。启动云端 Compose。内网启用 Pi 专用 frpc 并写入 `COMPOSE_PROFILES=tunnel`。两个访问端和两个 STCP 代理均已注册成功。
+5. 将云端包和镜像经 SSH 上传并校验，导入镜像，配置 Nginx、visitor、临时站点证书。启动云端 Compose。内网启用 Digient Web 专用 frpc 并写入 `COMPOSE_PROFILES=tunnel`。两个访问端和两个 STCP 代理均已注册成功。
 6. 在真实工作区项目创建临时测试容器，通过指定的公网 IP 访问 8443，保留实际子域名的 SNI、Host 和 Origin，测试进程单独校验临时证书。登录探测 200、匿名会话请求 401、登录 200、读取会话 200、退出 200。未知用户 421，关闭的自助入口 404。测试后已恢复正式路由，移除临时用户容器、网络及其两个测试卷。正式账号数为 0。
 
 ### 4.3 两端检查命令
@@ -232,8 +253,8 @@ curl -i https://liuhongtian.pi.liuhongtian.com:8443/api/web-auth
 
 - frps 证书 `/etc/pi-frps-tls/server.crt` 于 **2028-12-22 13:46:26 UTC** 到期，专用 CA 于 2036-12-20 到期。未自动续签。建议至少提前 30 天安排维护，保护并离线备份 CA 私钥。续签应保持 SAN、校验名与链一致，使用相同 CA 时客户端无需更新信任文件。变更 CA 则必须同步两端公钥。frps 重启会短暂中断其他业务。
 - 遇到 421 先检查用户是否启用、端口和 Host 是否一致。遇到 502 依次检查公网 visitor、内网 frpc、frps 和工作区容器。证书错误需区分站点 8443 和隧道 7000。
-- 仅下线 Pi 公网入口时，在公网 `/opt/pi-edge/edge-kit` 运行 `docker compose down`，在内网安装目录运行 `docker compose stop frpc`。需要持续停用时同步移除内网 `.env` 的 `COMPOSE_PROFILES=tunnel`。不必停止共享 frps。
-- 仅在新 frps 配置导致既有业务故障时考虑回退。先备份当前配置，核对初始快照后是否有其他业务修改，再在维护窗口执行以下命令。恢复原证书行为会使 Pi 专用隧道校验失败。
+- 仅下线 Digient Web 公网入口时，在公网 `/opt/pi-edge/edge-kit` 运行 `docker compose down`，在内网安装目录运行 `docker compose stop frpc`。需要持续停用时同步移除内网 `.env` 的 `COMPOSE_PROFILES=tunnel`。不必停止共享 frps。
+- 仅在新 frps 配置导致既有业务故障时考虑回退。先备份当前配置，核对初始快照后是否有其他业务修改，再在维护窗口执行以下命令。恢复原证书行为会使 Digient Web 专用隧道校验失败。
 
 ```sh
 sudo /usr/local/bin/frps verify -c /etc/pi-frps-tls/frps.toml.before &&
@@ -289,3 +310,33 @@ docker compose exec -T admin node scripts/tenants.mjs status
 - 三个用户实例均已重建并通过健康检查和公网登录验证。各实例系统与 Node.js 均显示 UTC+8，用户配置均仅登记一次 `npm:wait-input`，版本 1.0.0。独立容器验证了六个默认扩展加载及 `wait_input` 模拟提交。
 - 升级前已备份配置和七个卷。归档为 `/opt/pi-tenants/wait-input-20261227/state.tar.gz.gpg`，密钥仅 root 可读，位于 `/root/pi-tenants-wait-input-20261227.key`。原 Compose 配置为同一归档目录下的 `compose.before.yaml`。
 - 回退时先备份最新数据。旧运行镜像缺少新扩展目录，需同步处理各用户的扩展引用、npm 链接与初始化标记，避免悬空链接。不要直接套用第 8 节的镜像回退命令。
+
+## 10. 2026-12-28 Digient Web 1.0.0 原地升级
+
+构建基线为 [main 的 a90a123beb04](https://github.com/digient-work/digient/commit/a90a123beb0482f3b2cc147301402c8c7bf81a3d)。另含构建时尚未提交的三处名称修改，分别涉及管理页网关提示、网关版本输出和管理服务启动日志。精确复用本次构建时使用下列离线包。
+
+- NUC6 交付目录为 `/opt/pi-tenants/digient-1.0.0-a90a123beb04`。在该目录执行 `sha256sum -c images.sha256`。本次 `images.tar` 的 SHA-256 为 `e36d2c5c3c5e3696d473ef8022271e69fad4b306c5120d1067f302d5d0c1aed5`。
+- admin、gateway、runtime 的版本标签均为 `digient-1.0.0-a90a123beb04`。现场 Compose 继续使用 `:local`。FRP 客户端未重启，公网侧、端口、域名和证书配置保持原样。
+- 停写后备份了现场部署目录和七个卷。交付目录中的 `state.tar.gz.gpg` 已解密校验归档目录，密钥为仅 root 可读的 `/root/pi-tenants-pre-digient-a90a123beb04.key`。不要将备份和密钥随镜像分发。
+- 北京时间 12:12:36 停服，12:12:56 管理服务和三个用户实例均通过健康检查。工作区项目仍为 `pi-tenants-eec609d598f5`，六个用户卷挂载一致，账号文件、环境文件、Compose 和 FRP 提供端配置校验值未变。三个公网入口均显示 Digient Web，匿名请求 `/api/web-auth` 返回 `enabled=true`、`authenticated=false`。未用用户密码执行公网登录。
+
+### 本次镜像回退
+
+仅适用于从本次构建回到切换前版本。先确认无运行任务、待输入会话和活动终端，在维护窗口停写并按[运维手册](operations.md)备份最新状态。保留现有数据卷，不直接覆盖用户数据。
+
+```bash
+set -e
+cd /opt/pi-tenants/deploy/tenants
+target=pre-digient-a90a123beb04
+for role in admin gateway runtime; do
+  docker image inspect "pi-tenant-$role:$target" --format '{{.Id}}'
+done
+docker stop -t 90 pi-tenant-server-admin-1
+for role in admin gateway runtime; do
+  docker tag "pi-tenant-$role:$target" "pi-tenant-$role:local"
+done
+docker compose --profile tunnel up -d --no-build --pull never --wait admin
+docker compose exec -T admin node scripts/tenants.mjs status
+```
+
+如需重新启用本次版本，将 `target` 改为 `digient-1.0.0-a90a123beb04`。每次切换后复查三个用户的健康状态、卷挂载和公网认证入口。

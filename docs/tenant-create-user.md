@@ -8,7 +8,7 @@
 
 ### 推荐方式（本机也有租户管理服务）
 
-在管理电脑的项目根目录打开 PowerShell 或 CMD。需要 Node.js、SSH 密钥登录权限以及空闲的本地 39883、40883 端口。
+在管理电脑的 [digient-work/digient](https://github.com/digient-work/digient) 项目根目录打开 PowerShell 或 CMD。需要 Node.js、SSH 密钥登录权限以及空闲的本地 39883、40883 端口。
 
 ```powershell
 node scripts/tenant-admin-tunnel.mjs
@@ -72,7 +72,7 @@ curl.exe -i https://liuhongtian.pi.liuhongtian.com:8443/api/web-auth
    | 连接名称 | 我的远程工作区 |
    | 服务器地址 | `https://liuhongtian.pi.liuhongtian.com:8443` |
 
-3. 在主窗口核对连接名称与站点。若启用了企业 SSO，按提示完成设备码授权。普通模式输入管理员交付的 **Pi 工作区密码**。地址已确定账号，登录页只需输入密码。不要把密码拼进地址，也不要附加 `/api/web-auth`。
+3. 在主窗口核对连接名称与站点。若启用了企业 SSO，按提示完成设备码授权。普通模式输入管理员交付的 **Digient Web 工作区密码**。地址已确定账号，登录页只需输入密码。不要把密码拼进地址，也不要附加 `/api/web-auth`。
 4. 打开或创建远程项目，选择 `/workspace` 或其下的项目目录。在项目终端运行 `pwd` 核对当前路径。关闭后重新连接，确认仍能看到项目。
 5. 如未配置模型，请先切换到对应的远程工作区，再配置可用模型和凭据，再发送一条测试消息。远程容器不会自动继承本机的模型、Git 或 SSH 凭据。
 

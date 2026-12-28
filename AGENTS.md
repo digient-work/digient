@@ -1,8 +1,16 @@
-# Pi Web - Development Notes
+# Digient Works - Development Notes
 
 ## Work on `main` in digient-work/digient
 
 Do all project work on local `main` tracking `origin/main` at https://github.com/digient-work/digient.git. This supersedes conflicting branch instructions below and in `docs/`. The previous repository (`legacy`) and branches `legacy-main` and `remote-workspace` are retained for reference.
+
+## 文档索引维护
+
+每次生成、新增或更新文档时，必须在同一次变更中同步更新[文档索引](docs/INDEX.md)。重命名、移动或删除文档时也要同步更新，确保文件标题、文件名链接和更新时间准确。
+
+- 文档编辑完成后，在仓库根目录运行 `node scripts/update-doc-index.mjs`，再运行 `node scripts/update-doc-index.mjs --check` 核对结果。
+- 索引覆盖全仓库未被 Git 忽略的 Markdown 文档（含 `AGENTS.md`）、根目录许可证和第三方声明，排除索引自身。新增其他文档格式时同步扩展生成脚本。
+- 提交文档时一并提交索引。不要手工修改生成的表格。
 
 ## Quick Start
 

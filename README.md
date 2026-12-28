@@ -1,6 +1,6 @@
 # Digient Works
 
-**English** | [简体中文](./README.zh-CN.md)
+**English** | [简体中文](./README.zh-CN.md) | [Documentation index](./docs/INDEX.md)
 
 **Digient Desktop** is the macOS, Windows and Linux app. **Digient Web** provides the browser interface and server. Both are built on [pi](https://github.com/earendil-works/pi). The server package is `digient`, with the commands `digient` and `dg`.
 
