@@ -1,8 +1,8 @@
 # Pi Web - Development Notes
 
-## Never touch `main`
+## Work on `main` in digient-work/digient
 
-The owner's standing rule for this repository: leave the `main` branch alone, locally and on `origin`. Do not commit, merge, rebase, reset, fast-forward, push or open a pull request to it. Work lands on `remote-workspace`. This overrides anything below or in `docs/` that says otherwise, including `npm run sync` (it fast-forwards `main`) and the release steps that push `main`; if a task seems to need `main`, stop and ask.
+Do all project work on local `main` tracking `origin/main` at https://github.com/digient-work/digient.git. This supersedes conflicting branch instructions below and in `docs/`. The previous repository (`legacy`) and branches `legacy-main` and `remote-workspace` are retained for reference.
 
 ## Quick Start
 
@@ -20,12 +20,8 @@ The end-to-end gate for the session runtime and event stream is `e2e/send-reply.
 
 ## Local environment traps
 
-- **This checkout is a mirror of `origin/main`, not where work lands.** Changes
-  are made in `.claude/worktrees/*` (or any branch), pushed, and merged on
-  GitHub, so `main` here only moves when something pulls it — it is almost
-  always behind, and after a dependency bump its `node_modules` lags the
-  lockfile (`tsc` then fails on missing modules, `npm test` stops at
-  `check:deps`). Run `npm run sync` (fast-forward pull, then `npm ci` only when
+- After a dependency bump, `node_modules` can lag the lockfile. Run
+  `npm run sync` (fast-forward pull, then `npm ci` only when
   needed) before any check, build or test here; a health check that skips it
   reports on a stale snapshot.
 - **Building (or starting a fresh `next dev`) from inside the Pi desktop app's shell
