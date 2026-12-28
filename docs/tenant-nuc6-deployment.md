@@ -1,4 +1,32 @@
-# Pi 服务端部署记录与操作手册（内网 NUC6 与公网 FRP）
+# Digient Web · NUC6 与公网 FRP 部署档案
+
+## 现行维护入口
+
+本页是 **2026-12-23 至 12-27 的现场记录**。最后记录的管理与运行镜像为 `wait-input-20261227`。仓库迁移和产品改名不代表 NUC6 已升级到 Digient Web 1.0.0。以下主机名、账号、镜像标签、校验值及旧产品名用于历史追溯。维护前以目标主机实查为准。
+
+| 项目 | 当时的 NUC6 离线部署 | 当前仓库源码部署 |
+|---|---|---|
+| 来源 | 旧工作树导出的离线镜像与配置包 | `digient-work/digient` 的 `main`，按提交构建 |
+| Compose | 现场 `.env` 选择三个文件，含 `compose.frp-offline.yaml`，使用 `tunnel` profile | 源码模式仅用前两份。仓库也保留第三份文件，见[离线交付](tenant-frp.md#内网离线交付) |
+| 管理镜像 | `pi-tenant-admin:local` | 默认项目下本地构建名为 `pi-tenant-server-admin` |
+| FRP 控制地址 | 见第 1、2 节的现场配置 | 模板默认 `frp.liuhongtian.com:7000`，不能覆盖原配置 |
+
+**只读盘点**：登录内网宿主机后执行。若文件、项目名或镜像标签不符，先查明当前启动方式，暂停切换。
+
+```bash
+cd /opt/pi-tenants/deploy/tenants
+docker compose ls -a
+docker compose config --quiet
+docker compose config --profiles
+docker compose --profile tunnel config --services
+docker compose --profile tunnel ps -a
+docker compose --profile tunnel images
+docker compose exec -T admin node scripts/tenants.mjs status
+```
+
+升级时按[运维手册](operations.md)停写并备份，额外保存现场离线覆盖文件、隧道 profile、FRP 两端配置、证书和本机续期任务。离线交付须同时核对管理、运行、网关镜像与配置包。保留原账号库、项目 ID 和挂载，不把新源码直接解压覆盖 `/opt/pi-tenants`。按第 9 节检查默认扩展和旧版兼容性。旧镜像回退示例只适用于对应历史版本。
+
+## 历史部署概览
 
 部署日期为 2026-12-23。内网主机 `ubuntu-nuc6` 与公网主机 `hcss-ecs-f0aa` 已完成部署。**DNS 泛解析已生效，公网 8443 与 STCP 链路实测通过。Let’s Encrypt 公信证书与续期检查已启用，正式账号及最近一次联调见第 8 节。** 第 1 至 3 节记录内网服务及管理方法，第 4 至 6 节记录公网变更、待办及回退。
 
@@ -64,7 +92,7 @@
 6. 已验证管理 API 返回 200、网关 running、配置同步完成。主项目的 runtime、gateway、tls 是一次性检查，退出码 0 正常。实际工作区网关在第二个项目中。无用户时直接访问 30880 返回 421，关闭的自助服务返回 404。
 7. 在独立临时项目使用相同镜像和带端口的 Host 测试。登录探测 200，缺少端口 421，未登录读取会话 401，登录、读取会话、退出均为 200。已清理测试项目和卷。未验证公网浏览器登录、真实模型或企业身份服务。
 
-## 3. 现在可用的管理入口
+## 3. 现场管理入口
 
 首次开通账号请参阅[正式用户创建与首次登录操作手册](tenant-create-user.md)，其中包括密码交付、桌面连接和验收步骤。
 

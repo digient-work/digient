@@ -2,18 +2,22 @@
 
 For multiple desktop users, follow the [per-user Docker Compose deployment](tenant-deployment.md). The root Compose file below runs a single shared instance.
 
-This project ships a production image and a Compose example. The image runs as the unprivileged `node` user, listens on port `30141` inside the container, and includes `bash` and `git` for Digient Web's terminal, shell, and Git features. The application itself does not require a Docker-specific environment variable to start; the image supplies its container bind address and port. The Compose example requires a password so the high-privilege UI is not accidentally exposed without authentication.
+Build the image locally from the checked-out source. Digient Web has no public image or npm distribution. For upgrades and recovery see the [operations handbook](operations.md). The image runs as the unprivileged `node` user, listens on port `30141` inside the container, and includes `bash` and `git` for Digient Web's terminal, shell, and Git features. The application itself does not require a Docker-specific environment variable to start; the image supplies its container bind address and port. The Compose example requires a password so the high-privilege UI is not accidentally exposed without authentication.
 
 ## Start with Compose
 
 ```sh
-cp .env.example .env
+umask 077
+cp -n .env.example .env
 # Edit .env and set PI_WEB_PASSWORD to a long, unique secret.
 mkdir -p workspace
-docker compose up --build -d
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
+curl -fsS http://127.0.0.1:30141/api/web-auth
 ```
 
-Open <http://localhost:30141>. The published port is bound to host loopback only. To use another local port, set `PI_WEB_PORT` in `.env`; the application still listens on `30141` inside the container.
+The probe should return HTTP 200 with `enabled: true` and `authenticated: false` before login. Open <http://localhost:30141>. The published port is bound to host loopback only. To use another local port, set `PI_WEB_PORT` in `.env`; the application still listens on `30141` inside the container.
 
 The equivalent Podman command is `podman compose up --build -d` when the Compose provider is installed. To build without Compose, run `podman build -t pi-web .`.
 
@@ -41,7 +45,7 @@ Other useful optional mounts, depending on your setup:
 - A host project folder to the same absolute path inside the container.
 - Additional project directories to their corresponding container paths if sessions/worktrees use them.
 
-Project-local configuration such as `.pi/` and `.agents/` is already included when its project directory is bind-mounted. If you use the default new-session folder (`/home/node/pi-cwd/YYYYMMDD`), mount a separate persistent volume there too, or select a mounted workspace as the session cwd.
+Project-local configuration such as `.pi/` and `.agents/` is already included when its project directory is bind-mounted. If you use the default new-session folder (`/home/node/pi-cwd/YYYYMMDD`), the included `pi-cwd-data` volume covers that path. Keep it when replacing the container.
 
 ### Reopening existing sessions
 
@@ -71,6 +75,8 @@ The Compose file explicitly sets the following:
 | `PI_WEB_FRAME_ANCESTORS` | Optional, empty by default | Comma-separated CSP sources of other origins allowed to embed Digient Web in an iframe, for example `https://portal.example`. Unset, only Digient Web's own origin may frame it. |
 
 There are no model API keys required to start the web server. Configure provider credentials in the Models panel or persist an existing Pi agent directory. Provider API requests still require network access unless using a local provider.
+
+The root Compose file only forwards variables declared under `environment`. Add extra variables there or in a local override file. A value in `.env` alone is not passed through automatically.
 
 Other supported/consumed variables can be supplied through the `environment:` section or `.env` as needed:
 

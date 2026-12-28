@@ -1,10 +1,12 @@
-# Pi 正式用户创建与首次登录操作手册
+# Digient Web 账号开通与 Digient Desktop 首次登录
 
-适用于 `pi.liuhongtian.com:8443` 当前的管理员开通、个人密码登录模式。管理员执行第 1 至 3 步，普通用户只需第 4 步。本文以 `liuhongtian` 为例，请按实际账号替换。Pi 账号和服务器 SSH 账号相互独立。
+本页针对 [NUC6 现场部署](tenant-nuc6-deployment.md)。脚本内固定了 SSH 目标、远端目录和业务域名。其他部署请使用[通用管理入口](tenant-deployment.md#可视化用户管理)，勿直接运行现场脚本。
+
+适用于 `pi.liuhongtian.com:8443` 当前的管理员开通、个人密码登录模式。管理员执行第 1 至 3 步，普通用户只需第 4 步。本文以 `liuhongtian` 为例，请按实际账号替换。工作区账号和服务器 SSH 账号相互独立。
 
 ## 1. 管理员打开用户管理页
 
-### 推荐方式（本机也有 Pi 管理服务）
+### 推荐方式（本机也有租户管理服务）
 
 在管理电脑的项目根目录打开 PowerShell 或 CMD。需要 Node.js、SSH 密钥登录权限以及空闲的本地 39883、40883 端口。
 
@@ -120,4 +122,4 @@ ssh liuhongtian@10.235.1.249 "cd /opt/pi-tenants/deploy/tenants && docker compos
 ssh liuhongtian@10.235.1.249 "cd /opt/pi-tenants/deploy/tenants && docker compose exec -T admin node scripts/tenants.mjs status"
 ```
 
-详见 [Pi 服务端部署记录与操作手册](tenant-nuc6-deployment.md)。如果以后启用企业 SSO，登录方式将改为企业身份授权，请参阅[企业管理说明](tenant-enterprise.md)。
+详见 [NUC6 部署档案](tenant-nuc6-deployment.md)。如果以后启用企业 SSO，登录方式将改为企业身份授权，请参阅[企业管理说明](tenant-enterprise.md)。

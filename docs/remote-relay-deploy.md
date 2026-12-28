@@ -1,6 +1,8 @@
 # Deploying the remote relay
 
-How to reach Pi from a phone through your own relay, end to end encrypted.
+This optional phone relay connects to an existing desktop. To host Digient Web for multiple users, follow the [deployment guide](deployment.md).
+
+How to reach Digient Desktop from a phone through your own relay, end to end encrypted.
 Design and threat model: [remote-relay.md](remote-relay.md).
 
 ## What you need
@@ -18,7 +20,10 @@ Design and threat model: [remote-relay.md](remote-relay.md).
 On the server, with Docker and Docker Compose installed:
 
 ```bash
-git clone <this repository> pi && cd pi/relay
+git clone --branch main https://github.com/digient-work/digient.git
+cd digient/relay
+umask 077
+test ! -e .env || exit 1
 cat > .env <<EOF
 RELAY_DOMAIN=relay.example.com
 RELAY_ADMIN_TOKEN=$(openssl rand -hex 32)
@@ -35,7 +40,7 @@ behind any TLS reverse proxy (set `RELAY_TRUST_PROXY=1` so rate limits see clien
 
 ## 2. Publish the phone shell (the entry host)
 
-Build it on your computer:
+Build it on your computer from the repository root after running `npm ci`:
 
 ```bash
 npm run relay:shell        # → relay-shell/dist/
@@ -55,27 +60,27 @@ The entry origin must serve **nothing else**: any other page on the same origin 
 example a project site under `user.github.io/…`) could use the phone's stored device key.
 Use a dedicated host name at the origin root.
 
-Rebuild and re-upload the shell after updating Pi.
+Rebuild and re-upload the shell after updating Digient Desktop.
 
-## 3. Connect Pi
+## 3. Connect Digient Desktop
 
 On the computer: **Settings › General › Remote relay**
 
 - Relay server: `wss://relay.example.com`
 - Phone entry page: `https://pi.example.com`
-- Relay admin token: the `RELAY_ADMIN_TOKEN` (used once; Pi deletes it after the relay has
+- Relay admin token: the `RELAY_ADMIN_TOKEN` (used once; Digient Desktop deletes it after the relay has
   registered this computer)
 - Turn on **Connect to the relay** → "Connected".
 
-The computer must be awake and Pi running (launch at login and "keep in tray" help).
+The computer must be awake and Digient Desktop running (launch at login and "keep in tray" help).
 
 ## 4. Pair the phone
 
 1. Settings › Remote relay › **Show QR code** (valid 5 minutes, one phone).
 2. Scan it with the phone's camera; Safari opens the pairing page. Name the phone, tap **Pair**.
 3. On the computer, **Allow** the request (check the name is your phone).
-4. On iPhone: Share → **Add to Home Screen**, and open Pi from the home screen from now on.
-5. For notifications: in Pi on the phone, Settings › General › **Notify this device**, then **Test**.
+4. On iPhone: Share → **Add to Home Screen**, and open Digient Desktop from the home screen from now on.
+5. For notifications: in Digient Desktop on the phone, Settings › General › **Notify this device**, then **Test**.
 
 Remove a lost phone in Settings › Remote relay › Paired phones: it is disconnected at once
 and its notifications stop.
@@ -94,7 +99,7 @@ and its notifications stop.
 
 | Phone shows | Meaning |
 |---|---|
-| Offline · computer offline | Pi on the computer is not connected to the relay (asleep, quit, or the relay URL is wrong). |
+| Offline · computer offline | Digient Desktop on the computer is not connected to the relay (asleep, quit, or the relay URL is wrong). |
 | This phone is no longer paired | It was removed on the computer; pair again. |
 | Pairing failed / expired | Show a new QR code; each one works once for 5 minutes. |
 

@@ -1,4 +1,6 @@
-# Pi 内网部署与 FRP 穿透（liuhongtian.com）
+# Digient Web 内网与 FRP 部署（liuhongtian.com）
+
+本文适用当前仓库的源码部署。维护已有 [NUC6 离线环境](tenant-nuc6-deployment.md)时保留其离线覆盖文件和 profile。巡检或升级前先看[运维手册](operations.md)。
 
 **公网服务器保留现有的 80 和 443 服务，Pi 单独使用 TCP 8443。** 内网服务器运行 Pi 和每用户独立容器。公有云服务器复用现有 frps，新增 Nginx 和一个 frpc 访问端。本文按仓库中两份 Compose 配置的默认值编写，未核验线上 DNS、证书、端口占用或已有 frps 的实际配置。
 
@@ -84,7 +86,7 @@ FRP_PRIVATE_CA=
 
 ## 1. 内网服务器
 
-进入仓库的 `deploy/tenants`。首次部署将 `frp/.env.example` 复制为 **`deploy/tenants/.env`**，已有文件则合并变量，保留企业配置、原项目名和卷路径。填好后执行：
+离线环境直接参阅[内网离线交付](#内网离线交付)。源码模式进入仓库的 `deploy/tenants`。首次部署将 `frp/.env.example` 复制为 **`deploy/tenants/.env`**，已有文件则合并变量，保留企业配置、原项目名和卷路径。填好后执行：
 
 ```sh
 docker compose -f compose.yaml -f compose.frp.yaml config --quiet
@@ -92,9 +94,82 @@ docker compose -f compose.yaml -f compose.frp.yaml up -d --build
 docker compose -f compose.yaml -f compose.frp.yaml exec admin cat /tmp/admin-url
 ```
 
-后续管理操作都要带这两个 `-f` 参数。覆盖文件固定使用 `PI_DOMAIN=pi.liuhongtian.com` 和 `PI_HTTPS=external`。首次部署建议在管理页添加测试用户 alice。管理链接仅在内网主机回环地址可用。可通过 VPN 或 SSH 本地端口转发访问，参见[管理说明](tenant-deployment.md#可视化用户管理)。登录信息复制结果包含公网端口。
+源码模式的后续管理操作都要带这两个 `-f` 参数。覆盖文件固定使用 `PI_DOMAIN=pi.liuhongtian.com` 和 `PI_HTTPS=external`。首次部署建议在管理页添加测试用户 alice。管理链接仅在内网主机回环地址可用。可通过 VPN 或 SSH 本地端口转发访问，参见[管理说明](tenant-deployment.md#可视化用户管理)。登录信息复制结果包含公网端口。
 
 已有状态卷中的旧域名或非 external 模式不会被自动覆盖。请先备份并停止原部署，在维护窗口核对原 `accounts.json` 的 `domain` 和 `https`，迁移时保留原项目 ID、用户和数据卷。不要在同一份数据上同时运行两个管理服务，不要使用 `down -v`。若不迁移旧环境，请在独立服务器全新安装。
+
+## 内网离线交付
+
+仓库同时支持两种内网配置。上面两份文件用于源码构建，`frpc` 默认随服务启动。**离线主机还要最后加载 [compose.frp-offline.yaml](../deploy/tenants/compose.frp-offline.yaml)**。它清除三个构建配置、禁止拉取镜像、指定 `pi-tenant-admin:local`，并把 `frpc` 放入 `tunnel` profile。不要用只加载基础文件的 `pi.sh` 管理这两种 FRP 部署。
+
+### 备机制作私有镜像包
+
+以下示例在与目标机同架构的 Linux 构建机上，从已审核的干净源码根目录执行。使用独立构建主机，设置 `OUT` 指向仓库外的专用绝对路径。示例使用默认的 frpc 镜像；若现场覆盖 `FRPC_IMAGE`，构建机与目标机必须一致。仅在授权的主机之间传输，禁止推送到公共镜像仓库。
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  : "${OUT:?指定仓库外的交付目录}"
+  test -z "$(git status --porcelain)"
+  rev=$(git rev-parse --short=12 HEAD)
+  mkdir -p "$OUT"
+  docker build -t "pi-tenant-runtime:$rev" .
+  docker build -t "pi-tenant-gateway:$rev" deploy/tenants/gateway
+  docker build -f deploy/tenants/admin/Dockerfile -t "pi-tenant-admin:$rev" .
+  docker pull caddy:2-alpine
+  docker pull ghcr.io/fatedier/frpc:v0.72.1
+  docker image save -o "$OUT/images-$rev.tar" "pi-tenant-runtime:$rev" \
+    "pi-tenant-gateway:$rev" "pi-tenant-admin:$rev" caddy:2-alpine ghcr.io/fatedier/frpc:v0.72.1
+  git archive --format=tar -o "$OUT/config-$rev.tar" HEAD \
+    deploy/tenants/compose.yaml deploy/tenants/compose.frp.yaml \
+    deploy/tenants/compose.frp-offline.yaml deploy/tenants/frp/provider.toml \
+    deploy/tenants/frp/.env.example
+  cd "$OUT"
+  sha256sum "images-$rev.tar" "config-$rev.tar" > "SHA256SUMS-$rev"
+  echo "交付提交 $rev"
+)
+```
+
+校验清单经可信渠道交付。配置包不含数据库、用户卷、生产 `.env`、企业配置、证书或私有 CA。将配置包解到新的暂存目录，按差异合并，不能覆盖现有配置。云端服务使用下一节的独立配置。
+
+### 离线主机切换
+
+先按[运维手册](operations.md)记录在用镜像 ID、停写并备份。若是升级，先给原来的三个 `:local` 镜像及会被导入覆盖的 Caddy、frpc 镜像保留唯一回退标签。示例从交付目录运行，将 `rev` 设为交付记录中的 12 位提交号。
+
+```bash
+(
+  set -euo pipefail
+  : "${rev:?填写交付提交号}"
+  sha256sum -c "SHA256SUMS-$rev"
+  docker image load -i "images-$rev.tar"
+  for role in runtime gateway admin; do
+    docker image inspect "pi-tenant-$role:$rev" --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+  done
+)
+```
+
+确认校验和导入成功，镜像架构与目标一致。准备好 `deploy/tenants/.env`、`enterprise/` 和 `frp/trust/`。启用 `FRP_PRIVATE_CA=1` 时部署受信任的 `frp/trust/frps-ca.crt`。现有部署需沿用原项目名、账号状态和挂载。
+
+```bash
+# 在目标机实际的 deploy/tenants 目录执行，沿用上面的 rev
+(
+  set -euo pipefail
+  : "${rev:?填写已验证的交付提交号}"
+  dc=(docker compose -f compose.yaml -f compose.frp.yaml -f compose.frp-offline.yaml --profile tunnel)
+  "${dc[@]}" config --quiet
+  "${dc[@]}" config --images
+  "${dc[@]}" run --rm --no-deps frpc verify -c /etc/frp/client.toml
+  for role in runtime gateway admin; do
+    docker image tag "pi-tenant-$role:$rev" "pi-tenant-$role:local"
+  done
+  "${dc[@]}" up -d --no-build --pull never --wait
+  "${dc[@]}" ps -a
+  "${dc[@]}" exec -T admin node scripts/tenants.mjs status
+)
+```
+
+`frpc verify` 只校验配置，连接、证书信任和业务登录仍需分别验收。回退时先停止入口流量和管理服务，将保留镜像恢复为原引用，再用同一组文件和 profile 启动。若涉及扩展、账号或工作区格式变化，按备份时间点恢复并核对。NUC6 的旧版扩展注意事项见[第 9 节](tenant-nuc6-deployment.md#9-2026-12-27-用户容器时区与-wait-input)。
 
 ## 2. 公网服务器
 
@@ -107,7 +182,7 @@ docker compose exec edge nginx -t
 docker compose logs --tail 50 visitor
 ```
 
-入口只发布一个 HTTPS 端口。Nginx 保留带端口的 Host 和原始 Origin，关闭代理缓冲并允许长连接。证书续期后更新文件并执行 `docker compose exec edge nginx -s reload`。两端配置变化时重新运行对应的 Compose up 命令，单独改动挂载的 TOML 后需重启相应的 frpc 或 visitor。
+入口只发布一个 HTTPS 端口。Nginx 保留带端口的 Host 和原始 Origin，关闭代理缓冲并允许长连接。证书续期后更新证书链和私钥，先运行 `docker compose exec -T edge nginx -t`，通过后执行 `docker compose exec -T edge nginx -s reload`。从客户端复查域名、有效期和登录入口。两端配置变化时重新运行对应的 Compose up 命令，单独改动挂载的 TOML 后需重启相应的 frpc 或 visitor。
 
 ## 3. 验证和排错
 

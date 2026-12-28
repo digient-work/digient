@@ -1,4 +1,6 @@
-# 企业管理
+# Digient Web 企业管理
+
+以下命令以普通多租户部署为例。FRP 站点需沿用[内网部署时的 Compose 文件组合](tenant-frp.md)。修改配置前按[运维手册](operations.md)备份账号库、审计数据和企业配置。
 
 沿用[多用户 Compose 部署](tenant-deployment.md)。企业配置由部署管理员维护，管理页负责查看状态、用量与审计。宿主机只需 Docker 与 Compose。
 

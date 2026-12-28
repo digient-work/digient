@@ -21,7 +21,7 @@ Desktop and Web versions start at 1.0.0 and advance independently. Digient Web i
 
 ![Digient Desktop dark mode](./docs/screenshots/pi-agent-dark.webp)
 
-**[⬇️ Download Digient Desktop (macOS / Windows / Linux)](https://github.com/digient-work/digient/releases)**
+**[Deployment guide](./docs/deployment.md) · [Operations handbook](./docs/operations.md) · [Desktop releases](./docs/desktop-updates.md)**
 
 Repository: [digient-work/digient](https://github.com/digient-work/digient)
 
@@ -29,9 +29,9 @@ Repository: [digient-work/digient](https://github.com/digient-work/digient)
 
 ### Install The Desktop App
 
-Builds are available from [GitHub Releases](https://github.com/digient-work/digient/releases):
+As of 2026-12-28, the new repository has no published installers. Use the local desktop build instructions below. The following instructions apply after the first [GitHub release](https://github.com/digient-work/digient/releases).
 
-- Mac: download the `aarch64.dmg` on Apple Silicon or the `x64.dmg` on an Intel Mac, open it, and drag the app into `Applications`. Intel builds start with 0.8.5; earlier releases are Apple Silicon only.
+- Mac: download the `aarch64.dmg` on Apple Silicon or the `x64.dmg` on an Intel Mac, open it, and drag the app into `Applications`.
 - Mac with [Homebrew](https://brew.sh): install from this repository's tap. The tap is added from the repo URL, so the first command is needed once:
 
   ```bash

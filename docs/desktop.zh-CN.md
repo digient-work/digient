@@ -12,16 +12,16 @@ Digient Desktop 使用 Tauri 封装本地 Web UI 与 Agent 服务，支持 Mac�
 ## 开发模式
 
 ```bash
-npm install
+npm ci
 npm run desktop:dev
 ```
 
 这个命令会启动现有的 Next.js dev server，并用原生窗口打开。它不会生成 standalone 服务或修改日常开发使用的 `.next/`。
 
-## 构建 App 与 DMG
+## 构建本机安装包
 
 ```bash
-npm install
+npm ci
 npm run desktop:build
 ```
 
@@ -54,7 +54,9 @@ src-tauri/target/release/bundle/deb/digient-desktop_<version>_amd64.deb
 
 ## 运行日志
 
-内置服务的 stdout/stderr 写入：
+在桌面设置中打开日志目录，先查 `desktop.log` 中的启动、退出和端口记录，再按同一时间段查看 `server.log`。提交问题前脱敏用户路径、会话内容和凭据。Windows 下 `%APPDATA%\Digient` 保存桌面偏好和版本标记，Pi 会话与凭据仍保存在原有 Agent 目录。排障不要清空这两个目录。
+
+macOS 内置服务的标准输出与错误日志位于：
 
 ```text
 ~/Library/Logs/work.digient.digient-works/server.log

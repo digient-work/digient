@@ -21,7 +21,7 @@
 
 ![Digient Desktop 深色模式界面](./docs/screenshots/pi-agent-dark.webp)
 
-**[⬇️ 下载 Digient Desktop（macOS / Windows / Linux）](https://github.com/digient-work/digient/releases)**
+**[部署指南](./docs/deployment.md) · [运维手册](./docs/operations.md) · [桌面发布](./docs/desktop-updates.md)**
 
 项目仓库：[digient-work/digient](https://github.com/digient-work/digient)
 
@@ -29,9 +29,9 @@
 
 ### 安装桌面 App
 
-发布版本可从 [GitHub Releases](https://github.com/digient-work/digient/releases) 下载：
+截至 2026-12-28，新仓库尚未发布桌面安装包。当前可[从源码构建](./docs/desktop.zh-CN.md)。首次正式发布后，按以下方式从 [GitHub Releases](https://github.com/digient-work/digient/releases) 安装。
 
-- Mac：Apple Silicon 下载 `aarch64.dmg`，Intel 芯片下载 `x64.dmg`，打开后将 App 拖入 `Applications`。Intel 版从 0.8.5 开始提供，更早的版本只有 Apple Silicon 版。
+- Mac：Apple Silicon 下载 `aarch64.dmg`，Intel 芯片下载 `x64.dmg`，打开后将 App 拖入 `Applications`。
 - 使用 [Homebrew](https://brew.sh) 的 Mac：从本仓库的 tap 安装。tap 通过仓库地址添加，第一条命令只需执行一次：
 
   ```bash
@@ -148,7 +148,7 @@ npm run desktop:dev
 ### 常用检查
 
 ```bash
-# Node 测试（与 CI 同步门禁完全一致，含 components/ 测试）
+# Node 测试（含组件、脚本和示例测试）
 npm test
 
 # TypeScript

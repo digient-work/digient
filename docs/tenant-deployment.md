@@ -1,20 +1,27 @@
-# 使用 Docker Compose 部署多用户 Pi 服务端
+# Digient Web 多租户部署
 
-在 Linux 容器模式下安装 Docker Engine 和 Docker Compose 2.36+。准备完整源码后进入 `deploy/tenants`。主机无需安装 Node.js、Go、npm 或额外脚本工具。根目录的 `compose.yaml` 仍用于单用户场景。
+[部署选型](deployment.md) · [日常运维与恢复](operations.md) · [NUC6 历史部署](tenant-nuc6-deployment.md)
+
+在 Linux 容器模式下安装 Docker Engine 和 Docker Compose 2.36+。准备完整源码后在仓库根目录运行下方命令。主机无需安装 Node.js、Go、npm 或额外脚本工具。根目录的 `compose.yaml` 仍用于单用户场景。
 
 企业部署请同时参阅[企业登录、统一模型网关、配额与审计](tenant-enterprise.md)。未启用企业配置时保留原有密码登录和个人模型配置。
 
 内网服务器通过现有 frps 发布工作区时，请使用 [FRP 专用部署](tenant-frp.md)。该方案使用独立的公网 HTTPS 8443 端口，不占用公网 80、443。
 
-## 一键启动
+## 首次启动
+
+**先选择入口。** 外部代理和公网模式需提前创建本目录的 `.env`。使用 FRP 时跳到 [FRP 部署](tenant-frp.md)，从首次运行起就带齐覆盖文件。
 
 ```sh
 cd deploy/tenants
+docker compose config --quiet
 docker compose up -d --build
-docker compose exec admin cat /tmp/admin-url
+docker compose ps -a
+# 等待 admin 健康，在可信终端获取管理链接
+docker compose exec -T admin cat /tmp/admin-url
 ```
 
-第一条 Compose 命令构建并运行服务，第二条只读取管理链接。默认使用本机模式。**公网新部署**在首次启动前，在此目录创建 `.env`，将示例域名改为自己的域名。
+上面使用本机默认配置。首次启动时若找不到账号库，管理服务会创建新的项目 ID。已有部署请先核对状态卷。**公网新部署**在首次启动前，在此目录创建 `.env`，将示例域名改为自己的域名。
 
 ```dotenv
 PI_DOMAIN=pi.example.com
@@ -82,10 +89,10 @@ docker compose ps -a
 docker compose logs --tail 100 admin
 docker compose exec admin node scripts/tenants.mjs status
 docker compose exec admin node scripts/tenants.mjs list
-docker compose exec admin node scripts/tenants.mjs apply
-docker compose down
-docker compose up -d --build
+docker compose exec -T admin node scripts/tenants.mjs check
 ```
+
+以上仅用于巡检。确认配置变更并安排维护窗口后，才执行 `docker compose exec -T admin node scripts/tenants.mjs apply`。该操作会重建有差异的服务并移除孤立容器。升级、停机和卷恢复按[运维手册](operations.md)执行。
 
 正常停机时管理服务会关闭工作区项目，保留命名卷。不要执行 `down -v`。异常断电后检查工作区项目状态。更新前备份管理卷 `tenant-state` 中的 `accounts.json` 和所有工作区项目卷，包括停用、已删除用户的卷和 `caddy-data`。账号配置含明文密码和项目 ID，备份须加密。还原时保留原项目 ID 和卷名。若通过 `render` 生成快照，快照同样含密码，不要分享、提交或用于覆盖新配置。
 
@@ -131,7 +138,8 @@ server {
     location / {
         proxy_pass http://127.0.0.1:30880;
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
         proxy_set_header Connection "";
         proxy_buffering off;
         proxy_read_timeout 1h;
