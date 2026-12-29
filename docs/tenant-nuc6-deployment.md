@@ -2,7 +2,7 @@
 
 ## 现行维护入口
 
-2026-12-28 已在 NUC6 上部署 **Digient Web 1.0.0**。构建来源、验收结果、备份和回退步骤见第 10 节。
+2026-12-29 已在 NUC6 上部署 **Digient Web 1.0.1**，内置 **Pi SDK 1.12.0**。构建来源、验收结果、备份和回退步骤见第 11 节。
 
 NUC6 运行 **Digient Web**，用户通过 **Digient Desktop** 或浏览器连接。今后从 [digient-work/digient 的 main 分支](https://github.com/digient-work/digient/tree/main) 构建交付物，仍采用**构建机制作 Linux amd64 镜像 → SSH 离线传输 → NUC6 导入镜像 → 原 Compose 项目启动**的方式。NUC6 不需要克隆仓库、安装 Node.js 或切换到在线拉取镜像。
 
@@ -340,3 +340,29 @@ docker compose exec -T admin node scripts/tenants.mjs status
 ```
 
 如需重新启用本次版本，将 `target` 改为 `digient-1.0.0-a90a123beb04`。每次切换后复查三个用户的健康状态、卷挂载和公网认证入口。
+
+## 11. 2026-12-29 Digient Web 1.0.1 与 Pi SDK 1.12.0
+
+本次从 [main 提交 2fc61254](https://github.com/digient-work/digient/commit/2fc61254106dff05e8492e301c9f834546f44e4d) 的干净快照构建。仅切换 `pi-tenant-runtime:local`，沿用管理和网关镜像、原 Compose 项目及 FRP 配置。未改动云端服务。
+
+- 离线包位于 `/opt/pi-tenants/digient-1.0.1-2fc61254106d/runtime.tar`，SHA-256 为 `4acebcac4f20d7aa469c899ee743814a723d0d2726393003aa41ae5aa9a0979a`。在该目录运行 `sha256sum -c runtime.sha256` 可复核。镜像内八个 SDK 包均为 1.12.0，六个默认扩展通过离线检查。
+- 停写后备份现场配置、管理卷及四个用户的八个 home、work 卷。同目录的 `state.tar.gz.gpg` 已解密检查归档目录，密钥仅 root 可读，位于 `/root/pi-tenants-pre-2fc61254106d.key`。
+- 北京时间 21:59:51 停服，22:00:12 管理服务和四个实例均通过健康检查。账号文件、工作区项目、卷挂载及配置核对一致，frpc 未重启。四个实例均使用 Asia/Shanghai。
+- 四个公网入口均显示 Digient Web，认证开启。未登录请求访问 `/api/sessions` 均返回 401。带 `Sec-Fetch-Mode: cors` 的请求不返回 Basic 认证提示，普通命令行请求保留提示。未使用用户密码进行公网登录。
+
+### 仅回退本次 Web 运行镜像
+
+确认没有运行任务、待输入会话及活动终端，在维护窗口停写并按[运维手册](operations.md)备份最新数据。保留原卷和管理、网关镜像。第 10 节的三镜像回退不适用于此次变更。
+
+```bash
+set -e
+cd /opt/pi-tenants/deploy/tenants
+target=digient-1.0.0-a90a123beb04
+docker image inspect "pi-tenant-runtime:$target" --format '{{.Id}}'
+docker stop -t 90 pi-tenant-server-admin-1
+docker tag "pi-tenant-runtime:$target" pi-tenant-runtime:local
+docker compose --profile tunnel up -d --no-build --pull never --wait admin
+docker compose exec -T admin node scripts/tenants.mjs status
+```
+
+重新启用本次镜像时将 `target` 改为 `digient-1.0.1-2fc61254106d`。切换后复查四个实例、数据卷挂载和公网认证。
