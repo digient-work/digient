@@ -50,7 +50,7 @@ src-tauri/target/release/bundle/deb/digient-desktop_<version>_amd64.deb
 
 构建结果是当前机器架构的原生应用：Apple Silicon 构建 `aarch64` DMG，Linux x64 构建 `.deb`，Windows x64 构建 NSIS `-setup.exe`。正式流水线另外在 Apple Silicon runner 上用 x64 Node 交叉编译 Intel Mac（`x86_64-apple-darwin`）版本，打包前用 `lipo` 确认内置 Node 的架构与目标一致。发布给其他用户前，macOS 应使用 Apple Developer ID 签名并公证，Windows 应使用 Authenticode 证书签名；本地开发和测试不要求平台代码签名。
 
-正式发布使用 Digient 专属密钥签署更新包。应用内自动更新目前关闭。详见[桌面升级与发布说明](desktop-updates.md)。
+正式发布使用 Digient 专属密钥签署更新包。桌面端会自动检查新版本，可在「设置 → 常规」中安装签名更新。详见[桌面升级与发布说明](desktop-updates.md)。
 
 ## 运行日志
 

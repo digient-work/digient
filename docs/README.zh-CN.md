@@ -76,7 +76,7 @@ Digient Desktop 默认读取 Pi 的本地数据目录：
 
 ## 版本检查与升级
 
-桌面安装包通过 [GitHub Releases](https://github.com/digient-work/digient/releases) 发布。应用内自动更新目前关闭。
+桌面安装包通过 [GitHub Releases](https://github.com/digient-work/digient/releases) 发布。桌面端会自动检查新版本，可在「设置 → 常规」中安装签名更新。
 
 ## HTTP 代理
 

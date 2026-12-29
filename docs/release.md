@@ -1,5 +1,7 @@
 # Digient Works 版本管理与私有部署
 
+发布桌面安装包请按 [GitHub 发版操作手册](release-runbook.zh-CN.md) 执行，包含版本选择、手动触发、验收和失败重试。
+
 Digient Desktop 与 Digient Web 都从 1.0.0 开始，版本号独立。桌面安装包内也包含对应版本的 Web 服务。GitHub Release 标签 `vX.Y.Z` 只表示桌面版本。
 
 | 组件 | 版本来源 | 更新方式 |

@@ -38,7 +38,7 @@ npm exec -- tauri signer generate -w "$HOME/.tauri/digient-desktop.key"
 | `DIGIENT_TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 生成密钥时设置的密码 |
 | `DIGIENT_TAURI_UPDATER_PUBLIC_KEY` | 对应 .pub 文件的完整 Base64 文本 |
 
-Tauri 更新签名用于验证应用更新包。Apple Developer ID、公证和 Windows 代码签名需分别配置。应用内更新开关位于 `lib/app-update-policy.ts`，目前关闭。正式构建仍生成签名更新包。本地构建不需要生产密钥。
+Tauri 更新签名用于验证应用更新包。Apple Developer ID、公证和 Windows 代码签名需分别配置。应用内更新开关位于 `lib/app-update-policy.ts`，默认开启，修改后需重新构建。桌面端每 24 小时通过 [GitHub Releases API](https://api.github.com/repos/digient-work/digient/releases/latest) 检查正式版本。用户确认安装后，Tauri 从[更新清单](https://github.com/digient-work/digient/releases/latest/download/latest.json) 获取对应平台的下载地址和签名。首次正式发布前，两个地址均会返回 404。本地构建不需要生产密钥。
 
 ## 发布步骤
 

@@ -22,16 +22,16 @@ const jiti = createJiti(import.meta.url, {
   interopDefault: true,
   moduleCache: false,
 });
-const { GET: disabledGET } = await jiti.import("./route.ts");
-// Keep exercising the full release and cache paths while shipping with checks off.
-const enabled = createJiti(import.meta.url, {
+const { GET } = await jiti.import("./route.ts");
+// Override the shipping policy only for the disabled path.
+const disabled = createJiti(import.meta.url, {
   alias: {
-    "@/lib/app-update-policy": fileURLToPath(new URL("./__fixtures__/enabled.mjs", import.meta.url)),
+    "@/lib/app-update-policy": fileURLToPath(new URL("./__fixtures__/disabled.mjs", import.meta.url)),
     "@": process.cwd(),
   },
   moduleCache: false,
 });
-const { GET } = await enabled.import("./route.ts");
+const { GET: disabledGET } = await disabled.import("./route.ts");
 const { APP_VERSION } = await jiti.import("../../../lib/branding.ts");
 
 const statePath = path.join(agentDir, "pi-web-update-check.json");
@@ -79,6 +79,13 @@ function stubGitHub(handler) {
 }
 
 const get = async (query = "") => (await GET(new Request(`http://localhost/api/updates${query}`))).json();
+
+test("default update checks use the Digient stable release endpoint", async () => {
+  const calls = stubGitHub(() => Response.json(githubRelease(newer)));
+  const data = await get();
+  assert.deepEqual(calls, ["https://api.github.com/repos/digient-work/digient/releases/latest"]);
+  assert.equal(data.updates[0]?.latestVersion, newer);
+});
 
 test("disabled checks bypass both GitHub and cached notices, even on a forced refresh", async () => {
   const cache = JSON.stringify(cachedState(newer));

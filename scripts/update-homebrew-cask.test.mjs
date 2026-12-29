@@ -49,7 +49,7 @@ test("the cask's fixed parts", async () => {
     /depends_on macos: :(?:big_sur|catalina|mojave|high_sierra|sierra|el_capitan)/,
     "a minimum macOS at or below Homebrew's own floor is redundant",
   );
-  assert.doesNotMatch(source, /auto_updates true/, "Homebrew handles upgrades while in-app updates are off");
+  assert.doesNotMatch(source, /auto_updates true/, "Keep the cask eligible for regular Homebrew upgrades");
   assert.doesNotMatch(source, /"~\/\.pi/, "zap must not delete ~/.pi, which the pi CLI shares");
 });
 

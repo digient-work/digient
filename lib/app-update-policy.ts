@@ -1,3 +1,3 @@
-// Set to true and rebuild to restore application update checks and installation.
+// Rebuild the desktop app after changing this flag.
 // Plugin and skill updates have their own controls.
-export const APP_UPDATES_ENABLED = false;
+export const APP_UPDATES_ENABLED = true;

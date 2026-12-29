@@ -77,7 +77,7 @@ Model keys and session data stay on your machine. The file-browsing API only all
 
 ## Update Checks And Upgrades
 
-Download desktop builds from [GitHub Releases](https://github.com/digient-work/digient/releases). In-app updates are currently disabled.
+Download desktop builds from [GitHub Releases](https://github.com/digient-work/digient/releases). Digient Desktop checks for new releases automatically. You can install signed updates from Settings → General.
 
 ## HTTP Proxy
 
