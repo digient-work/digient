@@ -132,7 +132,10 @@ function routeRequest(request: NextRequest): NextResponse {
       status: 401,
       headers: {
         "Cache-Control": "no-store",
-        "WWW-Authenticate": 'Basic realm="Digient Web", charset="UTF-8"',
+        // Browser subrequests use the web login form. A Basic challenge opens a native dialog.
+        ...(!request.headers.has("sec-fetch-mode") && {
+          "WWW-Authenticate": 'Basic realm="Digient Web", charset="UTF-8"',
+        }),
       },
     });
   }
