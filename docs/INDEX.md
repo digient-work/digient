@@ -24,9 +24,9 @@
 | --- | --- | --- |
 | 参与贡献 Digient Web | [docs/CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) | 2026-12-28 11:24:22 |
 | Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2026-12-28 12:02:06 |
-| Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2026-12-28 12:02:06 |
+| Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2026-12-29 21:55:04 |
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
-| digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2026-12-28 11:24:22 |
+| digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2026-12-29 21:42:41 |
 | Digient Desktop 签名发布 | [docs/desktop-updates.md](desktop-updates.md) | 2026-12-28 12:02:06 |
 | Digient Desktop 桌面 App | [docs/desktop.zh-CN.md](desktop.zh-CN.md) | 2026-12-28 12:02:06 |
 | Running Digient Web in Docker | [docs/docker.md](docker.md) | 2026-12-28 12:02:06 |
@@ -48,7 +48,7 @@
 | Digient Web 多租户部署 | [docs/tenant-deployment.md](tenant-deployment.md) | 2026-12-28 12:02:06 |
 | Digient Web 企业管理 | [docs/tenant-enterprise.md](tenant-enterprise.md) | 2026-12-28 12:02:06 |
 | Digient Web 内网与 FRP 部署（liuhongtian.com） | [docs/tenant-frp.md](tenant-frp.md) | 2026-12-28 12:05:44 |
-| Digient Works · NUC6 上的 Digient Web 部署与维护 | [docs/tenant-nuc6-deployment.md](tenant-nuc6-deployment.md) | 2026-12-28 12:13:43 |
+| Digient Works · NUC6 上的 Digient Web 部署与维护 | [docs/tenant-nuc6-deployment.md](tenant-nuc6-deployment.md) | 2026-12-29 21:55:04 |
 | Workspace Terminals | [docs/terminal.md](terminal.md) | 2026-12-28 11:24:22 |
 | 业务选项菜单统一规范与检查记录 | [docs/ui-menu-audit.md](ui-menu-audit.md) | 2026-10-21 09:21:45 |
 | Digient Desktop 单窗口多工作区方案 | [docs/unified-workspaces-plan.md](unified-workspaces-plan.md) | 2026-12-28 11:24:22 |

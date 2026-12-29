@@ -1,6 +1,6 @@
 # Digient Works 部署指南
 
-适用于 [digient-work/digient 的 main 分支](https://github.com/digient-work/digient)。2026-12-28 按提交 `d4bdd77f` 核对。Digient Desktop 与 Digient Web 当前均为 1.0.0，独立维护版本，Pi SDK 为 1.10.0。以实际部署提交的 [组件清单](../src-tauri/resources/component-versions.json) 为准。
+适用于 [digient-work/digient 的 main 分支](https://github.com/digient-work/digient)。Digient Desktop 与 Digient Web 当前均为 1.0.1，独立维护版本，当前源码锁定 Pi SDK 1.12.0。升级源码依赖不会自动更新已部署的实例。以实际部署提交的 [组件清单](../src-tauri/resources/component-versions.json) 为准。
 
 **已经运行服务的主机先看[运维手册](operations.md)。** 首次安装会初始化状态。直接在新路径启动，可能得到空数据卷，或与旧实例竞争端口。
 

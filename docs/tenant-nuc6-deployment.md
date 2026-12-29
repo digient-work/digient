@@ -16,7 +16,7 @@ NUC6 运行 **Digient Web**，用户通过 **Digient Desktop** 或浏览器连�
 
 ### 从新仓库准备交付物
 
-仅在独立构建机的新目录运行下面的命令。已有干净工作副本可直接核对 `origin`、分支和提交。当前源码中 Digient Web 为 1.0.0，桌面版本独立。版本号不能代替镜像构建提交，也不能据此判断 NUC6 已升级。
+仅在独立构建机的新目录运行下面的命令。已有干净工作副本可直接核对 `origin`、分支和提交。当前源码中 Digient Web 为 1.0.1，桌面版本独立。版本号不能代替镜像构建提交，也不能据此判断 NUC6 已升级。
 
 ```bash
 git clone --branch main --single-branch https://github.com/digient-work/digient.git digient

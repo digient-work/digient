@@ -30,6 +30,8 @@ export interface StartupIssueSources {
 export const STARTUP_ISSUE_LIMIT = 8;
 
 function withPath(message: string, path: string | undefined): string {
+  // Pi may report a Windows extension path with forward slashes in parser diagnostics.
+  if (path?.includes("\\") && message.includes(path.replaceAll("\\", "/"))) return message;
   return path && !message.includes(path) ? `${path}: ${message}` : message;
 }
 

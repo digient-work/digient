@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "appVersion": "1.0.0",
+  "appVersion": "1.0.1",
   "components": [
     {
       "id": "digient-desktop",
       "repository": "digient-work/digient",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "id": "pi",
       "repository": "earendil-works/pi",
-      "version": "1.10.0"
+      "version": "1.12.0"
     },
     {
       "id": "digient-web",
       "repository": "digient-work/digient",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }
