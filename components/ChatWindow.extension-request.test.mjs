@@ -74,7 +74,14 @@ test("shows how many extension requests wait behind the one on screen", () => {
   assert.match(expandedHeader, /chat\.extensionRequest"\)\}<\/span>\s+<ExtensionWaitingCount count=\{waitingCount\} \/>\s+\{countdown\}/);
   assert.match(collapsedButton, /<ExtensionWaitingCount count=\{waitingCount\} \/>\s+\{countdown\}/);
   assert.match(customCollapsed, /<ExtensionWaitingCount count=\{waitingCount\} \/>\s+<span[^>]*>\s+\{t\("chat\.extensionExpand"\)\}/);
-  assert.match(customExpanded, /chat\.extensionPanel"\)\}<\/div>\s+<div[^>]*>\s+<ExtensionWaitingCount count=\{waitingCount\} \/>/);
+  assert.match(customExpanded, /\{title\}<\/div>\s+<div[^>]*>\s+<ExtensionWaitingCount count=\{waitingCount\} \/>/);
+});
+
+test("titles a custom panel that waits for an answer as one", () => {
+  assert.match(customSource, /const asks = request\.blocked\?\.kind === "question";\s+const title = t\(asks \? "chat\.extensionNeedsInput" : "chat\.extensionPanel"\)/);
+  assert.equal(customSource.match(/\{title\}/g)?.length, 2);
+  // The collapsed bar is plain text: no escapes in its summary.
+  assert.match(customSource, /const summary = displayLines\.map\(\(line\) => stripAnsi\(line\)\.trim\(\)\)\.find\(Boolean\)/);
 });
 
 test("fits dialogs to their code blocks and lets the user maximize them (#947)", () => {
@@ -92,5 +99,5 @@ test("fits dialogs to their code blocks and lets the user maximize them (#947)",
 });
 
 test("shows a custom panel's lines whole instead of scrolling when they are wider than 920px (#947)", () => {
-  assert.match(customSource, /width: "max-content",\s+minWidth: "min\(920px, 100%\)",\s+maxWidth: "100%"/);
+  assert.match(customSource, /width: "max-content",\s+\/\/[^\n]*\s+minWidth: asks \? "min\(600px, 100%\)" : "min\(920px, 100%\)",\s+maxWidth: "100%"/);
 });

@@ -90,7 +90,7 @@
 | Settings › MCP: Test and sign-in | [docs/agents/mcp-test-sign-in.md](agents/mcp-test-sign-in.md) | 2026-12-08 19:57:42 |
 | Models and provider auth | [docs/agents/models.md](agents/models.md) | 2026-12-11 17:55:14 |
 | Scheduled tasks | [docs/agents/scheduled-tasks.md](agents/scheduled-tasks.md) | 2026-12-13 21:48:30 |
-| Sessions, branching and live events | [docs/agents/sessions.md](agents/sessions.md) | 2026-12-25 17:47:25 |
+| Sessions, branching and live events | [docs/agents/sessions.md](agents/sessions.md) | 2026-12-30 10:46:28 |
 | Settings panels: plugins, skills and shared blocks | [docs/agents/settings-ui.md](agents/settings-ui.md) | 2026-12-08 19:33:32 |
 | Side sessions | [docs/agents/side-sessions.md](agents/side-sessions.md) | 2026-12-08 20:23:50 |
 | Built-in subagents | [docs/agents/subagents.md](agents/subagents.md) | 2026-12-11 17:35:12 |

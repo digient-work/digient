@@ -214,8 +214,16 @@ export type ExtensionUiRequest =
       id: string;
       method: "custom";
       lines: string[];
+      /** The `blocked` option the extension gave `ctx.ui.custom()`: what the panel waits for. */
+      blocked?: CustomUiBlocked;
       closed?: boolean;
     };
+
+/** pi's `blocked` option of `ctx.ui.custom()`, reported by its TUI as program status. */
+export interface CustomUiBlocked {
+  kind: string;
+  message: string;
+}
 
 export type BlockingExtensionUiRequest = Extract<
   ExtensionUiRequest,

@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import type { UnavailableWorkspaceNotice } from "@/lib/workspace-availability";
 import type { AgentMessage, AssistantContentBlock, AssistantMessage, BashExecutionMessage, BlockingExtensionUiRequest, ExtensionUiRequest, LeafChangeOptions, SessionInfo, SessionTreeNode, SessionWorkspaceKind, ToolResultMessage } from "@/lib/types";
 import type { FileLinkTarget } from "@/lib/file-links";
-import { layoutCustomPanelLines } from "@/lib/ansi";
+import { layoutCustomPanelLines, stripAnsi } from "@/lib/ansi";
 import { panelTextPointAt, type CustomPanelClick } from "@/lib/custom-panel-mouse";
 import { asBracketedPaste, toTerminalKeyData } from "@/lib/terminal-input";
 import { isHiddenRelation, SIDE_BOUNDARY_MESSAGE_TYPE } from "@/lib/session-family";
@@ -2472,7 +2472,10 @@ function ExtensionCustomPanel({
   const pressRef = useRef<{ x: number; y: number } | null>(null);
   const panelLines = layoutCustomPanelLines(request.lines);
   const displayLines = panelLines.map((line) => line.text);
-  const summary = displayLines.find((line) => line.trim())?.trim();
+  // pi's own `blocked` option says what the panel waits for; a question is titled as one.
+  const asks = request.blocked?.kind === "question";
+  const title = t(asks ? "chat.extensionNeedsInput" : "chat.extensionPanel");
+  const summary = displayLines.map((line) => stripAnsi(line).trim()).find(Boolean);
 
   useEffect(() => {
     if (!collapsed) inputRef.current?.focus();
@@ -2518,7 +2521,7 @@ function ExtensionCustomPanel({
             {t("chat.extensionPending")}
           </span>
           <span style={{ fontSize: "var(--fs-body)", fontWeight: "var(--fw-semibold)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
-            {t("chat.extensionPanel")}
+            {title}
           </span>
           {summary && (
             <span style={{ fontSize: "var(--fs-caption)", color: "var(--text-dim)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "34%", flexShrink: 1 }}>
@@ -2542,7 +2545,8 @@ function ExtensionCustomPanel({
           // #947: the extension already wrapped its lines to the width it asked for;
           // show them whole when that is wider than the usual 920px instead of scrolling.
           width: "max-content",
-          minWidth: "min(920px, 100%)",
+          // A question is a short form: at 920px a third of the panel would stay empty.
+          minWidth: asks ? "min(600px, 100%)" : "min(920px, 100%)",
           maxWidth: "100%",
           maxHeight: "min(760px, 100%)",
           display: "flex",
@@ -2604,7 +2608,7 @@ function ExtensionCustomPanel({
           }}
         />
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 12px", borderBottom: "var(--hairline) solid var(--border)" }}>
-           <div style={{ color: "var(--text)", fontSize: "var(--fs-body)", fontWeight: "var(--fw-semibold)" }}>{t("chat.extensionPanel")}</div>
+           <div style={{ color: "var(--text)", fontSize: "var(--fs-body)", fontWeight: "var(--fw-semibold)" }}>{title}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ExtensionWaitingCount count={waitingCount} />
             <button
@@ -2675,13 +2679,14 @@ function ExtensionCustomPanel({
             overflow: "auto",
             background: "var(--bg-panel)",
             color: "var(--text)",
-            fontFamily: "var(--font-mono)",
+            // Box drawing from a face as wide as a column (app/globals.css), as for custom messages.
+            fontFamily: '"Terminal Drawing", "Terminal Drawing Windows", var(--font-mono)',
             fontSize: "var(--fs-body)",
             lineHeight: 1.45,
             whiteSpace: "pre",
           }}
         >
-          <AnsiText text={displayLines.join("\n")} />
+          <AnsiText text={displayLines.join("\n")} cells />
         </pre>
       </div>
       )}

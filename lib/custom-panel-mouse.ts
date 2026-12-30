@@ -39,6 +39,9 @@ function characterRect(root: Node, start: number, end: number): DOMRect | null {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const length = (node as Text).data.length;
     if (start < passed + length) {
+      // A boxed character (`wrapTerminalCells()`) takes its whole box: its glyph is often narrower.
+      const cell = node.parentElement?.closest(".ansi-cell-1, .ansi-cell-2");
+      if (cell) return cell.getBoundingClientRect();
       const range = root.ownerDocument!.createRange();
       range.setStart(node, start - passed);
       range.setEnd(node, Math.min(end - passed, length));

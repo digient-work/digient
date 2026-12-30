@@ -48,6 +48,7 @@ import { PRODUCT_NAME } from "./branding";
 import type { AgentSessionLike, ExtensionUiContextLike, NavigateTreeOptions, ToolInfo } from "./pi-types";
 import type {
   CacheWarmingInfo,
+  CustomUiBlocked,
   ExtensionUiRequest,
   ExtensionUiResponse,
   ExtensionWidgetItem,
@@ -262,6 +263,7 @@ type ActiveCustomUi = {
   width: number;
   /** What the page shows: a click is on one of these lines. */
   lines: string[];
+  blocked?: CustomUiBlocked;
   resolve: (value: unknown) => void;
   settled: boolean;
 };
@@ -2907,6 +2909,12 @@ export class AgentSessionWrapper {
       : 92;
   }
 
+  private getCustomUiBlocked(options: unknown): CustomUiBlocked | undefined {
+    const blocked = (options as { blocked?: Partial<CustomUiBlocked> } | undefined)?.blocked;
+    if (typeof blocked?.kind !== "string") return undefined;
+    return { kind: blocked.kind, message: typeof blocked.message === "string" ? blocked.message : "" };
+  }
+
   private emitCustomUiRender(id: string, custom: ActiveCustomUi): void {
     let lines: string[];
     try {
@@ -2920,6 +2928,7 @@ export class AgentSessionWrapper {
       id,
       method: "custom",
       lines,
+      ...(custom.blocked ? { blocked: custom.blocked } : {}),
     } as ExtensionUiRequest as AgentEvent;
     this.pendingUiRequests.set(id, event);
     this.emit(event);
@@ -3082,6 +3091,7 @@ export class AgentSessionWrapper {
             component: component as CustomUiComponent,
             width,
             lines: [],
+            blocked: this.getCustomUiBlocked(options),
             resolve: (value) => finish(value as T),
             settled: false,
           };

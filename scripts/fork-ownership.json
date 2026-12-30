@@ -339,7 +339,7 @@
       "drift": 15,
       "structuralDrift": 15,
       "disposition": "accepted",
-      "reason": "Fork kept its own copy through the logic-only segment H merge (v0.11-v0.15), so part of this drift is upstream changes not adopted yet; diff against upstream before resolving. Upstream's palette classes and OSC 8 new-tab links are not in the fork copy."
+      "reason": "Fork kept its own copy through the logic-only segment H merge (v0.11-v0.15), so part of this drift is upstream changes not adopted yet; diff against upstream before resolving. Upstream's palette classes, OSC 8 new-tab links and terminal cells are adopted; its reverse video and cursor drawing are not."
     },
     "components/AppShell.tsx": {
       "risk": "high",

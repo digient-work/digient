@@ -10,8 +10,8 @@ const jiti = createJiti(import.meta.url, {
 });
 const { AnsiText } = await jiti.import("./AnsiText.tsx");
 
-function toHtml(text) {
-  return renderToStaticMarkup(React.createElement(AnsiText, { text }));
+function toHtml(text, props) {
+  return renderToStaticMarkup(React.createElement(AnsiText, { text, ...props }));
 }
 
 test("plain text without escapes passes through unchanged", () => {
@@ -34,9 +34,9 @@ test("xterm 256-color palette", () => {
   assert.match(html, />red<\/span> rest/);
 });
 
-test("standard 16 colors and full reset", () => {
+test("standard 16 colors use the app's palette classes; full reset", () => {
   const html = toHtml("\x1b[32mgreen\x1b[0m tail");
-  assert.match(html, /color:rgb\(0,187,0\)/);
+  assert.match(html, /class="ansi-green-fg"/);
   assert.match(html, /tail/);
 });
 
@@ -57,6 +57,19 @@ test("newlines inside text are preserved", () => {
 });
 
 test("styles do not leak between complete widget snapshots", () => {
-  assert.match(toHtml("\x1b[31mred"), /color:rgb\(187,0,0\)/);
+  assert.match(toHtml("\x1b[31mred"), /class="ansi-red-fg"/);
   assert.equal(toHtml("plain"), "<span>plain</span>");
+});
+
+test("OSC 8 links open in a new tab; link-like text stays escaped", () => {
+  const html = toHtml("\x1b]8;;https://example.com/\x07site\x1b]8;;\x07");
+  assert.match(html, /<a target="_blank" rel="noopener noreferrer" href="https:\/\/example\.com\/">site<\/a>/);
+  assert.doesNotMatch(toHtml('<a href="https://example.com/">x</a>'), /<a |target=/);
+});
+
+test("cells boxes wide characters and symbols in their terminal columns, and nothing else", () => {
+  assert.equal(toHtml("a中✓─é", { cells: true }),
+    '<span>a<span class="ansi-cell-2">中</span><span class="ansi-cell-1">✓</span>─é</span>');
+  assert.equal(toHtml("a中✓"), "<span>a中✓</span>");
+  assert.equal(toHtml("&中", { cells: true }), '<span>&amp;<span class="ansi-cell-2">中</span></span>');
 });
