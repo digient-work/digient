@@ -29,15 +29,14 @@ Repository: [digient-work/digient](https://github.com/digient-work/digient)
 
 ### Install The Desktop App
 
-As of 2026-12-28, the new repository has no published installers. Use the local desktop build instructions below. The following instructions apply after the first [GitHub release](https://github.com/digient-work/digient/releases).
+Download an installer from [GitHub Releases](https://github.com/digient-work/digient/releases) or use Homebrew on macOS.
 
-- Mac: download the `aarch64.dmg` on Apple Silicon or the `x64.dmg` on an Intel Mac, open it, and drag the app into `Applications`.
+- Mac: download the `aarch64.dmg` on Apple Silicon, open it, and drag the app into `Applications`.
 - Mac with [Homebrew](https://brew.sh): install from this repository's tap. The tap is added from the repo URL, so the first command is needed once:
 
   ```bash
-  # Available after the first Digient Desktop release updates the cask.
   brew tap digient-work/digient https://github.com/digient-work/digient
-  brew install --cask digient
+  brew install --cask digient-work/digient/digient
   ```
 
   `brew upgrade --cask digient` upgrades the installed app. Use `brew info --cask digient`. `brew uninstall --cask --zap digient` removes the app and its window state but never `~/.pi`, which the pi CLI shares.
@@ -45,7 +44,7 @@ As of 2026-12-28, the new repository has no published installers. Use the local 
 
 - Windows x64: download the installer whose name ends in `x64-setup.exe` and run it. The installer pulls in Microsoft WebView2 when it is missing.
 
-Official releases support Macs (Apple Silicon or Intel) running macOS 11 or later, Windows 10/11 x64, and Linux x64 distributions with WebKitGTK 4.1 and GTK 3. The desktop package bundles the Next.js server, the Node.js runtime, and the current Pi SDK, so the local server starts with the app — no separate terminal, Node.js installation, or manually started web server is required.
+Official releases support Macs (Apple Silicon) running macOS 11 or later, Windows 10/11 x64, and Linux x64 distributions with WebKitGTK 4.1 and GTK 3. The desktop package bundles the Next.js server, the Node.js runtime, and the current Pi SDK, so the local server starts with the app — no separate terminal, Node.js installation, or manually started web server is required.
 
 > Installing Digient Desktop gives you the agent inside the app, but it does not install a global `pi` command. If you also want the Pi CLI in your terminal, install it separately by following the [pi project](https://github.com/earendil-works/pi) instructions.
 
@@ -110,7 +109,7 @@ Waiting reports are kept in `~/.pi/agent/pi-web/telemetry.json` (14 days at most
 
 ### Requirements
 
-- macOS 11+ (Apple Silicon or Intel), Windows 10/11 x64, or Linux x64 with WebKitGTK 4.1 and GTK 3
+- macOS 11+ (Apple Silicon), Windows 10/11 x64, or Linux x64 with WebKitGTK 4.1 and GTK 3
 - Node.js 22 (recommended)
 - npm
 - Rust 1.85+
@@ -183,7 +182,7 @@ The desktop build:
 1. Generates the Next.js standalone server in an isolated directory.
 2. Bundles the Node.js runtime for the current architecture.
 3. Places the server and runtime into the app as Tauri resources.
-4. Produces `.app`, `.dmg`, and updater artifacts for Apple Silicon and Intel Macs; an NSIS `-setup.exe` plus updater artifacts on Windows x64; and a `.deb` package on Linux x64.
+4. Produces `.app`, `.dmg`, and updater artifacts for Apple Silicon Macs; an NSIS `-setup.exe` plus updater artifacts on Windows x64; and a `.deb` package on Linux x64.
 
 On Linux, the package requires a WebKitGTK 4.1 runtime and GTK 3. It includes the Node.js runtime, so users do not need to install Node.js separately.
 

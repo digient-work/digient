@@ -1,5 +1,5 @@
 cask "digient" do
-  # Release metadata is generated from the two published DMGs.
+  # Release metadata is generated from the published Apple Silicon DMG.
   name "Digient Desktop"
   desc "Local AI agent desktop app built on pi"
   homepage "https://github.com/digient-work/digient"
@@ -9,9 +9,7 @@ cask "digient" do
     strategy :github_latest
   end
 
-  # The current build leaves upgrades to Homebrew.
-  # The app builds against macOS 11 (Tauri `minimumSystemVersion`), which is also
-  # Homebrew's own floor, so a bare `depends_on :macos` is the whole requirement.
+  depends_on arch: :arm64
   depends_on :macos
 
   app "Digient Desktop.app"

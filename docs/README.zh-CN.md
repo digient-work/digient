@@ -29,22 +29,21 @@
 
 ### 安装桌面 App
 
-截至 2026-12-28，新仓库尚未发布桌面安装包。当前可[从源码构建](./desktop.zh-CN.md)。首次正式发布后，按以下方式从 [GitHub Releases](https://github.com/digient-work/digient/releases) 安装。
+从 [GitHub Releases](https://github.com/digient-work/digient/releases) 下载安装包，或按[桌面构建指南](./desktop.zh-CN.md)从源码构建。macOS 用户也可使用 Homebrew 安装。
 
-- Mac：Apple Silicon 下载 `aarch64.dmg`，Intel 芯片下载 `x64.dmg`，打开后将 App 拖入 `Applications`。
+- Mac：Apple Silicon 下载 `aarch64.dmg`，打开后将 App 拖入 `Applications`。
 - 使用 [Homebrew](https://brew.sh) 的 Mac：从本仓库的 tap 安装。tap 通过仓库地址添加，第一条命令只需执行一次：
 
   ```bash
-  # 首次发布 Digient Desktop 并更新配方后可用。
   brew tap digient-work/digient https://github.com/digient-work/digient
-  brew install --cask digient
+  brew install --cask digient-work/digient/digient
   ```
 
   `brew upgrade --cask digient` 可升级桌面应用，查看详情可用 `brew info --cask digient`。`brew uninstall --cask --zap digient` 会删除 App 及其窗口状态，但不会删除与 pi CLI 共用的 `~/.pi`。
 - Linux x64：下载 `.deb` 包，用发行版自带的包管理器安装。
 - Windows x64：下载名称以 `x64-setup.exe` 结尾的安装程序并运行。安装器会在需要时安装 Microsoft WebView2。
 
-正式 Release 支持运行 macOS 11 或更高版本的 Mac（Apple Silicon 或 Intel）、Windows 10/11 x64，以及使用 WebKitGTK 4.1 和 GTK 3 的 Linux x64 发行版。桌面包内包含运行 Digient Desktop 所需的 Next.js 服务、Node.js runtime 和当前版本的 Pi SDK，打开 App 时会自动启动本地服务，不需要用户另开终端、安装 Node.js 或单独启动 Web Server。
+正式 Release 支持运行 macOS 11 或更高版本的 Mac（Apple Silicon）、Windows 10/11 x64，以及使用 WebKitGTK 4.1 和 GTK 3 的 Linux x64 发行版。桌面包内包含运行 Digient Desktop 所需的 Next.js 服务、Node.js runtime 和当前版本的 Pi SDK，打开 App 时会自动启动本地服务，不需要用户另开终端、安装 Node.js 或单独启动 Web Server。
 
 > 安装 Digient Desktop 后，可以直接使用 App 中的 Digient Desktop 功能；但它不会在系统全局安装 `pi` 命令。如果还需要在终端中使用 Pi CLI，请按照 [pi 项目](https://github.com/earendil-works/pi) 的说明单独安装。
 
@@ -93,7 +92,7 @@ npm run dev
 
 ### 环境要求
 
-- macOS 11+（Apple Silicon 或 Intel）或 Windows 10/11 x64
+- macOS 11+（Apple Silicon）或 Windows 10/11 x64
 - Node.js 22（推荐）
 - npm
 - Rust 1.85+
@@ -165,7 +164,7 @@ npm run desktop:build
 1. 在隔离目录中生成 Next.js standalone 服务。
 2. 打包当前架构的 Node.js runtime。
 3. 将服务和运行时作为 Tauri Resources 放入 App。
-4. 为 Apple Silicon 和 Intel Mac 生成 `.app`、`.dmg` 和 updater 产物；在 Windows x64 上生成 NSIS `-setup.exe` 和 updater 产物。
+4. 为 Apple Silicon Mac 生成 `.app`、`.dmg` 和 updater 产物；在 Windows x64 上生成 NSIS `-setup.exe` 和 updater 产物。
 
 本地构建默认不注册生产 updater，不能接受正式更新。正式 Release 必须通过 GitHub Actions 注入 updater 公钥，并使用对应私钥签名。
 

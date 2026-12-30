@@ -1,10 +1,10 @@
 # Digient Desktop 桌面 App
 
-Digient Desktop 使用 Tauri 封装本地 Web UI 与 Agent 服务，支持 Mac（Apple Silicon 与 Intel）、Windows x64 和 Linux x64。由于应用包含本地 API 和 AgentSession，安装包会携带 Next.js standalone 服务与当前平台的 Node.js runtime；打开 App 时服务自动启动，退出 App 时自动停止，无需另开终端或安装 Node.js。
+Digient Desktop 使用 Tauri 封装本地 Web UI 与 Agent 服务，支持 Mac（Apple Silicon）、Windows x64 和 Linux x64。由于应用包含本地 API 和 AgentSession，安装包会携带 Next.js standalone 服务与当前平台的 Node.js runtime；打开 App 时服务自动启动，退出 App 时自动停止，无需另开终端或安装 Node.js。
 
 ## 要求
 
-- macOS 11 或更新版本（Apple Silicon 或 Intel）、Windows 10/11 x64，或安装了 WebKitGTK 4.1 与 GTK 3 的 Linux x64 发行版
+- macOS 11 或更新版本（Apple Silicon）、Windows 10/11 x64，或安装了 WebKitGTK 4.1 与 GTK 3 的 Linux x64 发行版
 - 构建时使用 Node.js 22.19 或更新的 22.x 版本，与项目 CI 保持一致
 - Rust 1.85 或更新版本
 - macOS 使用 Xcode Command Line Tools；Windows 使用 Microsoft C++ Build Tools；Linux 使用 GTK/WebKitGTK 开发包
@@ -48,7 +48,7 @@ src-tauri/target/release/bundle/nsis/Digient Desktop_<version>_x64-setup.exe
 src-tauri/target/release/bundle/deb/digient-desktop_<version>_amd64.deb
 ```
 
-构建结果是当前机器架构的原生应用：Apple Silicon 构建 `aarch64` DMG，Linux x64 构建 `.deb`，Windows x64 构建 NSIS `-setup.exe`。正式流水线另外在 Apple Silicon runner 上用 x64 Node 交叉编译 Intel Mac（`x86_64-apple-darwin`）版本，打包前用 `lipo` 确认内置 Node 的架构与目标一致。发布给其他用户前，macOS 应使用 Apple Developer ID 签名并公证，Windows 应使用 Authenticode 证书签名；本地开发和测试不要求平台代码签名。
+构建结果是当前机器架构的原生应用：Apple Silicon 构建 `aarch64` DMG，Linux x64 构建 `.deb`，Windows x64 构建 NSIS `-setup.exe`。正式流水线仅发布 Apple Silicon 版 macOS 安装包，打包前用 `lipo` 确认内置 Node 的架构与目标一致。发布给其他用户前，macOS 应使用 Apple Developer ID 签名并公证，Windows 应使用 Authenticode 证书签名；本地开发和测试不要求平台代码签名。
 
 正式发布使用 Digient 专属密钥签署更新包。桌面端会自动检查新版本，可在「设置 → 常规」中安装签名更新。详见[桌面升级与发布说明](desktop-updates.md)。
 

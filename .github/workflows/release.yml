@@ -25,23 +25,6 @@ jobs:
             target: aarch64-apple-darwin
             args: --target aarch64-apple-darwin
             apple_signing_identity: "-"
-            mac_arch: arm64
-            # GitHub lists release assets by name. A shared "macOS_" segment
-            # keeps the Apple Silicon and Intel downloads next to each other
-            # instead of split by the Linux amd64 and Windows x64 files.
-            asset_name_pattern: "[name]_[version]_macOS_[arch][ext]"
-          # Intel Macs: cross-compiled on the Apple Silicon runner (the only
-          # one with the macOS 26 SDK). The bundled server runs the Node that
-          # built it (prepare-desktop copies process.execPath), so this job
-          # installs an x64 Node and runs it under Rosetta; npm ci then also
-          # picks the x64 optional native packages. tauri-action reads the
-          # target from `args` and files the updater entry as darwin-x86_64.
-          - runner: macos-26
-            target: x86_64-apple-darwin
-            args: --target x86_64-apple-darwin
-            apple_signing_identity: "-"
-            node_arch: x64
-            mac_arch: x86_64
             asset_name_pattern: "[name]_[version]_macOS_[arch][ext]"
           - runner: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
@@ -74,7 +57,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-          architecture: ${{ matrix.node_arch }}
           cache: npm
 
       - name: Configure updater public key
@@ -127,14 +109,12 @@ jobs:
           PAYLOAD_CANARY: "1"
         run: npm run desktop:prepare
 
-      # An arm64 server binary inside an x86_64 app only fails on an Intel Mac,
-      # at launch. Check the staged runtime matches the target instead.
       - name: Check the bundled Node architecture
         if: runner.os == 'macOS'
         run: |
           archs="$(lipo -archs "src-tauri/resources/Digient Web.app/Contents/MacOS/node")"
           echo "Bundled Node: $archs"
-          test "$archs" = "${{ matrix.mac_arch }}"
+          test "$archs" = "arm64"
 
       - name: Test desktop shell
         if: runner.os == 'Windows' || runner.os == 'Linux'
@@ -262,7 +242,7 @@ jobs:
         with:
           ref: main
 
-      - name: Point the cask at the published DMGs
+      - name: Point the cask at the published Apple Silicon DMG
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -270,12 +250,11 @@ jobs:
           version="$(git show "$GITHUB_SHA:src-tauri/digient-desktop-package.json" | jq -r .version)"
           assets="$(gh release view "v$version" --json assets --jq '.assets')"
           arm_digest="$(jq -r '.[] | select(.name | endswith("_aarch64.dmg")) | .digest' <<<"$assets")"
-          intel_digest="$(jq -r '.[] | select(.name | endswith("_x64.dmg")) | .digest' <<<"$assets")"
-          if [ -z "$arm_digest" ] || [ -z "$intel_digest" ]; then
-            echo "Release v$version lacks the aarch64 or x64 DMG digest" >&2
+          if [ -z "$arm_digest" ]; then
+            echo "Release v$version lacks the aarch64 DMG digest" >&2
             exit 1
           fi
-          node scripts/update-homebrew-cask.mjs "$version" "$arm_digest" "$intel_digest"
+          node scripts/update-homebrew-cask.mjs "$version" "$arm_digest"
           git add Casks/digient.rb
           if git diff --cached --quiet -- Casks/digient.rb; then
             echo "Cask already at $version"

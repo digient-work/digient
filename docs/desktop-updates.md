@@ -43,6 +43,6 @@ Tauri 更新签名用于验证应用更新包。Apple Developer ID、公证和 W
 ## 发布步骤
 
 1. 在 main 核对版本，执行 `npm ci`、`npm run release:verify -- --offline`、测试和类型检查。提交并推送审核通过的版本文件及组件清单。
-2. 在 Actions 中选择 **Publish signed desktop release**，从 main 手动运行。工作流检查签名配置和桌面版本，再构建 macOS ARM64、macOS Intel、Windows x64 和 Linux x64。
+2. 在 Actions 中选择 **Publish signed desktop release**，从 main 手动运行。工作流检查签名配置和桌面版本，再构建 macOS ARM64、Windows x64 和 Linux x64。
 3. 所有平台成功后，工作流上传组件清单并发布正式 Release。检查安装包、签名以及 `latest.json`。构建失败时检查 Actions 摘要和残留草稿。若已有草稿，不要手工发布缺少平台附件的版本。
-4. Homebrew 任务读取两份已发布 DMG 的 SHA-256，用 `Casks/digient.rb.in` 生成 `Casks/digient.rb` 并回写 main。首次成功前没有可用配方。若此步骤失败，先核查 Release 是否已经发布。不要为修复配方重复发布同一版本。若分支保护阻止回写，使用已发布的两个摘要运行 `node scripts/update-homebrew-cask.mjs X.Y.Z ARM_SHA256 INTEL_SHA256`，审核生成结果后按仓库规则合入。
+4. Homebrew 任务读取已发布的 Apple Silicon DMG 的 SHA-256，用 `Casks/digient.rb.in` 生成 `Casks/digient.rb` 并回写 main。首次成功前没有可用配方。若此步骤失败，先核查 Release 是否已经发布。不要为修复配方重复发布同一版本。若分支保护阻止回写，使用该摘要运行 `node scripts/update-homebrew-cask.mjs X.Y.Z ARM_SHA256`，审核生成结果后按仓库规则合入。

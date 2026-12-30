@@ -42,7 +42,7 @@ Pi Agent v0.1 是首个 macOS 预览版本。
 
 系统要求：**macOS 11 或更高版本**。
 
-当前已构建的本地测试产物为 Apple Silicon（arm64）版本；Intel 用户应下载由正式 Release 流水线生成的 `x86_64` 版本。
+本版的本地测试产物为 Apple Silicon（arm64）版本。后续正式发布仅提供 Apple Silicon 版 macOS 安装包。Intel Mac 用户可在历史 Release 中查找已有的 `x86_64` 安装包。
 
 ### 是否需要单独安装 Pi？
 

@@ -1,6 +1,6 @@
 # Digient Desktop GitHub 发版操作手册
 
-适用于 [digient-work/digient](https://github.com/digient-work/digient) 的 `main` 分支。正式发布需要维护者手动运行 [Publish signed desktop release](https://github.com/digient-work/digient/actions/workflows/release.yml)。四个平台构建成功后，工作流会自动公开正式版并设为 Latest，无需再次确认。
+适用于 [digient-work/digient](https://github.com/digient-work/digient) 的 `main` 分支。正式发布需要维护者手动运行 [Publish signed desktop release](https://github.com/digient-work/digient/actions/workflows/release.yml)。三个平台构建成功后，工作流会自动公开正式版并设为 Latest，无需再次确认。
 
 只想试装时，运行 [Desktop test build](https://github.com/digient-work/digient/actions/workflows/desktop-test-build.yml)。仅部署 Web 时，参阅 [Web 私有部署](release.md)。
 
@@ -92,7 +92,7 @@ gh run list --repo digient-work/digient --workflow release.yml --limit 3 --json 
 ## 5. 验收正式版
 
 - [ ] 在 [Releases](https://github.com/digient-work/digient/releases) 确认目标版本标为 Latest，标签指向预期提交。
-- [ ] 核对四份安装包，分别为 Windows x64 的 `.exe`、Linux x64 的 `.deb`、macOS Apple Silicon 和 Intel 各一份 `.dmg`。
+- [ ] 核对三份安装包，分别为 Windows x64 的 `.exe`、Linux x64 的 `.deb` 和 macOS Apple Silicon 的 `.dmg`。
 - [ ] 检查 [latest.json](https://github.com/digient-work/digient/releases/latest/download/latest.json) 的版本、各平台下载地址和签名。核对 [component-versions.json](https://github.com/digient-work/digient/releases/latest/download/component-versions.json) 与发布提交中的组件清单一致。
 - [ ] 在目标系统安装、启动并核对版本。有启用更新的旧版时，再验证从旧版升级。记录未实测的平台。
 - [ ] 检查 Homebrew 任务是否成功回写 `Casks/digient.rb`。下次开发前运行 `npm run sync` 同步该提交。
@@ -106,8 +106,8 @@ gh run list --repo digient-work/digient --workflow release.yml --limit 3 --json 
 | 找不到 Run workflow | 确认当前仓库、Actions 是否启用，以及账号是否有运行工作流的权限 |
 | 签名或版本校验失败 | 查看失败步骤，分别核对原密钥配置、桌面版本和组件清单。不要在日志中打印密钥 |
 | 某个平台失败，只有草稿 | 不要手动发布。临时故障可在原任务重跑失败的作业。若修改过源码，先核对草稿和标签，避免混用不同提交的附件，再从修复后的 main 发起完整构建 |
-| 四个平台成功，但清单上传或发布失败 | 检查 `manifest` 日志、草稿附件和写入权限。确认尚未公开后，再重跑失败的作业 |
-| 已正式发布，仅 Homebrew 失败 | 不要重复发布。按[签名发布文档](desktop-updates.md)使用两份已发布 DMG 的摘要修复配方 |
+| 三个平台成功，但清单上传或发布失败 | 检查 `manifest` 日志、草稿附件和写入权限。确认尚未公开后，再重跑失败的作业 |
+| 已正式发布，仅 Homebrew 失败 | 不要重复发布。按[签名发布文档](desktop-updates.md)使用已发布的 Apple Silicon DMG 的摘要修复配方 |
 | 正式版已公开，发现应用缺陷 | 在 main 修复并发布更高的桌面版本，保留已发布版本的标签和构建记录 |
 
 具体任务和构建目标以 [release.yml](../.github/workflows/release.yml) 为准。
