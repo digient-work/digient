@@ -28,7 +28,7 @@
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
 | digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2026-12-29 21:42:41 |
 | Digient Desktop 签名发布 | [docs/desktop-updates.md](desktop-updates.md) | 2026-12-29 23:03:53 |
-| Digient Desktop 桌面 App | [docs/desktop.zh-CN.md](desktop.zh-CN.md) | 2026-12-29 23:03:53 |
+| Digient Desktop 桌面 App | [docs/desktop.zh-CN.md](desktop.zh-CN.md) | 2026-12-30 22:37:39 |
 | Running Digient Web in Docker | [docs/docker.md](docker.md) | 2026-12-28 12:02:06 |
 | 独立维护 Pi SDK | [docs/fork-sync.zh-CN.md](fork-sync.zh-CN.md) | 2026-12-28 11:24:22 |
 | Internationalization | [docs/i18n.md](i18n.md) | 2026-12-28 11:24:22 |
@@ -45,11 +45,11 @@
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |
 | Scheduled（定时任务）设计 Spec | [docs/scheduled-tasks-spec.md](scheduled-tasks-spec.md) | 2026-10-08 11:28:46 |
-| Digient Web 账号开通与 Digient Desktop 首次登录 | [docs/tenant-create-user.md](tenant-create-user.md) | 2026-12-28 12:05:44 |
+| Digient Web 账号开通与 Digient Desktop 首次登录 | [docs/tenant-create-user.md](tenant-create-user.md) | 2026-12-30 22:56:58 |
 | Digient Web 多租户部署 | [docs/tenant-deployment.md](tenant-deployment.md) | 2026-12-28 12:02:06 |
 | Digient Web 企业管理 | [docs/tenant-enterprise.md](tenant-enterprise.md) | 2026-12-28 12:02:06 |
 | Digient Web 内网与 FRP 部署（liuhongtian.com） | [docs/tenant-frp.md](tenant-frp.md) | 2026-12-28 12:05:44 |
-| Digient Works · NUC6 上的 Digient Web 部署与维护 | [docs/tenant-nuc6-deployment.md](tenant-nuc6-deployment.md) | 2026-12-29 22:00:46 |
+| Digient Works · NUC6 上的 Digient Web 部署与维护 | [docs/tenant-nuc6-deployment.md](tenant-nuc6-deployment.md) | 2026-12-30 23:08:50 |
 | Workspace Terminals | [docs/terminal.md](terminal.md) | 2026-12-28 11:24:22 |
 | 业务选项菜单统一规范与检查记录 | [docs/ui-menu-audit.md](ui-menu-audit.md) | 2026-10-21 09:21:45 |
 | Digient Desktop 单窗口多工作区方案 | [docs/unified-workspaces-plan.md](unified-workspaces-plan.md) | 2026-12-28 11:24:22 |
@@ -83,7 +83,7 @@
 | Models, catalogs and provider auth — fork notes | [docs/agents/fork-models.md](agents/fork-models.md) | 2026-10-18 23:08:10 |
 | Sessions, events and the chat client — fork notes | [docs/agents/fork-sessions.md](agents/fork-sessions.md) | 2026-12-22 17:37:33 |
 | Tool presets, system prompts and subagents — fork notes | [docs/agents/fork-tools-subagents.md](agents/fork-tools-subagents.md) | 2026-12-17 18:42:38 |
-| Layout, settings and client behavior — fork notes | [docs/agents/fork-ui.md](agents/fork-ui.md) | 2026-12-28 11:24:22 |
+| Layout, settings and client behavior — fork notes | [docs/agents/fork-ui.md](agents/fork-ui.md) | 2026-12-30 22:28:02 |
 | Settings › MCP: adding servers | [docs/agents/mcp-add.md](agents/mcp-add.md) | 2026-11-02 22:16:47 |
 | MCP in sessions | [docs/agents/mcp-runtime.md](agents/mcp-runtime.md) | 2026-12-08 19:57:42 |
 | Settings › MCP: reads, panel and writes | [docs/agents/mcp-settings.md](agents/mcp-settings.md) | 2026-12-11 17:35:12 |

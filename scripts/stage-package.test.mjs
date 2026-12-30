@@ -5,7 +5,16 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, findStagedCopies, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
+import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, findStagedCopies, overlongNsisPath, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
+
+test("NSIS allows 259 characters but rejects 260 under the local Windows checkout", () => {
+  const server = "C:\\Users\\developer\\Downloads\\git-codes\\digient-work\\digient\\src-tauri\\resources\\server";
+  const file = "x".repeat(259 - server.length);
+  assert.equal(overlongNsisPath(server, file.slice(1), "win32"), null);
+  assert.equal(overlongNsisPath(server, file, "win32"), server + "\\" + file);
+  assert.equal(overlongNsisPath(server, file, "linux"), null);
+  assert.ok(overlongNsisPath("/short", "x".repeat(220), "darwin"));
+});
 
 test("macOS ships only the bundled Node's node-pty architecture, including after a traced copy", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "stage-pty-"));

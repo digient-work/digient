@@ -887,6 +887,7 @@ export interface PluginPackageInfo {
 }
 
 export interface PluginsResponse {
+  bundled?: { name: string; version: string; enabled: boolean; shadowed: boolean }[];
   packages: PluginPackageInfo[];
   standaloneExtensions: PluginStandaloneExtensionInfo[];
   totals: PluginResourceCounts;

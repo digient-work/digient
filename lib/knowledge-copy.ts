@@ -5,7 +5,7 @@ import { link, mkdir, open, readFile, realpath, rename, rm, utimes, writeFile } 
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { defaultAgentDir } from "./agent-dir";
+import { globalExtension } from "./bundled-extensions";
 import { canConvert } from "./knowledge-formats";
 import { isCredentialPath } from "./credential-paths";
 
@@ -63,7 +63,10 @@ interface Scanner {
 
 export async function scanSource(source: string, storage: string, signal: AbortSignal, mode = "") {
   if (inside(source, storage) || inside(storage, source)) throw new KnowledgeError("path");
-  const path = join(defaultAgentDir(), "npm/node_modules/pi-knowledge/dist/src/indexer/chunker.js");
+  const installed = await globalExtension("pi-knowledge");
+  if (!installed) throw new KnowledgeError("missing");
+  if (installed.entry.extensions?.length === 0) throw new KnowledgeError("disabled");
+  const path = join(installed.root, "dist/src/indexer/chunker.js");
   const scanner: Scanner = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ pathToFileURL(path).href);
   const skips = scanner.createSkippedScanStats();
   const files: SourceFile[] = [];

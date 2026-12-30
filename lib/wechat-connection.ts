@@ -19,12 +19,13 @@ export function wechatStatus(text?: string) {
 
 export type WechatConnection = NonNullable<ReturnType<typeof wechatStatus>> & { sessionId: string; chat: boolean; saved?: boolean };
 
-export function wechatCommand(runner: ExtensionRunner) {
-  return runner.getRegisteredCommands().find(c => c.name === "wechat" && isWechatSource(c.sourceInfo.source));
+export function wechatCommand(runner: ExtensionRunner, bundledPath?: string) {
+  return runner.getRegisteredCommands().find(c => c.name === "wechat" &&
+    (isWechatSource(c.sourceInfo.source) || (!!bundledPath && c.sourceInfo.path === bundledPath)));
 }
 
-export async function runWechat(runner: ExtensionRunner, disconnect: boolean) {
-  const command = wechatCommand(runner);
+export async function runWechat(runner: ExtensionRunner, disconnect: boolean, bundledPath?: string) {
+  const command = wechatCommand(runner, bundledPath);
   if (!command) throw new Error("WeChat extension unavailable");
   const ctx = runner.createCommandContext();
   // The released plugin implements disconnect only in its /wechat picker.

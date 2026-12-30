@@ -2,6 +2,15 @@ import { constants } from "node:fs";
 import { access, chmod, cp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 
+// NSIS opens absolute source paths. MAX_PATH includes the terminating NUL.
+// Keep checking the Windows runner layout on other build hosts as well.
+export function overlongNsisPath(serverDir, relativePath, platform = process.platform) {
+  const runner = "D:\\a\\digient\\digient\\src-tauri\\resources\\server";
+  const base = platform === "win32" && serverDir.length > runner.length ? serverDir : runner;
+  const path = base + "\\" + relativePath;
+  return path.length >= 260 ? path : null;
+}
+
 // node-pty resolves its native code using the bundled Node's platform and arch.
 // macOS can flag even unused Intel helpers inside an Apple Silicon application.
 export async function stagePtyPrebuilds(source, destination, platform = process.platform, arch = process.arch) {

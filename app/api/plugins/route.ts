@@ -14,6 +14,8 @@ import { hasJsonContentType, isApiRequestAllowed } from "@/lib/request-security"
 import { getProjectTrustStatus } from "@/lib/project-trust";
 import { isPluginSourceCheckable } from "@/lib/plugin-updates";
 import { invalidateModelRuntimeWithExtensions } from "@/lib/model-runtime";
+import { listBundledExtensions, toggleBundledExtension } from "@/lib/bundled-extensions";
+import { isLocalRequest } from "@/lib/remote-access";
 import type {
   PluginDiagnostic,
   PluginPackageInfo,
@@ -391,6 +393,7 @@ async function readPlugins(cwd: string): Promise<PluginsResponse> {
   });
 
   return {
+    bundled: listBundledExtensions(agentDir, settingsManager),
     packages,
     standaloneExtensions,
     totals,
@@ -433,6 +436,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json() as {
       action?: PluginAction;
+      bundled?: string;
       source?: string;
       scope?: PluginScope;
       packages?: unknown;
@@ -446,6 +450,15 @@ export async function POST(req: Request) {
     }
 
     const agentDir = getAgentDir();
+    if (body.bundled !== undefined) {
+      if (!isLocalRequest(req)) return NextResponse.json({ error: "Local desktop required" }, { status: 403 });
+      if ((body.action !== "enable" && body.action !== "disable") ||
+          !await toggleBundledExtension(agentDir, body.bundled, body.action === "enable")) {
+        return NextResponse.json({ error: "Invalid bundled extension" }, { status: 400 });
+      }
+      invalidateModelRuntimeWithExtensions();
+      return NextResponse.json(await readPlugins(body.cwd));
+    }
     const projectTrust = getProjectTrustStatus(body.cwd, agentDir);
     const settingsManager = SettingsManager.create(body.cwd, agentDir, {
       projectTrusted: projectTrust.trusted,

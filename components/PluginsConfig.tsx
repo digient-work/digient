@@ -931,6 +931,27 @@ export function PluginsConfig({
     (status) => status.state === "update-available",
   ).length;
   const hasCheckablePackages = packages.some((pkg) => pkg.canCheckForUpdates);
+  const [bundleNotice, setBundleNotice] = useState("");
+  async function toggleBundled(name: string, enabled: boolean) {
+    setBusyKey("bundled:" + name);
+    setBundleNotice("");
+    try {
+      const response = await fetch("/api/plugins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cwd, bundled: name, action: enabled ? "enable" : "disable" }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? `HTTP ${response.status}`);
+      setData(result);
+      setBundleNotice(t("plugins.bundledRestart"));
+    } catch (err) {
+      setBundleNotice(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
   const footerBusy = loading || busyKey !== null || checkingUpdates.size > 0 || updatingAll;
 
   return (
@@ -956,12 +977,27 @@ export function PluginsConfig({
                 <div className="config-sidebar-message is-error">
                   {error}
                 </div>
-              ) : packages.length === 0 && standaloneExtensions.length === 0 ? (
+              ) : packages.length === 0 && standaloneExtensions.length === 0 && !data?.bundled?.length ? (
                 <div className="config-sidebar-message is-empty">
                   {t("i18n.noPlugins")}
                 </div>
               ) : (
                 <>
+                  {!!data?.bundled?.length && (
+                    <div className="config-sidebar-group">
+                      <ConfigSidebarGroupLabel>{t("plugins.bundled")}</ConfigSidebarGroupLabel>
+                      {data.bundled.map(item => (
+                        <div className="config-sidebar-item" key={item.name}
+                          title={item.shadowed ? t("plugins.bundledShadowed") : item.name + " · " + item.version}>
+                          <ConfigSidebarText className="is-grow">{item.name} · {item.version}</ConfigSidebarText>
+                          <ConfigSwitch size="small" label={item.name} checked={!item.shadowed && item.enabled}
+                            loading={busyKey === "bundled:" + item.name} disabled={footerBusy || item.shadowed}
+                            onChange={enabled => void toggleBundled(item.name, enabled)} />
+                        </div>
+                      ))}
+                      {bundleNotice && <div className="config-sidebar-message" role="status">{bundleNotice}</div>}
+                    </div>
+                  )}
                   {standaloneExtensions.length > 0 && (
                     <div className="config-sidebar-group">
                       <ConfigSidebarGroupLabel>{t("i18n.extensions")}</ConfigSidebarGroupLabel>

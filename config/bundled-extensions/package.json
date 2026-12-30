@@ -1,0 +1,14 @@
+{
+  "name": "digient-bundled-extensions",
+  "version": "1.0.0",
+  "private": true,
+  "enabledByDefault": ["wait-input", "pi-notify"],
+  "dependencies": {
+    "wait-input": "1.1.0",
+    "pi-notify": "1.5.0",
+    "@kismet2496/pi-feishu-bridge": "1.1.1",
+    "billion-context": "0.1.219",
+    "pi-knowledge": "0.16.7",
+    "@wechatbot/pi-agent": "0.3.0"
+  }
+}

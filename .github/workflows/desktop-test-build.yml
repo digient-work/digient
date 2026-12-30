@@ -106,6 +106,9 @@ jobs:
       - name: Prepare packaged Next.js server
         run: npm run desktop:prepare
 
+      - name: Verify bundled Pi extensions with the packaged runtime
+        run: node scripts/verify-packaged-extensions.mjs
+
       # An arm64 server binary inside an x86_64 app only fails on an Intel Mac,
       # at launch. Check the staged runtime matches the target instead.
       - name: Check the bundled Node architecture

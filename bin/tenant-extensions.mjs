@@ -1,6 +1,6 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 function read(file) {
   try {
@@ -27,7 +27,9 @@ export function seedTenantExtensions(agent, root = "/app/tenant-extensions") {
   const marker = join(agent, ".pi-default-extensions.json");
   const seeded = read(marker);
   const pending = Object.keys(defaults).filter(name => !Object.hasOwn(seeded, name));
-  if (!pending.length) return;
+  const retired = "pi-cursor-sdk";
+  const migrate = Object.hasOwn(seeded, retired) && !Object.hasOwn(defaults, retired);
+  if (!pending.length && !migrate) return;
   const settingsFile = join(agent, "settings.json");
   const manifest = join(agent, "npm", "package.json");
   const settings = read(settingsFile);
@@ -38,6 +40,24 @@ export function seedTenantExtensions(agent, root = "/app/tenant-extensions") {
     throw new Error("Invalid Pi package configuration");
   }
   let changed = false;
+  if (migrate) {
+    // The old image may be gone, so inspect the link itself, not its destination.
+    // A seed marker alone is insufficient: we also mark personal installations.
+    const target = join(root, "node_modules", retired);
+    const link = join(agent, "npm", "node_modules", retired);
+    const info = lstatSync(link, { throwIfNoEntry: false });
+    if (deps[retired] === "file:" + target &&
+        (!info || (info.isSymbolicLink() && resolve(dirname(link), readlinkSync(link)) === resolve(target)))) {
+      if (info) unlinkSync(link);
+      delete deps[retired];
+      for (let i = packages.length - 1; i >= 0; i--) {
+        const item = packages[i];
+        if ((typeof item === "string" ? item : item?.source) === "npm:" + retired) packages.splice(i, 1);
+      }
+      changed = true;
+    }
+    delete seeded[retired];
+  }
   for (const name of pending) {
     const source = "npm:" + name;
     const configured = packages.some(item => {
@@ -59,8 +79,8 @@ export function seedTenantExtensions(agent, root = "/app/tenant-extensions") {
     seeded[name] = defaults[name];
   }
   if (changed) {
-    save(manifest, pkg);
     save(settingsFile, settings);
+    save(manifest, pkg);
   }
   save(marker, seeded);
 }

@@ -24,6 +24,11 @@ import { isAbsolute, join, relative, sep } from "node:path";
  */
 export const PAYLOAD_RULES = [
   {
+    id: "cursor-sdk",
+    describe: "Cursor SDK and its platform binaries must not ship in desktop installers",
+    matchesPath: (path) => /(^|\/)node_modules\/(pi-cursor-sdk|@cursor\/sdk(?:-[^/]+)?)$/.test(path),
+  },
+  {
     id: "local-config",
     describe: "this checkout's own tool configuration directory (`.pi/` holds mcp.json with Bearer keys)",
     matchesPath: (path) => path.split("/").includes(".pi"),

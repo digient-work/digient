@@ -5,10 +5,11 @@ import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { desktopTargetTriple } from "./desktop-platform.mjs";
+import { stageBundledExtensions } from "./stage-bundled-extensions.mjs";
 import { assertPayloadClean, findLocalConfigDirs, pruneLocalConfig } from "./packaged-payload.mjs";
 import { piPackageDirNames } from "./pi-packages.mjs";
 import { switchSdkToBundle } from "./sdk-bundle.mjs";
-import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
+import { dedupeNestedPackages, externalPackageSpecifiers, findNestedPiScopePackages, overlongNsisPath, stageCompletePackage, stagePtyPrebuilds, stageResolvedClosure } from "./stage-package.mjs";
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const desktopBuildDir = join(rootDir, ".next-desktop");
@@ -294,11 +295,8 @@ async function assembleServer() {
   }
 }
 
-/** Paths that would exceed Windows' MAX_PATH once staged on a runner. */
+/** Check both local Windows builds and the Windows runner before invoking NSIS. */
 async function findOverlongPaths() {
-  // Mirrors the checkout location on a windows-latest runner. Measured even on
-  // macOS so a long path fails the build here instead of inside makensis.
-  const windowsPrefix = "D:\\a\\digient\\digient\\src-tauri\\resources\\server";
   const overlong = [];
 
   async function walk(dir, relative) {
@@ -308,8 +306,8 @@ async function findOverlongPaths() {
         await walk(join(dir, entry.name), childRelative);
         continue;
       }
-      const full = `${windowsPrefix}\\${childRelative}`;
-      if (full.length > 260) overlong.push({ length: full.length, path: childRelative });
+      const full = overlongNsisPath(serverResourcesDir, childRelative);
+      if (full) overlong.push({ length: full.length, path: full });
     }
   }
 
@@ -416,12 +414,14 @@ if (nestedPiScope.length > 0) {
   );
 }
 
+await stageBundledExtensions(serverResourcesDir);
+
 // Fail here rather than inside makensis, which reports a bare "failed opening
 // file" and takes an entire signed release build down with it.
 const overlong = await findOverlongPaths();
 if (overlong.length > 0) {
   console.error(
-    `${overlong.length} staged path(s) exceed Windows' 260-character limit:\n` +
+    `${overlong.length} staged path(s) exceed the NSIS limit of 259 characters:\n` +
       overlong.map(({ length, path }) => `  ${length}  ${path}`).join("\n"),
   );
   throw new Error("Staged paths would break the Windows installer.");

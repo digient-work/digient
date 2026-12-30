@@ -2,7 +2,7 @@
 
 ## 现行维护入口
 
-2026-12-29 已在 NUC6 上部署 **Digient Web 1.0.1**，内置 **Pi SDK 1.12.0**。构建来源、验收结果、备份和回退步骤见第 11 节。
+2026-12-30 已在 NUC6 上更新 **Digient Web 1.0.1** 的运行镜像，移除 Cursor 预装。构建来源、验收结果、备份和回退步骤见第 12 节。
 
 NUC6 运行 **Digient Web**，用户通过 **Digient Desktop** 或浏览器连接。今后从 [digient-work/digient 的 main 分支](https://github.com/digient-work/digient/tree/main) 构建交付物，仍采用**构建机制作 Linux amd64 镜像 → SSH 离线传输 → NUC6 导入镜像 → 原 Compose 项目启动**的方式。NUC6 不需要克隆仓库、安装 Node.js 或切换到在线拉取镜像。
 
@@ -366,3 +366,13 @@ docker compose exec -T admin node scripts/tenants.mjs status
 ```
 
 重新启用本次镜像时将 `target` 改为 `digient-1.0.1-2fc61254106d`。切换后复查四个实例、数据卷挂载和公网认证。
+
+## 12. 2026-12-30 移除租户镜像的 Cursor 预装
+
+本次只更新 `pi-tenant-runtime:local`。构建使用 main 的 [f74dc266](https://github.com/digient-work/digient/commit/f74dc266e83ccefe5bccd6fdc2c46521f9328c67) 快照和独立保存的 `tenant.patch`，未包含工作区里的桌面端改动。仅检出该提交不包含租户补丁。Web 版本仍是 1.0.1。
+
+- 交付目录为 `/opt/pi-tenants/digient-1.0.1-f74dc266-no-cursor`，运行镜像标签与目录同名，NUC6 镜像 ID 为 `sha256:af29cda72b09fe6f0a755fc6d65d7676877861d6734d5df1040cd1d868c92498`。镜像归档 SHA-256 为 `9245f0714332e44a8d4535759d1d60fa2daa0a8f9ea0d66afaaf43e307c6e718`，补丁 SHA-256 为 `1d70357bcf6a094002cde601106e75e3ec715895fee2cf2be9ed870fd0215a64`。
+- 北京时间 23:07:45 停写，23:08:05 管理服务和四个工作区均已健康。切换前对现场部署配置、管理卷和八个用户卷做了加密备份，并解密核对归档目录。交付目录内运行 `sha256sum -c state.sha256` 可校验 `state.tar.gz.gpg`。密钥单独保存在主机 root 目录的 `pi-tenants-pre-f74dc266-no-cursor.key`。
+- 五个预装扩展通过断网加载检查。四个工作区均已清除旧镜像管理的 Cursor 链接和配置。账号文件、挂载与 frpc 进程保持不变。四个公网入口均开启认证，未登录访问 `/api/sessions` 返回 401。
+
+回滚前按第 11 节要求检查任务、停写并备份最新状态。沿用第 11 节的运行镜像切换步骤，将 `target` 设为 `digient-1.0.1-2fc61254106d`。**旧镜像会重新预装 Cursor**。需要继续排除 Cursor 时，使用本节镜像或构建包含租户补丁的修复版。不要用旧备份直接覆盖用户卷。

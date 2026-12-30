@@ -109,6 +109,9 @@ jobs:
           PAYLOAD_CANARY: "1"
         run: npm run desktop:prepare
 
+      - name: Verify bundled Pi extensions with the packaged runtime
+        run: node scripts/verify-packaged-extensions.mjs
+
       - name: Check the bundled Node architecture
         if: runner.os == 'macOS'
         run: |

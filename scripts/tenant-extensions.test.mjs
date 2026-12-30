@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -14,7 +14,10 @@ test("tenant defaults are installed once and respect personal package settings",
   const manifest = read(new URL("../deploy/tenants/extensions/package.json", import.meta.url));
   write(join(root, "package.json"), manifest);
   const names = Object.keys(manifest.dependencies);
-  assert.equal(names.length, 6);
+  const lock = read(new URL("../deploy/tenants/extensions/package-lock.json", import.meta.url));
+  assert.equal(names.length, 5);
+  assert.deepEqual(lock.packages[""].dependencies, manifest.dependencies);
+  assert.doesNotMatch(JSON.stringify(lock), /pi-cursor-sdk|@cursor\/sdk/);
   assert.equal(manifest.dependencies["wait-input"], "1.0.0");
   for (const name of names) {
     const path = join(root, "node_modules", name);
@@ -49,4 +52,35 @@ test("tenant defaults are installed once and respect personal package settings",
   assert.deepEqual(read(join(other, "settings.json")), {
     theme: "light", packages: [saved, "npm:personal", ...names.slice(1).map(name => "npm:" + name)],
   });
+});
+
+test("upgrade retires only image-managed Cursor links and keeps personal packages", t => {
+  const root = mkdtempSync(join(tmpdir(), "tenant-upgrade-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const name = "pi-cursor-sdk";
+  const target = join(root, "node_modules", name);
+  mkdirSync(target, { recursive: true });
+  write(join(target, "package.json"), { name });
+  write(join(root, "package.json"), { dependencies: { [name]: "0.5.71" } });
+  const agent = join(root, "managed");
+  const personal = join(root, "personal");
+  const disabled = { source: "npm:" + name, extensions: [] };
+  mkdirSync(join(personal, "npm"), { recursive: true });
+  write(join(personal, "settings.json"), { packages: [disabled] });
+  write(join(personal, "npm", "package.json"), { dependencies: { [name]: "0.5.71" } });
+  seedTenantExtensions(agent, root);
+  seedTenantExtensions(personal, root);
+  write(join(agent, "settings.json"), { theme: "dark", packages: [disabled, "npm:personal"] });
+  rmSync(target, { recursive: true });
+  write(join(root, "package.json"), { dependencies: {} });
+  for (const dir of [agent, personal]) {
+    seedTenantExtensions(dir, root);
+    seedTenantExtensions(dir, root);
+    assert.deepEqual(read(join(dir, ".pi-default-extensions.json")), {});
+  }
+  assert.equal(lstatSync(join(agent, "npm", "node_modules", name), { throwIfNoEntry: false }), undefined);
+  assert.deepEqual(read(join(agent, "settings.json")), { theme: "dark", packages: ["npm:personal"] });
+  assert.deepEqual(read(join(agent, "npm", "package.json")).dependencies, {});
+  assert.deepEqual(read(join(personal, "settings.json")).packages, [disabled]);
+  assert.equal(read(join(personal, "npm", "package.json")).dependencies[name], "0.5.71");
 });

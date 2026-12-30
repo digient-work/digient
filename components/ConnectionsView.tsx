@@ -33,7 +33,8 @@ export function ConnectionsView({ projectRoots, sessions, onOpenPlugins, onOpenS
   const projects = getProjectDisplayNames(projectRoots);
   const cwd = projects.has(selectedRoot) ? selectedRoot : "";
   const [active, setActive] = useState<WechatConnection[]>();
-  const [lookup, setLookup] = useState<{ cwd: string; plugin: PluginPackageInfo | null }>();
+  const [lookup, setLookup] = useState<{ cwd: string; plugin: PluginPackageInfo | null; bundled?: NonNullable<PluginsResponse["bundled"]>[number] }>();
+  const bundled = lookup?.cwd === cwd ? lookup?.bundled : undefined;
   const plugin = lookup?.cwd === cwd ? lookup?.plugin : undefined;
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -73,13 +74,15 @@ export function ConnectionsView({ projectRoots, sessions, onOpenPlugins, onOpenS
         if (!res.ok) throw new Error();
         const data: PluginsResponse = await res.json();
         const matches = data.packages.filter(p => isWechatSource(p.source));
-        if (!signal.aborted) setLookup({ cwd, plugin: matches.find(p => p.status === "loaded") ?? matches[0] ?? null });
+        const bundled = data.bundled?.find(item => !item.shadowed && item.name === WECHAT_SOURCE.slice(4));
+        if (!signal.aborted) setLookup({ cwd, plugin: matches.find(p => p.status === "loaded") ?? matches[0] ?? null, bundled });
       })
       .catch(() => { if (!signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [cwd, revision]);
 
-  const action = plugin?.disabled ? "enable" : !plugin?.installedPath ? "install" : "connect";
+  const action = bundled ? (bundled.enabled ? "connect" : "enable")
+    : plugin?.disabled ? "enable" : !plugin?.installedPath ? "install" : "connect";
   async function perform(action: string, sessionId?: string) {
     setBusy(true);
     setFailed(false);
@@ -88,7 +91,7 @@ export function ConnectionsView({ projectRoots, sessions, onOpenPlugins, onOpenS
       const res = await fetch(manage ? "/api/plugins" : endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(manage
-          ? { action, cwd, scope: plugin?.scope ?? "global", source: plugin?.source ?? WECHAT_SOURCE }
+          ? { action, cwd, bundled: bundled?.name, scope: plugin?.scope ?? "global", source: plugin?.source ?? WECHAT_SOURCE }
           : action === "connect" ? { action, projectRoot: cwd } : { action, sessionId }),
       });
       if (!res.ok) {
@@ -136,7 +139,7 @@ export function ConnectionsView({ projectRoots, sessions, onOpenPlugins, onOpenS
       <article className="knowledge-panel">
         <div className="knowledge-line">
           <h3>{t("connections.wechat")}</h3>
-          <span className="knowledge-state">{WECHAT_SOURCE}{plugin?.version && " · v" + plugin.version}</span>
+          <span className="knowledge-state">{WECHAT_SOURCE}{(bundled ?? plugin)?.version && " · v" + (bundled ?? plugin)?.version}</span>
         </div>
         {!local ? <p>{t("connections.local")}</p> : <>
           {active?.map(c => <div className="connection-detail" key={c.sessionId}>
@@ -243,7 +246,7 @@ function FeishuPanel({ projects, refresh, onOpenSession, onSessionsChanged }: {
     try {
       const res = await fetch(manage ? "/api/plugins" : feishuEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(manage ? { action, cwd, scope: "global", source: FEISHU_SOURCE }
+        body: JSON.stringify(manage ? { action, cwd, scope: "global", source: FEISHU_SOURCE, bundled: status?.bundled ? FEISHU_SOURCE.slice(4) : undefined }
           : action === "disconnect" ? { action }
           : { action, projectRoot: cwd, method: manual ? "manual" : "qr",
             ...(manual && { domain, appId: String(form?.get("appId")).trim(), appSecret: String(form?.get("appSecret")).trim() }) }),

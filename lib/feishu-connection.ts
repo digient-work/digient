@@ -3,6 +3,7 @@ export type FeishuStatus = {
   phase: "offline" | "connecting" | "scan" | "connected" | "warning" | "failed" | "occupied";
   plugin: "missing" | "disabled" | "installed";
   version?: string;
+  bundled?: boolean;
   project?: string;
   saved?: boolean;
   qr?: string;

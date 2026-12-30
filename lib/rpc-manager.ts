@@ -37,6 +37,7 @@ import { computeLiveSessionTotalActiveMs } from "./session-timing";
 import { isWechatSource, runWechat, wechatStatus } from "./wechat-connection";
 import { saveConnection } from "./connection-store";
 import { getProjectTrustStatus, projectTrustReloadOptions } from "./project-trust";
+import { bundledExtensionPaths, bundledWechatEntry } from "./bundled-extensions";
 import { notifySessionEvent } from "./web-push";
 import type { AgentRunOutcome, AgentTaskSnapshot } from "./types";
 export type { AgentRunOutcome, AgentTaskSnapshot } from "./types";
@@ -690,7 +691,9 @@ export class AgentSessionWrapper {
       } else if ((command === "/wechat-new" || (command === "/new" && options?.source === "rpc"))
         && !options?.images?.length && this.wechatConnection()) {
         const commands = (inner.extensionRunner as ExtensionRunner).getRegisteredCommands();
-        const next = commands.find(c => c.name === "wechat-new" && isWechatSource(c.sourceInfo.source));
+        const bundledPath = bundledWechatEntry();
+        const next = commands.find(c => c.name === "wechat-new" &&
+          (isWechatSource(c.sourceInfo.source) || (!!bundledPath && c.sourceInfo.path === bundledPath)));
         operation = next && (command === "/new" || next.invocationName === "wechat-new")
           ? wechatNewSource.run(this.sessionId, () => prompt(`/${next.invocationName}`, options))
           : prompt(...args);
@@ -879,7 +882,7 @@ export class AgentSessionWrapper {
   }
 
   async setWechatConnected(connected: boolean) {
-    await runWechat(this.inner.extensionRunner as ExtensionRunner, !connected);
+    await runWechat(this.inner.extensionRunner as ExtensionRunner, !connected, bundledWechatEntry());
     if (connected !== Boolean(this.wechatConnection())) throw new Error("WeChat connection change failed");
   }
 
@@ -4517,6 +4520,9 @@ async function startUnlockedRpcSession(
               extensionFactories: [exactSystemPromptExtension],
             }
         : {
+            ...(!sideChatTools && settingsManager.isProjectTrusted()
+              ? { additionalExtensionPaths: bundledExtensionPaths(agentDir, settingsManager) }
+              : {}),
             extensionFactories: [
               llamaCppExtension,
               ...(builtins?.extensions ?? []),

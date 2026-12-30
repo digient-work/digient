@@ -52,6 +52,43 @@ src-tauri/target/release/bundle/deb/digient-desktop_<version>_amd64.deb
 
 正式发布使用 Digient 专属密钥签署更新包。桌面端会自动检查新版本，可在「设置 → 常规」中安装签名更新。详见[桌面升级与发布说明](desktop-updates.md)。
 
+## 桌面内置 Pi 扩展
+
+打开项目，在「设置 → 插件 → 内置扩展」查看随桌面端分发的版本和开关。开关对新建的受信任项目主会话生效，已有会话可重启 Digient 后使用新设置。非项目聊天、纯聊天模式、侧对话和子代理不会自动加载这组扩展。单独部署的 Web 服务不读取桌面内置包。
+
+| 扩展 | 初始状态 | 使用说明 |
+|---|---|---|
+| `wait-input` | 开启 | 注册 `wait_input`，用于多步交互提问 |
+| `pi-notify` | 开启 | 扩展只会在 Pi 终端界面发送通知。桌面通知仍由应用处理 |
+| `@kismet2496/pi-feishu-bridge` | 关闭 | 可在连接页面启用并配置飞书 |
+| `@wechatbot/pi-agent` | 关闭 | 可在连接页面启用并登录微信 |
+| `billion-context` | 关闭 | 按需启用上下文管理 |
+| `pi-knowledge` | 关闭 | 需要知识库时启用。模型文件、索引和个人配置不随扩展分发 |
+
+已在 Pi 中配置的同名 npm 包优先，包括用户显式停用的包。内置开关单独保存在 Pi 用户目录下的 `digient-bundled-extensions.json`，默认目录为 `~/.pi/agent`。内置包跟随桌面版本升级，不会写入用户的 npm 包目录。扩展可执行本地代码，启用前请确认其行为和数据访问范围。
+
+### 维护扩展清单
+
+在 [扩展清单](../config/bundled-extensions/package.json) 的 `dependencies` 中用包名作键，按下表填写来源。需要默认加载的包名同时加入 `enabledByDefault`。
+
+| 来源 | 依赖值示例 |
+|---|---|
+| npm | `1.1.0`，只接受精确版本 |
+| GitHub | `github:owner/repo#0123456789abcdef0123456789abcdef01234567`，固定完整提交哈希 |
+| 本地 | `file:../../extensions/my-extension`，相对于清单目录，源码需随项目提交 |
+
+三个来源都要提供同名的 npm 包和 `package.json` 中的 `pi.extensions` 入口文件数组。使用可直接加载的 JS 或 TS 文件。打包时禁用常规安装脚本，按需重建 SQLite 和 tree-sitter 原生模块。GitHub 和本地包应自带入口所需的构建结果。不要把凭据、用户配置或依赖个人目录的路径写进包中。
+
+修改清单后，在仓库根目录更新独立锁文件，再做桌面验证。
+
+```powershell
+npm install --prefix config/bundled-extensions --package-lock-only --ignore-scripts --legacy-peer-deps --install-links
+npm run desktop:prepare
+npm run desktop:verify
+```
+
+提交清单与同目录的 `package-lock.json`。正式发布和测试构建均用目标平台的 Node 加载所有入口并检查原生依赖。检查使用临时用户目录，不登录账号。桌面交付包排除 `pi-cursor-sdk`、`@cursor/sdk` 及其平台二进制包，打包扫描发现这些依赖时会停止构建。用户仍可按需自行安装扩展。
+
 ## 运行日志
 
 在桌面设置中打开日志目录，先查 `desktop.log` 中的启动、退出和端口记录，再按同一时间段查看 `server.log`。提交问题前脱敏用户路径、会话内容和凭据。Windows 下 `%APPDATA%\Digient` 保存桌面偏好和版本标记，Pi 会话与凭据仍保存在原有 Agent 目录。排障不要清空这两个目录。

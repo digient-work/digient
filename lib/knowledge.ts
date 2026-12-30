@@ -12,11 +12,10 @@ import {
   KnowledgeError, changeVision, checkOriginal, createMirror, findMirror, inspectSource,
   readSourceFile, saveOrigin, scanSource, synchronize, type PermissionIssue,
 } from "./knowledge-copy";
-import { defaultAgentDir } from "./agent-dir";
+import { globalExtension } from "./bundled-extensions";
 import { isCwdAllowed } from "./file-access";
 import { isCredentialPath } from "./credential-paths";
 import { hasWindowsStreamSegment } from "./path-security";
-import { getGlobalSettingsPath, readGlobalSettings } from "./global-settings-file";
 
 export interface KnowledgeBase {
   id: string;
@@ -83,14 +82,9 @@ export function resetKnowledgeConnection() {
 }
 
 export async function connectKnowledge(): Promise<{ client: KnowledgeClient; version: string }> {
-  const agent = defaultAgentDir();
-  // Never import a project-provided module or accept a package path from the browser.
-  const entry = await readGlobalSettings(getGlobalSettingsPath(agent), ({ packages }) =>
-    Array.isArray(packages) && packages.find((item) => {
-      const source = typeof item === "string" ? item : item?.source;
-      return typeof source === "string" && /^npm:pi-knowledge(?:@[^/]+)?$/.test(source);
-    }));
-  const root = join(agent, "npm", "node_modules", "pi-knowledge");
+  const installed = await globalExtension("pi-knowledge");
+  if (!installed) throw new KnowledgeError("missing");
+  const { entry, root } = installed;
   const manifest = join(root, "package.json");
   if (!entry || !existsSync(manifest)) throw new KnowledgeError("missing");
   if (Array.isArray(entry.extensions) && !entry.extensions.includes("./extension.js") && !entry.extensions.includes("extension.js")) {

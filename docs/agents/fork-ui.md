@@ -220,7 +220,8 @@ when restoring a draft in the background. Plugin installation, updates and
 enablement stay in Settings › Plugins, which requires an open project.
 
 `app/api/knowledge` accepts local requests only. `lib/knowledge.ts` loads the
-enabled global npm package from the Pi agent directory. It uses pi-knowledge
+enabled global npm package from the Pi agent directory, falling back to the
+enabled desktop bundle only when no global package is configured. It uses pi-knowledge
 0.16.4's daemon client because the extension's display output omits the IDs
 needed for updates and deletion. Recheck that internal interface on package
 upgrades. The daemon owns storage, profiles and model configuration. A local

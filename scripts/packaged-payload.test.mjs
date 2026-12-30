@@ -75,6 +75,14 @@ test("binary false positives for a bare ak_ are not findings", async () => {
   }
 });
 
+test("desktop payload rejects Cursor packages even as nested dependencies", async t => {
+  const paths = ["node_modules/pi-cursor-sdk", "node_modules/@cursor/sdk",
+    "server/node_modules/other/node_modules/@cursor/sdk-win32-x64"];
+  const root = await fixture(Object.fromEntries(paths.map(path => [path + "/package.json", "{}"])));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  assert.deepEqual(rulesOf(await scanPayload(root)), paths.map(path => "cursor-sdk " + path).sort());
+});
+
 test("an armoured key with a body fails even inside an allowlisted path", async () => {
   const key = "-----BEGIN RSA PRIVATE KEY-----\n" + "MIIEowIBAAKCAQEA".padEnd(64, "A") + "\n-----END RSA PRIVATE KEY-----";
   const root = await fixture({

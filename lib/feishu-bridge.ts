@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { defaultAgentDir } from "./agent-dir";
-import { getGlobalSettingsPath, readGlobalSettings } from "./global-settings-file";
+import { globalExtension } from "./bundled-extensions";
 import { serializeByKey } from "./key-serializer";
 import { FEISHU_SOURCE, type FeishuStatus } from "./feishu-connection";
 import { FeishuSessions } from "./feishu-sessions";
@@ -38,31 +37,27 @@ declare global {
 const turns = Symbol.for("pi-web.feishu.turns");
 const management = Symbol.for("pi-web.feishu.management");
 
-async function installation(): Promise<Pick<FeishuStatus, "plugin" | "version"> & { root?: string }> {
-  const agent = defaultAgentDir();
-  const entry = await readGlobalSettings(getGlobalSettingsPath(agent), settings =>
-    Array.isArray(settings.packages) && settings.packages.find(item => {
-      const source = typeof item === "string" ? item : item?.source;
-      return source === FEISHU_SOURCE || (typeof source === "string" && source.startsWith(FEISHU_SOURCE + "@"));
-    }));
-  const root = join(agent, "npm", "node_modules", "@kismet2496", "pi-feishu-bridge");
+async function installation(): Promise<Pick<FeishuStatus, "plugin" | "version" | "bundled"> & { root?: string }> {
+  const installed = await globalExtension("@kismet2496/pi-feishu-bridge");
+  if (!installed) return { plugin: "missing" };
+  const { root, entry, bundled } = installed;
   const manifest = join(root, "package.json");
   if (!entry || !existsSync(manifest)) return { plugin: "missing" };
   const { name, version } = JSON.parse(readFileSync(manifest, "utf8"));
   if (name !== FEISHU_SOURCE.slice(4)) return { plugin: "missing" };
   if (Array.isArray(entry.extensions) && !entry.extensions.some((path: string) => path.endsWith("feishu/index.ts"))) {
-    return { plugin: "disabled", version };
+    return { plugin: "disabled", version, bundled };
   }
-  return { plugin: "installed", root, version };
+  return { plugin: "installed", root, version, bundled };
 }
 
 export async function feishuStatus(): Promise<FeishuStatus> {
-  const { plugin, version } = await installation();
+  const { plugin, version, bundled } = await installation();
   const bridge = globalThis.__piFeishuBridge;
   const saved = savedConnection("feishu");
   const phase = feishuPhase(!!saved);
   return {
-    plugin, version, project: bridge?.sessions.cwd ?? saved?.cwd, sessions: bridge?.sessions.list() ?? [],
+    plugin, version, bundled, project: bridge?.sessions.cwd ?? saved?.cwd, sessions: bridge?.sessions.list() ?? [],
     saved: !!saved,
     phase,
     qr: phase === "scan" ? bridge?.qr : undefined,

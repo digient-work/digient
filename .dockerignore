@@ -5,6 +5,7 @@ demo
 e2e
 .next
 node_modules
+config/bundled-extensions/node_modules
 coverage
 test-results
 .env

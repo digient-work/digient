@@ -18,9 +18,8 @@
  * amazon-bedrock session would die with ERR_MODULE_NOT_FOUND at the first
  * stream (see stageResolvedClosure in prepare-desktop.mjs).
  *
- * Not covered: jiti (user-extension loading). Its lib/jiti.cjs is only reached
- * on the lazy transform path, which a session start without a real extension
- * does not exercise.
+ * Also checks the desktop plugin list. verify-packaged-extensions.mjs loads
+ * every bundled factory with the packaged runtime, including opt-in entries.
  *
  *   npm run desktop:prepare && node scripts/verify-packaged-codemode.mjs
  *
@@ -28,6 +27,7 @@
  */
 
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -147,6 +147,7 @@ async function main() {
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
       PI_WEB_PARENT_PID: String(process.pid),
+      PI_DESKTOP_API_TOKEN: randomUUID(),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -170,6 +171,33 @@ async function main() {
       return;
     }
 
+    const plugins = await fetch(`${baseUrl}/api/plugins?cwd=${encodeURIComponent(workDir)}`, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    if (!plugins.ok) throw new Error(`GET /api/plugins failed (HTTP ${plugins.status}): ${await plugins.text()}`);
+    const { bundled } = await plugins.json();
+    if (!bundled?.length) {
+      throw new Error("Packaged desktop plugins API did not discover its bundled extensions");
+    }
+    const bridge = bundled.find(pkg => pkg.name === "@kismet2496/pi-feishu-bridge");
+    if (bridge && !bridge.enabled) {
+      // Only flip the preference in our throwaway profile. No session or login.
+      for (const action of ["enable", "disable"]) {
+        const changed = await fetch(`${baseUrl}/api/plugins`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: baseUrl },
+          body: JSON.stringify({ cwd: workDir, bundled: bridge.name, action }),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+        if (!changed.ok) throw new Error(`Bundled plugin ${action} failed (HTTP ${changed.status})`);
+        const res = await fetch(`${baseUrl}/api/connections/feishu`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+        const status = await res.json();
+        if (!status.bundled || status.plugin !== (action === "enable" ? "installed" : "disabled")) {
+          throw new Error("Feishu connection did not track bundled extension preference");
+        }
+      }
+    }
+    console.log(`plugins: ${bundled.length} bundled extensions detected`);
     const overview = await fetch(`${baseUrl}/api/mcp`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (!overview.ok) {
       fail(`GET /api/mcp failed (HTTP ${overview.status}): ${await overview.text()}`);
