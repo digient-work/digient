@@ -124,7 +124,7 @@ test("release workflow publishes Apple Silicon, Linux x64, and Windows x64 insta
   assert.match(workflow, /--bundles deb/);
   assert.match(workflow, /libwebkit2gtk-4\.1-dev/);
   assert.match(workflow, /libayatana-appindicator3-dev/);
-  assert.match(workflow, /runner: windows-latest/);
+  assert.match(workflow, /runner: windows-2022/);
   assert.match(workflow, /target: x86_64-pc-windows-msvc/);
   assert.match(workflow, /--bundles nsis/);
   assert.doesNotMatch(workflow, /x86_64-apple-darwin|intel_digest|_x64\.dmg/);

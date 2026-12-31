@@ -101,7 +101,7 @@ jobs:
   # fake `.pi/mcp.json` with a fake token; the job fails if it reaches the staged
   # payload and logs whether the tracer picked it up at all. On Linux the
   # `.pi/**` trace exclude already works, so this proves the exclude; the prune
-  # path that Windows depends on is exercised by the windows-latest leg.
+  # path that Windows depends on is exercised by the Windows leg.
   # The matrix below runs a full webpack build, so on pull requests it only runs
   # when something that feeds the payload changed; pushes to main always run it.
   payload-changes:
@@ -135,7 +135,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-2022]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

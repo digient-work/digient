@@ -35,7 +35,8 @@ jobs:
           # Windows profile at build time, which failed on its junction loops.
           # Verified through desktop:prepare by windows-build-debug.yml before
           # re-enabling; Tauri bundling and signing are first exercised here.
-          - runner: windows-latest
+          # Node 22's node-gyp needs VS 2022 to build tree-sitter-qmljs.
+          - runner: windows-2022
             target: x86_64-pc-windows-msvc
             args: --target x86_64-pc-windows-msvc --bundles nsis
             apple_signing_identity: ""
