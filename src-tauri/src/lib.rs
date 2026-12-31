@@ -1559,6 +1559,13 @@ fn spawn_focus_monitor(app: AppHandle) {
     });
 }
 
+// Local builds without a release key must not accept production updates.
+fn updater_public_key() -> Option<&'static str> {
+    option_env!("DIGIENT_DESKTOP_UPDATER_PUBLIC_KEY")
+        .map(str::trim)
+        .filter(|key| !key.is_empty())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     mark_process_start();
@@ -1671,13 +1678,7 @@ pub fn run() {
                     env::consts::OS
                 ),
             );
-            // The updater public key is embedded at compile time by the release
-            // workflow. Local development builds intentionally omit it, which
-            // keeps unsigned builds from accepting production updates.
-            if let Some(public_key) = option_env!("DIGIENT_DESKTOP_UPDATER_PUBLIC_KEY")
-                .map(str::trim)
-                .filter(|key| !key.is_empty())
-            {
+            if let Some(public_key) = updater_public_key() {
                 app.handle().plugin(
                     tauri_plugin_updater::Builder::new()
                         .pubkey(public_key)

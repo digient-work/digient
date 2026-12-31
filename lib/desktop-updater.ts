@@ -16,6 +16,7 @@ declare global {
   interface Window {
     __TAURI_INTERNALS__?: unknown;
     __PI_REMOTE_WORKSPACE__?: boolean;
+    __DIGIENT_UPDATER_AVAILABLE__?: boolean;
   }
 }
 
@@ -24,6 +25,10 @@ export function isTauriDesktop(): boolean {
 }
 
 export const isDesktopHost = isTauriDesktop;
+
+export function hasDesktopUpdater(): boolean {
+  return isTauriDesktop() && window.__DIGIENT_UPDATER_AVAILABLE__ === true;
+}
 
 /**
  * The proxy the server uses (Settings › General › Network proxy, or the

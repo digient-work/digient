@@ -115,6 +115,11 @@ pub fn build_window(app: &tauri::AppHandle, app_url: Url) -> tauri::Result<Webvi
     // Lets native-theme.css apply desktop-only conventions (arrow cursors,
     // non-selectable chrome) without touching the browser build.
     builder = builder.initialization_script(DESKTOP_MARKER_SCRIPT);
+    if crate::updater_public_key().is_some() {
+        builder = builder.initialization_script(
+            "Object.defineProperty(window,'__DIGIENT_UPDATER_AVAILABLE__',{value:true});",
+        );
+    }
 
     // Hide the native title bar. macOS keeps the traffic-light controls
     // (overlaid on our own top bar); other platforms go fully frameless and

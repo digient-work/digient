@@ -10,9 +10,9 @@ import {
   APP_VERSION_DISPLAY,
   WEB_VERSION,
 } from "@/lib/branding";
-import { handleExternalLinkClick, isTauriDesktop } from "@/lib/desktop-native";
+import { handleExternalLinkClick, isTauriDesktop, openExternal } from "@/lib/desktop-native";
 import { summarizeReleaseHighlights } from "@/lib/app-update-summary";
-import { installLatestDesktopRelease, type DesktopUpgradeProgress } from "@/lib/desktop-updater";
+import { hasDesktopUpdater, installLatestDesktopRelease, type DesktopUpgradeProgress } from "@/lib/desktop-updater";
 import { useI18n } from "@/hooks/useI18n";
 import { ConfigButton } from "./SettingsUi";
 
@@ -95,6 +95,7 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
     () => components.some((component) => component.updateAvailable),
     [components],
   );
+  const automatic = hasDesktopUpdater();
   const canUpgrade = !loading && updateAvailable && !upgradeProgress;
   const downloadPercent = upgradeProgress?.phase === "downloading" && upgradeProgress.totalBytes
     ? Math.min(100, Math.round((upgradeProgress.downloadedBytes ?? 0) / upgradeProgress.totalBytes * 100))
@@ -142,6 +143,10 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
     if (!canUpgrade) return;
     setUpgradeError(null);
     try {
+      if (!automatic) {
+        await openExternal(releaseHref);
+        return;
+      }
       const result = await installLatestDesktopRelease(setUpgradeProgress);
       if (!result.installed) {
         setUpgradeProgress(null);
@@ -192,14 +197,16 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
           <span className="settings-update-status" role="status">{statusText}</span>
           {(updateAvailable || upgradeProgress) && (
             <ConfigButton variant="primary" disabled={!canUpgrade} onClick={() => void handleUpgrade()}>
-              {upgradeLabel}
+              {automatic ? upgradeLabel : t("appSettings.openRelease")}
             </ConfigButton>
           )}
         </div>
       </div>
       {updateAvailable && (
         <p className="settings-general-description settings-updates-note">
-          {t("appSettings.updateNote", { name: APP_DISTRIBUTION_NAME })}
+          {automatic
+            ? t("appSettings.updateNote", { name: APP_DISTRIBUTION_NAME })
+            : t("appSettings.manualUpdateNote")}
         </p>
       )}
       {upgradeError && (
