@@ -1,6 +1,6 @@
 [package]
 name = "digient-desktop"
-version = "1.0.1"
+version = "1.0.2"
 description = "Desktop shell for Digient Desktop"
 authors = ["Digient Work"]
 license = "MIT"
