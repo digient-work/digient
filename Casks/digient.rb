@@ -1,11 +1,8 @@
 cask "digient" do
-  arch arm: "aarch64", intel: "x64"
+  version "1.0.2"
+  sha256 "c2adc5f7588d3ab898c620b2f3cbd9ef8b56d5873dc1ff24c7d62341fd287d0c"
 
-  version "1.0.1"
-  sha256 arm:   "e352202bd40404b57f8698d87ed97bef7fbd97feaf29d8532c5fe55f5245cb9b",
-         intel: "73c457fb2d4223d7bd92b120a096bc1ffadf75706a2cc33bdc68b38e0864c996"
-
-  url "https://github.com/digient-work/digient/releases/download/v#{version}/Digient.Desktop_#{version}_macOS_#{arch}.dmg"
+  url "https://github.com/digient-work/digient/releases/download/v#{version}/Digient.Desktop_#{version}_macOS_aarch64.dmg"
   name "Digient Desktop"
   desc "Local AI agent desktop app built on pi"
   homepage "https://github.com/digient-work/digient"
@@ -15,9 +12,7 @@ cask "digient" do
     strategy :github_latest
   end
 
-  # The current build leaves upgrades to Homebrew.
-  # The app builds against macOS 11 (Tauri `minimumSystemVersion`), which is also
-  # Homebrew's own floor, so a bare `depends_on :macos` is the whole requirement.
+  depends_on arch: :arm64
   depends_on :macos
 
   app "Digient Desktop.app"
