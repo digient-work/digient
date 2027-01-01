@@ -26,10 +26,10 @@ dc=(docker compose -f compose.yaml -f compose.ghcr.yaml)
 "${dc[@]}" pull
 "${dc[@]}" up -d --no-build --pull never
 "${dc[@]}" ps
-curl -fsS http://127.0.0.1:30141/api/web-auth
+"${dc[@]}" exec -T pi-web node -e "fetch('http://127.0.0.1:30141/api/web-auth').then(r=>r.json()).then(console.log)"
 ```
 
-如更改了 PI_WEB_PORT 请相应修改地址，确认 enabled 为 true，再登录检查历史会话。
+在容器内确认 enabled 为 true。经反向代理访问时，将实际域名加入 PI_WEB_ALLOWED_HOSTS，保留原始 Host，再通过该域名登录检查历史会话。经 Docker 网桥转发时使用回环地址作为 Host 可能返回 403。
 
 ### 多租户
 

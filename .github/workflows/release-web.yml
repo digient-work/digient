@@ -46,9 +46,10 @@ jobs:
           docker run --rm digient-gateway --version
           docker run --rm digient-admin node --input-type=module -e "await import('./scripts/tenant-admin.mjs'); await import('./scripts/tenant-self.mjs')"
           docker run --rm digient-runtime node --check bin/tenant-runtime.mjs
-          docker run -d --name smoke -p 127.0.0.1:30141:30141 -e PI_WEB_PASSWORD="$(openssl rand -hex 24)" digient-web
+          # Traffic over the Docker bridge must use an explicitly allowed host.
+          docker run -d --name smoke -p 127.0.0.1:30141:30141 -e PI_WEB_ALLOWED_HOSTS=web.test -e PI_WEB_PASSWORD="$(openssl rand -hex 24)" digient-web
           trap 'docker rm -f smoke' EXIT
-          curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:30141/api/web-auth | jq -e '.enabled and (.authenticated == false)'
+          curl --retry 15 --retry-all-errors --retry-delay 2 -fsS -H 'Host: web.test' http://127.0.0.1:30141/api/web-auth | jq -e '.enabled and (.authenticated == false)'
       - name: Publish private images and non-latest Web release
         env:
           GH_TOKEN: ${{ github.token }}

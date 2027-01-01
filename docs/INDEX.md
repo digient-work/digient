@@ -55,7 +55,7 @@
 | 业务选项菜单统一规范与检查记录 | [docs/ui-menu-audit.md](ui-menu-audit.md) | 2026-10-21 09:21:45 |
 | Digient Desktop 单窗口多工作区方案 | [docs/unified-workspaces-plan.md](unified-workspaces-plan.md) | 2026-12-28 11:24:22 |
 | Web profile | [docs/web-profile.md](web-profile.md) | 2026-10-25 22:16:25 |
-| Digient Web 容器发版与升级 | [docs/web-release.zh-CN.md](web-release.zh-CN.md) | 2027-01-01 23:22:01 |
+| Digient Web 容器发版与升级 | [docs/web-release.zh-CN.md](web-release.zh-CN.md) | 2027-01-01 23:28:31 |
 | Worktrees in Digient Web | [docs/worktrees.md](worktrees.md) | 2026-12-28 11:24:22 |
 | Digient Web 里的 Worktree | [docs/worktrees.zh-CN.md](worktrees.zh-CN.md) | 2026-12-28 11:24:22 |
 
