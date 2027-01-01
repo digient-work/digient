@@ -63,7 +63,10 @@ pub async fn open_remote_workspace(
     } else {
         builder.incognito(true)
     };
-    builder.build().map(|_| ()).map_err(|e| e.to_string())
+    builder.build().map_err(|e| e.to_string()).map(|_window| {
+        #[cfg(windows)]
+        crate::shell::taskbar::set_window_icon(&_window);
+    })
 }
 
 #[cfg(test)]

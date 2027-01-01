@@ -153,6 +153,8 @@ pub fn build_window(app: &tauri::AppHandle, app_url: Url) -> tauri::Result<Webvi
     }
 
     let window = builder.build()?;
+    #[cfg(windows)]
+    super::taskbar::set_window_icon(&window);
     desktop_log(
         app,
         &format!("window built, hidden (+{}ms)", since_process_start_ms()),

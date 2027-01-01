@@ -2,6 +2,8 @@ mod macos_menu;
 mod platform_tray;
 pub mod popup;
 mod server;
+#[cfg(windows)]
+pub(crate) mod taskbar;
 mod webview_recovery;
 mod window;
 #[cfg(target_os = "macos")]
