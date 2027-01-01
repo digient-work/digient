@@ -16,7 +16,7 @@ Digient Desktop 与 Digient Web 都从 1.0.0 开始，版本号独立。桌面�
 
 首次安装按[部署指南](deployment.md)选型。维护在用实例时先按[运维手册](operations.md)核对项目名、数据挂载和备份。
 
-Web 仅供私有部署。根包设有 `private: true`。仓库没有 npm 发布任务，也没有镜像推送任务。管理员从受信任的提交构建，在目标主机上部署。
+Web 仅供私有部署。根包保留 `private: true`，不发布 npm 包。使用 [GHCR 私有镜像发版、升级与回滚](web-release.zh-CN.md) 或按以下步骤从源码构建。
 
 1. 在目标主机的项目目录运行 `npm ci`。使用生产构建前先停止同目录的开发服务器。
 2. 运行 `npm run build`，然后运行 `npm start`。默认监听 `127.0.0.1:30141`。使用专用非特权账号运行，明确其 HOME 和 `PI_CODING_AGENT_DIR`。通过服务管理器提供 `PI_WEB_PASSWORD` 等环境变量，不在命令行或 Git 中保存凭据。执行 `curl -fsS http://127.0.0.1:30141/api/web-auth` 确认密码登录已开启。

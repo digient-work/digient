@@ -1,6 +1,6 @@
 # Digient Works 文档索引
 
-共收录 76 份文档。点击文件名打开原文，路径以仓库根目录为准。
+共收录 77 份文档。点击文件名打开原文，路径以仓库根目录为准。
 
 更新时间采用北京时间（UTC+8）。首次收录已有文档时取最近一次 Git 提交时间，新增或修改中的文档取文件修改时间。
 
@@ -15,17 +15,17 @@
 | Contributing to Digient Web | [CONTRIBUTING.md](../CONTRIBUTING.md) | 2026-12-28 11:24:22 |
 | MIT License | [LICENSE](../LICENSE) | 2026-05-27 14:10:55 |
 | Digient Works · 项目来源与许可声明 | [NOTICE.md](../NOTICE.md) | 2026-12-28 11:24:22 |
-| Digient Works | [README.md](../README.md) | 2026-12-30 08:04:25 |
-| Digient Works（数码体） | [README.zh-CN.md](../README.zh-CN.md) | 2027-01-01 22:19:47 |
+| Digient Works | [README.md](../README.md) | 2027-01-01 23:22:41 |
+| Digient Works（数码体） | [README.zh-CN.md](../README.zh-CN.md) | 2027-01-01 23:22:41 |
 
 ## 项目文档
 
 | 文件标题 | 文件名 | 更新时间 |
 | --- | --- | --- |
 | 参与贡献 Digient Web | [docs/CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) | 2026-12-28 11:24:22 |
-| Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2027-01-01 22:19:12 |
+| Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2027-01-01 23:22:41 |
 | Digient 外观与界面图标 | [docs/appearance.zh-CN.md](appearance.zh-CN.md) | 2027-01-01 22:19:12 |
-| Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2026-12-29 21:55:04 |
+| Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2027-01-01 23:22:40 |
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
 | digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2026-12-29 21:42:41 |
 | Digient Desktop 签名发布 | [docs/desktop-updates.md](desktop-updates.md) | 2026-12-29 23:03:53 |
@@ -41,7 +41,7 @@
 | Historical ownership boundaries | [docs/ownership-boundaries.md](ownership-boundaries.md) | 2026-12-28 11:24:22 |
 | Digient Desktop GitHub 发版操作手册 | [docs/release-runbook.zh-CN.md](release-runbook.zh-CN.md) | 2026-12-29 23:03:53 |
 | Pi Agent v0.1 | [docs/release-v0.1.md](release-v0.1.md) | 2026-12-29 23:04:25 |
-| Digient Works 版本管理与私有部署 | [docs/release.md](release.md) | 2026-12-29 22:13:05 |
+| Digient Works 版本管理与私有部署 | [docs/release.md](release.md) | 2027-01-01 23:22:40 |
 | Deploying the remote relay | [docs/remote-relay-deploy.md](remote-relay-deploy.md) | 2026-12-28 12:02:06 |
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |
@@ -55,6 +55,7 @@
 | 业务选项菜单统一规范与检查记录 | [docs/ui-menu-audit.md](ui-menu-audit.md) | 2026-10-21 09:21:45 |
 | Digient Desktop 单窗口多工作区方案 | [docs/unified-workspaces-plan.md](unified-workspaces-plan.md) | 2026-12-28 11:24:22 |
 | Web profile | [docs/web-profile.md](web-profile.md) | 2026-10-25 22:16:25 |
+| Digient Web 容器发版与升级 | [docs/web-release.zh-CN.md](web-release.zh-CN.md) | 2027-01-01 23:22:01 |
 | Worktrees in Digient Web | [docs/worktrees.md](worktrees.md) | 2026-12-28 11:24:22 |
 | Digient Web 里的 Worktree | [docs/worktrees.zh-CN.md](worktrees.zh-CN.md) | 2026-12-28 11:24:22 |
 

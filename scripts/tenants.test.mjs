@@ -12,6 +12,25 @@ function pair() {
   return state;
 }
 
+test("managed workspaces and gateway use the same release as the admin", t => {
+  const previous = process.env.DIGIENT_WEB_VERSION;
+  t.after(() => {
+    if (previous === undefined) delete process.env.DIGIENT_WEB_VERSION;
+    else process.env.DIGIENT_WEB_VERSION = previous;
+  });
+  delete process.env.DIGIENT_WEB_VERSION;
+  const state = pair();
+  assert.equal(composePlan(state).services["pi-alice"].image, "pi-tenant-runtime:local");
+  for (const version of ["1.0.2", "latest"]) {
+    process.env.DIGIENT_WEB_VERSION = version;
+    const { services } = composePlan(state);
+    assert.equal(services["pi-alice"].image, `ghcr.io/digient-work/digient-runtime:${version}`);
+    assert.equal(services.gateway.image, `ghcr.io/digient-work/digient-gateway:${version}`);
+  }
+  process.env.DIGIENT_WEB_VERSION = "bad/tag";
+  assert.throws(() => composePlan(state), /DIGIENT_WEB_VERSION/);
+});
+
 test("render preserves the managed project and replaces credentials and routes on account changes", t => {
   const dir = mkdtempSync(join(tmpdir(), "pi-compose-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

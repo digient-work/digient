@@ -88,6 +88,14 @@ export function changeAccount(state, action, name) {
 }
 
 export function composePlan(state, config = enterprise) {
+  // The host pre-pulls these images. The controller runs with --pull never.
+  const version = process.env.DIGIENT_WEB_VERSION;
+  if (version && !/^(?:latest|[0-9]+\.[0-9]+\.[0-9]+)$/.test(version)) {
+    throw new Error("Invalid DIGIENT_WEB_VERSION");
+  }
+  const image = name => version
+    ? `ghcr.io/digient-work/digient-${name}:${version}`
+    : `pi-tenant-${name}:local`;
   validateDomain(state.domain);
   const authority = publicAuthority(state);
   const timezone = process.env.PI_TENANT_TZ?.trim() || "Asia/Shanghai";
@@ -131,7 +139,7 @@ export function composePlan(state, config = enterprise) {
     routes[host] = service + ":30141";
     networks[service] = { driver: "bridge" };
     services[service] = {
-      ...common, image: "pi-tenant-runtime:local", user: "1000:1000", init: true,
+      ...common, image: image("runtime"), user: "1000:1000", init: true,
       command: ["sh", "-ec", launch],
       // A TCP-only liveness check leaves a sleeping worker asleep.
       healthcheck: { test: ["CMD", "node", "-e", "const s=require('net').connect(30141,'127.0.0.1',()=>s.end())"],
@@ -153,7 +161,7 @@ export function composePlan(state, config = enterprise) {
   }
   // Keep a separate ingress bridge even when all accounts are disabled.
   services.gateway = {
-    ...common, image: "pi-tenant-gateway:local", user: "65532:65532",
+    ...common, image: image("gateway"), user: "65532:65532",
     ports: ["127.0.0.1:30880:8080"], cpus: 1, mem_limit: "256m", pids_limit: 128,
     networks: ["ingress", ...Object.keys(networks)],
     environment: { PI_ROUTES: JSON.stringify(routes) },

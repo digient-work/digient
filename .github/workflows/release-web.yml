@@ -1,0 +1,55 @@
+name: Publish private Digient Web images
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: digient-web-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'digient-work/digient'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Check Web version, tenant plans and both deployment modes
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          node -e "const v=process.argv[1], lock=require('./package-lock.json');if(!require('./package.json').private || [lock.version, lock.packages[''].version, require('./src-tauri/resources/component-versions.json').components.find(c=>c.id==='digient-web').version].some(x=>x!==v)) process.exit(1)" "$version"
+          echo "DIGIENT_WEB_VERSION=$version" >> "$GITHUB_ENV"
+          node --test scripts/tenants.test.mjs scripts/tenant-admin.test.mjs scripts/tenant-extensions.test.mjs
+          export DIGIENT_WEB_VERSION="$version" PI_WEB_PASSWORD="$(openssl rand -hex 24)"
+          for dir in . deploy/tenants; do
+            docker compose -f "$dir/compose.yaml" -f "$dir/compose.ghcr.yaml" config --format json | jq -e 'all(.services[]; has("build") | not)'
+          done
+      - name: Build and smoke test Linux amd64 images
+        run: |
+          set -euo pipefail
+          labels=(--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "org.opencontainers.image.version=$DIGIENT_WEB_VERSION")
+          docker build "${labels[@]}" -t digient-web -t digient-runtime .
+          docker build "${labels[@]}" -t digient-gateway deploy/tenants/gateway
+          docker build "${labels[@]}" -f deploy/tenants/admin/Dockerfile -t digient-admin .
+          docker run --rm digient-gateway --version
+          docker run --rm digient-admin node --input-type=module -e "await import('./scripts/tenant-admin.mjs'); await import('./scripts/tenant-self.mjs')"
+          docker run --rm digient-runtime node --check bin/tenant-runtime.mjs
+          docker run -d --name smoke -p 127.0.0.1:30141:30141 -e PI_WEB_PASSWORD="$(openssl rand -hex 24)" digient-web
+          trap 'docker rm -f smoke' EXIT
+          curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:30141/api/web-auth | jq -e '.enabled and (.authenticated == false)'
+      - name: Publish private images and non-latest Web release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-web.sh

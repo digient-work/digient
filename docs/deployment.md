@@ -14,7 +14,7 @@
 | 已有内网 NUC6 与公网入口 | [现场记录](tenant-nuc6-deployment.md)和[运维手册](operations.md) | 先核对实际 Compose 文件、项目 ID 和隧道，保留历史域名与端口 |
 | 需要 SSO、模型网关、配额或审计 | [企业管理](tenant-enterprise.md) | 基于多租户部署，企业配置独立保管 |
 
-仓库公开，Digient Web **仅从源码私有部署**，不发布 npm 包或 Docker 镜像。不要把生产配置、证书、卷备份或签名材料放进仓库或 Docker 构建上下文。产品更名后仍使用 `PI_WEB_*`、`PI_TENANT_*`、`pi-web` 服务名及原有数据路径。不要按新品牌批量改名。
+仓库公开，Digient Web 可从源码或 [GHCR 私有镜像](web-release.zh-CN.md) 部署，不发布 npm 包。不要把生产配置、证书、卷备份或签名材料放进仓库或 Docker 构建上下文。产品更名后仍使用 `PI_WEB_*`、`PI_TENANT_*`、`pi-web` 服务名及原有数据路径。不要按新品牌批量改名。
 
 ## 部署前
 

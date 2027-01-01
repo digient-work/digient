@@ -1,0 +1,4 @@
+services:
+  pi-web:
+    build: !reset null
+    image: ghcr.io/digient-work/digient-web:${DIGIENT_WEB_VERSION:?Set DIGIENT_WEB_VERSION}

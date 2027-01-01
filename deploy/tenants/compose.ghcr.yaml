@@ -1,0 +1,14 @@
+services:
+  runtime:
+    build: !reset null
+    pull_policy: missing
+    image: ghcr.io/digient-work/digient-runtime:${DIGIENT_WEB_VERSION:?Set DIGIENT_WEB_VERSION}
+  gateway:
+    build: !reset null
+    pull_policy: missing
+    image: ghcr.io/digient-work/digient-gateway:${DIGIENT_WEB_VERSION:?Set DIGIENT_WEB_VERSION}
+  admin:
+    build: !reset null
+    image: ghcr.io/digient-work/digient-admin:${DIGIENT_WEB_VERSION:?Set DIGIENT_WEB_VERSION}
+    environment:
+      DIGIENT_WEB_VERSION: ${DIGIENT_WEB_VERSION:?Set DIGIENT_WEB_VERSION}

@@ -18,7 +18,7 @@ test("local desktop builds skip updater artifacts without changing release signi
   assert.equal(release.bundle.createUpdaterArtifacts, true);
 });
 
-test("Web stays private and workflows cannot import upstream or publish Web", async () => {
+test("only the manual Web workflow can publish private images and no workflow imports upstream", async () => {
   const pkg = JSON.parse(await readText(join(root, "package.json"), "utf8"));
   assert.equal(pkg.private, true);
   assert.doesNotMatch(JSON.stringify(pkg.scripts), /npm publish|docker push/);
@@ -26,8 +26,23 @@ test("Web stays private and workflows cannot import upstream or publish Web", as
   const dir = join(root, ".github", "workflows");
   for (const file of await readdir(dir)) {
     const source = await readText(join(dir, file), "utf8");
+    if (file !== "release-web.yml") assert.doesNotMatch(source, /packages:\s*write|publish-web\.sh/, file);
     assert.doesNotMatch(source, /npm publish|docker push|docker\/build-push-action|pi-web-upstream|agegr\/pi-web|abcwyc\/pi-agent-desktop|git merge --|git push .*--force/, file);
   }
+});
+
+test("Web releases cannot take over the desktop update channel", async () => {
+  const workflow = await readText(join(root, ".github/workflows/release-web.yml"), "utf8");
+  const publish = await readText(join(root, "scripts/publish-web.sh"), "utf8");
+  assert.match(workflow, /on:\s+workflow_dispatch:\s+permissions:/);
+  assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /packages: write/);
+  assert.match(workflow, /bash scripts\/publish-web.sh/);
+  assert.match(publish, /tag="web-v\$version"/);
+  assert.match(publish, /gh release create "\$tag".*--latest=false/);
+  assert.match(publish, /\.visibility == "private"/);
+  assert.match(publish, /grep -x private/);
+  assert.doesNotMatch(publish, /npm publish|latest\.json|TAURI_SIGNING/);
 });
 
 test("the signed release workflow is manual-only", async () => {

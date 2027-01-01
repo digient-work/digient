@@ -4,7 +4,7 @@
 
 **Digient Desktop** 是适用于 macOS、Windows 和 Linux 的桌面应用。**Digient Web** 提供浏览器界面和服务端运行环境。两者基于 [pi](https://github.com/earendil-works/pi) 构建。服务端 npm 包名为 `digient`，命令为 `digient` 或 `dg`。
 
-桌面端与服务端都从 1.0.0 起独立维护版本。Digient Web 仅供私有部署，不发布 npm 包或 Docker 镜像。详见[版本管理与部署](./docs/release.md)。
+桌面端与服务端都从 1.0.0 起独立维护版本。Digient Web 支持源码和 [GHCR 私有镜像](./docs/web-release.zh-CN.md) 部署。详见[版本管理与部署](./docs/release.md)。
 
 ## 主要功能
 
