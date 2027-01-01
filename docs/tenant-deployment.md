@@ -1,6 +1,6 @@
 # Digient Web 多租户部署
 
-[部署选型](deployment.md) · [日常运维与恢复](operations.md) · [NUC6 历史部署](tenant-nuc6-deployment.md)
+[直接使用 GHCR 公开镜像](ghcr-deployment.zh-CN.md) · [部署选型](deployment.md) · [日常运维与恢复](operations.md) · [NUC6 历史部署](tenant-nuc6-deployment.md)
 
 在 Linux 容器模式下安装 Docker Engine 和 Docker Compose 2.36+。准备完整源码后在仓库根目录运行下方命令。主机无需安装 Node.js、Go、npm 或额外脚本工具。根目录的 `compose.yaml` 仍用于单用户场景。
 

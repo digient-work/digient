@@ -4,7 +4,7 @@
 
 **Digient Desktop** is the macOS, Windows and Linux app. **Digient Web** provides the browser interface and server. Both are built on [pi](https://github.com/earendil-works/pi). The server package is `digient`, with the commands `digient` and `dg`.
 
-Desktop and Web versions start at 1.0.0 and advance independently. Deploy Digient Web privately from source or [private GHCR images](./docs/web-release.zh-CN.md). See [versioning and deployment](./docs/release.md).
+Desktop and Web versions start at 1.0.0 and advance independently. Deploy Digient Web privately from source or [public GHCR images](./docs/ghcr-deployment.zh-CN.md). See [versioning and deployment](./docs/release.md).
 
 ## Features
 

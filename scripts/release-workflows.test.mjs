@@ -18,7 +18,7 @@ test("local desktop builds skip updater artifacts without changing release signi
   assert.equal(release.bundle.createUpdaterArtifacts, true);
 });
 
-test("only the manual Web workflow can publish private images and no workflow imports upstream", async () => {
+test("only the manual Web workflow can publish public images and no workflow imports upstream", async () => {
   const pkg = JSON.parse(await readText(join(root, "package.json"), "utf8"));
   assert.equal(pkg.private, true);
   assert.doesNotMatch(JSON.stringify(pkg.scripts), /npm publish|docker push/);
@@ -40,8 +40,8 @@ test("Web releases cannot take over the desktop update channel", async () => {
   assert.match(workflow, /bash scripts\/publish-web.sh/);
   assert.match(publish, /tag="web-v\$version"/);
   assert.match(publish, /gh release create "\$tag".*--latest=false/);
-  assert.match(publish, /\.visibility == "private"/);
-  assert.match(publish, /grep -x private/);
+  assert.match(publish, /\.visibility == "public"/);
+  assert.match(publish, /grep -x public/);
   assert.doesNotMatch(publish, /npm publish|latest\.json|TAURI_SIGNING/);
 });
 

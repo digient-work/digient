@@ -1,17 +1,17 @@
 # Digient Web 容器发版与升级
 
-桌面端使用 `vX.Y.Z` 和 GitHub Latest。服务端独立使用 `web-vX.Y.Z`。GitHub Release 公开版本说明和镜像摘要，GHCR 镜像保持私有。发版不会部署服务器。
+桌面端使用 `vX.Y.Z` 和 GitHub Latest。服务端独立使用 `web-vX.Y.Z`。GitHub Release 公开版本说明和镜像摘要，[GHCR 公开镜像](ghcr-deployment.zh-CN.md)可匿名拉取。发版不会部署服务器。
 
 ## 发布新版本
 
 1. 在 main 上运行 `npm run sync`。选择未使用且高于上次 Web 发布的版本，执行 `npm run version:web -- 1.0.2`（换成目标版本）。执行 `npm run release:verify -- --offline` 校验组件清单。在线校验还要求桌面版升版，单独发布 Web 时无需运行。
 2. 执行 `node --test scripts/tenants.test.mjs scripts/tenant-admin.test.mjs scripts/tenant-extensions.test.mjs scripts/release-workflows.test.mjs`，检查差异后将根目录 package.json、package-lock.json 和 src-tauri/resources/component-versions.json 随功能改动提交并推送。
-3. 在 [Publish private Digient Web images](https://github.com/digient-work/digient/actions/workflows/release-web.yml) 选择 main 手动运行，也可以执行 `gh workflow run release-web.yml --ref main`。工作流使用仓库令牌，组织需允许创建私有容器包，已有包需关联本仓库并授予其 Actions 写权限。
+3. 在 [Publish public Digient Web images](https://github.com/digient-work/digient/actions/workflows/release-web.yml) 选择 main 手动运行，也可以执行 `gh workflow run release-web.yml --ref main`。工作流使用仓库令牌，四个容器包必须保持公开、关联本仓库并授予其 Actions 写权限。新增或重建的包如默认为私有，在 GitHub 的 Package settings 中改为 Public，确认后重跑。
 4. 确认四个镜像的版本标签和 latest 指向相同摘要，检查 [发布列表](https://github.com/digient-work/digient/releases) 中 Web 标签对应构建提交，Latest 仍为桌面版。中途失败先查看日志，同一提交可重跑并复用已推送的固定版本。若已有同名标签或其他提交的镜像，先核对已发布内容，使用新版本修复，不覆盖旧版本。
 
-## 使用私有镜像
+## 使用公开镜像
 
-当前提供 Linux x86-64 镜像。其他架构可沿用[源码部署](deployment.md)。使用 Docker Compose 2.36+。部署账号需有对应包的读取权限，使用带 `read:packages` 的经典个人访问令牌，见 [GitHub 容器仓库认证](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry)。在部署主机执行 `docker login ghcr.io -u 你的GitHub用户名`，按提示输入令牌。不要把令牌写进 Compose 文件或传给租户容器。
+Linux x86-64 主机可[直接使用 GHCR 镜像部署](ghcr-deployment.zh-CN.md)，无需登录 GHCR。其他架构可沿用[源码部署](deployment.md)。下面的命令适用于已有仓库的部署。
 
 从对应 Git 标签获取 Compose 文件。首次部署先按[部署指南](deployment.md)准备密码、域名和目录。升级前按[运维手册](operations.md)备份，记录原版本、Compose 项目名、环境文件和数据卷，选择没有运行任务的维护时段。下面的 Bash 示例从仓库根目录开始，二选一。
 

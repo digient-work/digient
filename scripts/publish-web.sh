@@ -16,7 +16,7 @@ declare -A existing=()
 for name in "${names[@]}"; do
   path="$base/digient-$name"
   if package=$(gh api "$path"); then
-    jq -e '.visibility == "private" and .repository.full_name == "digient-work/digient"' <<< "$package"
+    jq -e '.visibility == "public" and .repository.full_name == "digient-work/digient"' <<< "$package"
     versions=$(gh api --paginate "$path/versions?per_page=100" --slurp)
     existing[$name]=$(jq -r --arg v "$version" '.[][] | select(.metadata.container.tags | index($v)) | .name' <<< "$versions")
   else
@@ -32,9 +32,9 @@ notes="$RUNNER_TEMP/web-release.md"
 cat > "$notes" <<EOF
 Digient Web $version · Linux amd64
 
-单实例使用 web，多租户部署使用同版本的 runtime、admin 和 gateway。以下镜像为私有包，拉取需要授权。
+单实例使用 web，多租户部署使用同版本的 runtime、admin 和 gateway。下列公开镜像可匿名拉取，无需登录 GHCR。
 
-[部署、升级与回滚](https://github.com/$GITHUB_REPOSITORY/blob/$tag/docs/web-release.zh-CN.md)
+[直接使用 GHCR 镜像部署](https://github.com/$GITHUB_REPOSITORY/blob/$tag/docs/ghcr-deployment.zh-CN.md) · [部署、升级与回滚](https://github.com/$GITHUB_REPOSITORY/blob/$tag/docs/web-release.zh-CN.md)
 
 | 镜像 | SHA-256 |
 | --- | --- |
@@ -51,7 +51,7 @@ for name in "${names[@]}"; do
     docker push "$image:$version" | tee "$RUNNER_TEMP/$name.push"
     digest=$(sed -n 's/.*digest: sha256:\([0-9a-f]*\).*/\1/p' "$RUNNER_TEMP/$name.push")
   fi
-  gh api "$base/digient-$name" --jq .visibility | grep -x private
+  gh api "$base/digient-$name" --jq .visibility | grep -x public
   [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
   echo "| $image:$version | $digest |" >> "$notes"
 done

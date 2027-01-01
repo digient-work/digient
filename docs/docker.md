@@ -2,7 +2,7 @@
 
 For multiple desktop users, follow the [per-user Docker Compose deployment](tenant-deployment.md). The root Compose file below runs a single shared instance.
 
-Build the image locally from the checked-out source. Digient Web has no public image or npm distribution. For upgrades and recovery see the [operations handbook](operations.md). The image runs as the unprivileged `node` user, listens on port `30141` inside the container, and includes `bash` and `git` for Digient Web's terminal, shell, and Git features. The application itself does not require a Docker-specific environment variable to start; the image supplies its container bind address and port. The Compose example requires a password so the high-privilege UI is not accidentally exposed without authentication.
+Use [public GHCR images](ghcr-deployment.zh-CN.md) without cloning the repository, or build from source as shown below. For upgrades and recovery see the [operations handbook](operations.md). The image runs as the unprivileged `node` user, listens on port `30141` inside the container, and includes `bash` and `git` for Digient Web's terminal, shell, and Git features. The application itself does not require a Docker-specific environment variable to start; the image supplies its container bind address and port. The Compose example requires a password so the high-privilege UI is not accidentally exposed without authentication.
 
 ## Start with Compose
 
