@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useEffect, useMemo, useState } from "react";
 import { APP_UPDATES_ENABLED } from "@/lib/app-update-policy";
 import type { AppComponentReleaseInfo, AppUpdatesResponse } from "@/lib/app-update-types";
@@ -180,7 +181,7 @@ function EnabledAppUpdates({ onBusyChange }: Props) {
                   title={t("appSettings.openRelease")}
                   onClick={(event) => handleExternalLinkClick(event, releaseHref)}
                 >
-                  {latestReleaseText} <span aria-hidden="true">↗</span>
+                  {latestReleaseText} <span aria-hidden="true"><IconGlyph glyph="↗" /></span>
                 </a>
               )}
               {updateAvailable && <span className="settings-update-badge">{t("appSettings.upgradeAvailable")}</span>}

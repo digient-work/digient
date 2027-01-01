@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { findConversationRanges, isConversationFindActive } from "@/lib/conversation-find";
@@ -142,9 +143,9 @@ export function ConversationFind({ contentRef, scopeKey, onReveal, hasEarlier, o
             if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); move(event.shiftKey ? -1 : 1); }
           }} />
         <span className="conversation-find-count" role="status">{query ? `${matches.length ? index + 1 : 0} / ${matches.length}` : ""}</span>
-        <button type="button" disabled={!matches.length} onClick={() => move(-1)} aria-label={t("chat.findPrevious")} title={t("chat.findPrevious")}>↑</button>
-        <button type="button" disabled={!matches.length} onClick={() => move(1)} aria-label={t("chat.findNext")} title={t("chat.findNext")}>↓</button>
-        <button type="button" onClick={close} aria-label={t("chat.findClose")} title={t("chat.findClose")}>×</button>
+        <button type="button" disabled={!matches.length} onClick={() => move(-1)} aria-label={t("chat.findPrevious")} title={t("chat.findPrevious")}><IconGlyph glyph="↑" /></button>
+        <button type="button" disabled={!matches.length} onClick={() => move(1)} aria-label={t("chat.findNext")} title={t("chat.findNext")}><IconGlyph glyph="↓" /></button>
+        <button type="button" onClick={close} aria-label={t("chat.findClose")} title={t("chat.findClose")}><IconGlyph glyph="×" /></button>
       </div>
       <div className="conversation-find-hint">
         {t("chat.findScope")}

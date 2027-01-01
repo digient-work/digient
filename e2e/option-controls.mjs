@@ -8,7 +8,9 @@ await mkdir('test-results/ui-send',{recursive:true});
 await build({entryPoints:['e2e/option-controls.fixture.jsx'],bundle:true,platform:'browser',format:'iife',outfile:'test-results/ui-send/consistency-preview.js',define:{'process.env':'{"NODE_ENV":"production"}'},jsx:'automatic',logLevel:'warning'});
 const css=(await Promise.all(['app/globals.css','app/settings.css','app/native-theme.css'].map(p=>readFile(p,'utf8')))).map(x=>x.replace(/^@import[^;]*;/gm,'')).join('\n');
 const js=await readFile('test-results/ui-send/consistency-preview.js');
-const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/preview.js'?'text/javascript':req.url==='/style.css'?'text/css':'text/html');res.end(req.url==='/preview.js'?js:req.url==='/style.css'?css:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body><div id="root"></div><script src="/preview.js"></script></body></html>');});
+const server=createServer((req,res)=>{
+ if(req.url==='/api/appearance/preferences'){res.writeHead(204);res.end();return;}
+ res.setHeader('Content-Type',req.url==='/preview.js'?'text/javascript':req.url==='/style.css'?'text/css':'text/html');res.end(req.url==='/preview.js'?js:req.url==='/style.css'?css:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body><div id="root"></div><script src="/preview.js"></script></body></html>');});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:process.env.E2E_BROWSER_CHANNEL || (process.platform==='win32'?'msedge':undefined),headless:true}),results=[];
 const rgb=(color)=>color.match(/[\d.]+/g).slice(0,3).map(Number);

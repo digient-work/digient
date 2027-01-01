@@ -784,6 +784,7 @@ export const enLocale: LocalePlugin = {
     "chat.findScope": "Searches loaded, expanded conversation content.",
     "chat.findEarlier": "Load earlier messages",
     "chat.loadEarlier": "Scroll up to load earlier messages",
+    "chat.resizeComposer": "Drag or use arrow keys to resize. Double-click or press Enter for automatic height.",
     "chat.scrollToLatest": "Scroll to latest",
     "chat.extensionRequest": "extension request",
     "chat.extensionExpiresIn": "expires in {seconds}s",

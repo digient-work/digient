@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useEffect, useRef, useState } from "react";
 import { refreshScheduledTasks, useScheduledTasks } from "@/hooks/useScheduledTasks";
 import { useI18n } from "@/hooks/useI18n";
@@ -73,7 +74,7 @@ export function ScheduledView({ projectRoots, defaultCwd, onBrowseFolder, onOpen
     // behind a disclosure instead of taking half the page.
     <div className="scheduled-notice scheduled-owner-notice" role="status">
       <div className="scheduled-owner-summary">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="appointment-new">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 8h.01M11 12h1v4h1" />
         </svg>
@@ -174,7 +175,7 @@ export function ScheduledView({ projectRoots, defaultCwd, onBrowseFolder, onOpen
 
         {effectiveMode.kind === "edit" && (
           <>
-            <button type="button" className="scheduled-back" onClick={() => setMode(selected ? { kind: "detail", id: selected.id } : { kind: "list" })}>← {selected ? selected.name : t("scheduled.back")}</button>
+            <button type="button" className="scheduled-back" onClick={() => setMode(selected ? { kind: "detail", id: selected.id } : { kind: "list" })}><IconGlyph glyph="←" /> {selected ? selected.name : t("scheduled.back")}</button>
             <h2 className="scheduled-title">{selected ? t("scheduled.edit") : t("scheduled.new")}</h2>
             <ScheduledTaskEditor
               key={selected?.id ?? "new"}
@@ -193,7 +194,7 @@ export function ScheduledView({ projectRoots, defaultCwd, onBrowseFolder, onOpen
 
         {effectiveMode.kind === "detail" && selected && (
           <>
-            <button type="button" className="scheduled-back" onClick={() => setMode({ kind: "list" })}>← {t("scheduled.back")}</button>
+            <button type="button" className="scheduled-back" onClick={() => setMode({ kind: "list" })}><IconGlyph glyph="←" /> {t("scheduled.back")}</button>
             <header className="scheduled-header">
               <div>
                 <h2 className="scheduled-title">{selected.name}</h2>

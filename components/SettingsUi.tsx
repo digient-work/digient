@@ -858,7 +858,7 @@ export function ConfigListAction({ active = false, children, className, onClick,
         aria-current={active ? "page" : undefined}
         className={["config-list-action-button", className].filter(Boolean).join(" ")}
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="list-add">
           <path d="M12 5v14M5 12h14" />
         </svg>
         {children}

@@ -19,7 +19,7 @@ function LineStats({ added, removed }: { added?: number; removed?: number }) {
 
 function Chevron({ className }: { className?: string }) {
   return (
-    <svg className={className} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="pan-end">
       <polyline points="4.5 2.5 8 6 4.5 9.5" />
     </svg>
   );
@@ -86,7 +86,7 @@ export function TurnWrittenFiles({ files, onOpenFile, sessionId }: {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        <svg className="turn-files-header-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
+        <svg className="turn-files-header-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true" data-ui-icon="text-x-patch">
           <rect x="1.5" y="1.5" width="11" height="11" rx="2" />
           <path d="M7 3.8v4M5 5.8h4M5 10h4" />
         </svg>

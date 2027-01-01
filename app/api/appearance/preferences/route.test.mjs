@@ -30,12 +30,13 @@ test("remote UI preferences are tenant-specific and bootstrap cannot replace sav
   assert.deepEqual(await GET(request()).json(), {});
   assert.equal((await PATCH(request({ "pi-locale": "zh-CN" }))).status, 200);
   await PATCH(request({ "pi-locale": "en", "pi-theme": "dark" }, "?initial=1"));
-  await PATCH(request({ "pi-chat-content-font-size": "18" }));
-  const saved = { "pi-locale": "zh-CN", "pi-theme": "dark", "pi-chat-content-font-size": "18" };
+  const appearance = { "pi-chat-content-font-size": "18", "pi-frosted-glass": "true", "pi-iridescent-waves": "fireworks" };
+  await PATCH(request(appearance));
+  const saved = { "pi-locale": "zh-CN", "pi-theme": "dark", ...appearance };
   assert.deepEqual(await GET(request()).json(), saved);
   for (const body of [{ "pi-theme": "invalid" }, { "pi-locale": "de" }, { "pi-chat-drafts-v1": "secret" },
     { "pi-chat-content-width": "2001" }, { "pi-web:remote-workspaces": "secret", "pi-theme": "light" },
-    { "pi-palette-dark": "url(x)" }, { constructor: "x" }]) {
+    { "pi-palette-dark": "url(x)" }, { "pi-frosted-glass": "yes" }, { "pi-iridescent-waves": "1" }, { constructor: "x" }]) {
     assert.equal((await PATCH(request(body))).status, 400);
   }
   assert.equal((await PATCH(request({ "pi-theme": "light" }, "", { Origin: "https://other.example" }))).status, 403);

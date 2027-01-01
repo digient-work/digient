@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { useTheme } from "@/hooks/useTheme";
-import { DEFAULT_PALETTE, THEME_OPTIONS } from "@/lib/theme";
+import { DEFAULT_PALETTE, THEME_OPTIONS, VISUAL_EFFECTS } from "@/lib/theme";
 import { isTauriDesktop, openPathNative } from "@/lib/desktop-native";
-import { ConfigButton } from "./SettingsUi";
+import { ConfigButton, ConfigSwitch } from "./SettingsUi";
 import { ThemeIcon } from "./ThemeIcon";
 import { FontSettings } from "./FontSettings";
 import { ChatBackgroundSettings } from "./ChatBackgroundSettings";
+import { IconThemeSettings } from "./IconThemeSettings";
 
 export function AppearanceSettings() {
   const { t } = useI18n();
-  const { preference, setThemePreference, theme, palette, setPalette } = useTheme();
+  const { preference, setThemePreference, theme, palette, setPalette,
+    frostedGlass, setFrostedGlass, visualEffect, setVisualEffect } = useTheme();
   const [customCssBusy, setCustomCssBusy] = useState(false);
   const [customCssError, setCustomCssError] = useState(false);
 
@@ -49,6 +51,26 @@ export function AppearanceSettings() {
             ))}
           </div>
         </div>
+        <div className="settings-option">
+          <span className="settings-option-text">
+            <span className="settings-option-title">{t("settings.frostedGlass")}</span>
+            <span className="settings-option-hint" id="glass-hint">{t("settings.frostedGlassHint")}</span>
+          </span>
+          <ConfigSwitch label={t("settings.frostedGlass")} describedBy="glass-hint"
+            checked={frostedGlass} onChange={setFrostedGlass} />
+        </div>
+        <div className="settings-option visual-effect-row">
+          <span className="settings-option-title" id="effect-label">{t("settings.visualEffect")}</span>
+          <div className="settings-choice-group visual-effect-options" role="radiogroup" aria-labelledby="effect-label">
+            {VISUAL_EFFECTS.map(mode => (
+              <label key={mode}>
+                <input type="radio" name="visual-effect" className="sr-only" value={mode}
+                  checked={visualEffect === mode} onChange={() => setVisualEffect(mode)} />
+                {t(`settings.effect.${mode}`)}
+              </label>
+            ))}
+          </div>
+        </div>
         <div className="theme-palette">
           <div className="theme-palette-row">
             <label>
@@ -72,6 +94,7 @@ export function AppearanceSettings() {
       </section>
 
       <ChatBackgroundSettings />
+      <IconThemeSettings />
       <FontSettings />
 
       <section className="settings-general-section">

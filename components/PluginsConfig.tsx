@@ -963,11 +963,11 @@ export function PluginsConfig({
           <ConfigSidebar>
             <ConfigSidebarList>
               <ConfigSidebarItem className="plugin-marketplace-entry" active={discovering} onClick={() => { setDiscovering(true); setAddMode(false); }}>
-                <svg className="plugin-marketplace-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="plugin-marketplace-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="system-software-install">
                   <path d="M3 10 5 4h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 13v7h14v-7M10 20v-6h4v6M9 10l1-6M15 10l-1-6" />
                 </svg>
                 <ConfigSidebarText>{t("plugins.discover")}</ConfigSidebarText>
-                <svg className="plugin-marketplace-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+                <svg className="plugin-marketplace-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="go-next"><path d="m9 5 7 7-7 7" /></svg>
               </ConfigSidebarItem>
               {loading ? (
                 <div className="config-sidebar-message">

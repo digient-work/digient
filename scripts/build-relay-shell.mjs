@@ -30,8 +30,9 @@ await build({
 
 cpSync(join(root, "relay-shell", "index.html"), join(shell, "index.html"));
 cpSync(join(root, "relay-shell", "sw.js"), join(out, "tunnel-sw.js"));
-cpSync(join(root, "public", "icons", "icon-192.png"), join(shell, "icon-192.png"));
-cpSync(join(root, "public", "icons", "icon-512.png"), join(shell, "icon-512.png"));
+for (const icon of ["icon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+  cpSync(join(root, "public", "icons", icon), join(shell, icon));
+}
 writeFileSync(join(shell, "manifest.webmanifest"), JSON.stringify({
   id: "/__shell/",
   name: "Pi",

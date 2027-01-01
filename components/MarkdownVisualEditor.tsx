@@ -70,7 +70,7 @@ export function MarkdownVisualEditor(props: Props) {
           {action === "h1" || action === "h2" || action === "h3" ? action.toUpperCase() : (
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
               fill="none" stroke="currentColor" strokeWidth={action === "bold" ? 3 : 1.8}
-              strokeLinecap="round" strokeLinejoin="round"><path d={icons[action]} /></svg>
+              strokeLinecap="round" strokeLinejoin="round" data-ui-icon={"format-" + action}><path d={icons[action]} /></svg>
           )}
         </button>
       ))}

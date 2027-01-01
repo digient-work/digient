@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useEffect, useState, type ReactNode } from "react";
 import type { SessionInfo } from "@/lib/types";
 import { useI18n } from "@/hooks/useI18n";
@@ -94,7 +95,7 @@ function BackgroundGroup({ id, name, origin }: { id: string; name: string; origi
     <button key={s.id} title={s.cwd} onClick={() => session(s.id)}>{s.name || s.firstMessage || s.id}</button>);
   return <>
     <div className="workspace-row">
-      {connected && <button aria-expanded={open} aria-label={name} onClick={expand}>{open ? "▾" : "▸"}</button>}
+      {connected && <button aria-expanded={open} aria-label={name} onClick={expand}><IconGlyph glyph={open ? "▾" : "▸"} /></button>}
       <button className="workspace-name" title={origin || name} onClick={() => void switchWorkspace(id)}>{name}</button>
       {!connected ? <button onClick={() => void switchWorkspace(id)}>{t("remoteWorkspace.connect")}</button>
         : offline ? <span title={t("remoteWorkspace.offline")}>!</span>
@@ -102,14 +103,14 @@ function BackgroundGroup({ id, name, origin }: { id: string; name: string; origi
     </div>
     {finished && connected && <button className="workspace-link" onClick={() => session(finished)}>{t("remoteWorkspace.finished")}</button>}
     {open && connected && <div className="workspace-links">
-      {summary?.chatWorkspaceCwd && <button onClick={() => void switchWorkspace(id, "?cwd=" + encodeURIComponent(summary.chatWorkspaceCwd))}>＋ {t("sidebar.newChat")}</button>}
+      {summary?.chatWorkspaceCwd && <button onClick={() => void switchWorkspace(id, "?cwd=" + encodeURIComponent(summary.chatWorkspaceCwd))}><IconGlyph glyph="＋" /> {t("sidebar.newChat")}</button>}
       {views.map(view => <button key={view} onClick={() => void switchWorkspace(id, "?view=" + view)}>{t("sidebar." + view)}</button>)}
       {chats.length > 0 && <details><summary>{t("sidebar.chats")} · {chats.length}</summary>{rows(chats)}</details>}
       {projects.size > 0 && <details open>
         <summary>{t("sidebar.projects")} · {projects.size}</summary>
         {[...projects].map(([root, items]) => <details key={root}>
           <summary title={root}>{root.split(/[\\/]/).pop() || root}</summary>
-          <button onClick={() => void switchWorkspace(id, "?cwd=" + encodeURIComponent(root))}>＋ {t("sidebar.newChat")}</button>
+          <button onClick={() => void switchWorkspace(id, "?cwd=" + encodeURIComponent(root))}><IconGlyph glyph="＋" /> {t("sidebar.newChat")}</button>
           {rows(items)}
         </details>)}
       </details>}
@@ -129,7 +130,7 @@ export function WorkspaceGroups({ phrases }: { phrases?: ReactNode }) {
       {groups.filter(i => i.id !== activeId).map(i => <BackgroundGroup key={i.id} {...i} />)}
     </div>
     <button className="workspace-current" title={current.origin || current.name} aria-expanded={!folded} onClick={() => setFolded(!folded)}>
-      {folded ? "▸ " : "▾ "}{current.name}
+      <IconGlyph glyph={folded ? "▸" : "▾"} /> {current.name}
     </button>
   </>;
 }

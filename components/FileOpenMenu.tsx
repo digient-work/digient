@@ -98,7 +98,7 @@ export function FileOpenMenu({ filePath, downloadUrl, compact }: Props) {
       ref={trigger} aria-haspopup="menu" aria-expanded={open} title={label} aria-label={label}
       onClick={() => { setApps(null); setOpen(!open); }}>
       {!compact && label}
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" data-ui-icon="pan-down">
         <path d="m4 6 4 4 4-4" />
       </svg>
     </button>

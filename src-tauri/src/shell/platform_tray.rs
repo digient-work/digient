@@ -136,10 +136,19 @@ pub fn build_platform_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::E
     let show_item = MenuItem::with_id(app, "show", "Show Digient Desktop", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "Quit Digient Desktop", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
-    let icon = app
-        .default_window_icon()
-        .cloned()
-        .ok_or_else(|| std::io::Error::other("missing default window icon"))?;
+    // The tray is 16 logical pixels on the primary display. Use the
+    // simplified artwork exported for each common Windows scale factor.
+    let scale = app
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map_or(1.0, |monitor| monitor.scale_factor());
+    let icon = match (16.0 * scale).round() as u32 {
+        0..=16 => tauri::include_image!("icons/16x16.png"),
+        17..=20 => tauri::include_image!("icons/20x20.png"),
+        21..=24 => tauri::include_image!("icons/24x24.png"),
+        _ => tauri::include_image!("icons/32x32.png"),
+    };
 
     let _tray = TrayIconBuilder::new()
         .icon(icon)

@@ -1,3 +1,4 @@
+import { fileIconNames } from "@/lib/icon-theme";
 import type { CSSProperties } from "react";
 
 
@@ -53,6 +54,7 @@ function CatppuccinIcon({ name, size = 14 }: IconProps & { name: CatppuccinIconN
     <span
       aria-hidden="true"
       className="catppuccin-file-icon"
+      data-ui-icon={fileIconNames[name]}
       style={style}
     />
   );

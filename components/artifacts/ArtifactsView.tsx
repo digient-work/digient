@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { isImeComposing } from "@/lib/ime";
@@ -61,7 +62,7 @@ const PREVIEW_MIN_WIDTH = 360;
 
 function StarIcon({ filled }: { filled: boolean }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true" data-ui-icon="starred">
       <path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5z" />
     </svg>
   );
@@ -488,7 +489,7 @@ export function ArtifactsView({ runningCount, onOpenInConversation, onContinueIn
           <>
             <div className="artifacts-detail-source">
               <button type="button" className="scheduled-back artifacts-back" onClick={() => selectItem(null)}>
-                ← {t("artifacts.page.back")}
+                <IconGlyph glyph="←" /> {t("artifacts.page.back")}
               </button>
               <span className="artifacts-detail-session" title={current.sessionTitle}>
                 {current.sessionTitle} · {formatRelativeTime(current.updated, locale)}
@@ -574,7 +575,7 @@ export function ArtifactsView({ runningCount, onOpenInConversation, onContinueIn
                         title={t("artifacts.page.continueInNewChat")}
                         aria-label={t("artifacts.page.continueInNewChat")}
                       >
-                        <svg {...ARTIFACT_TOOLBAR_ICON}>
+                        <svg {...ARTIFACT_TOOLBAR_ICON} data-ui-icon="document-edit">
                           <path d="M12 20h9" />
                           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                         </svg>
@@ -587,7 +588,7 @@ export function ArtifactsView({ runningCount, onOpenInConversation, onContinueIn
                         title={label}
                         aria-label={label}
                       >
-                        <svg {...ARTIFACT_TOOLBAR_ICON}>
+                        <svg {...ARTIFACT_TOOLBAR_ICON} data-ui-icon="mail-message-new">
                           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                       </button>

@@ -3,6 +3,7 @@ import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium} from 'playwright';
+import {checkIconThemes} from './icon-themes.mjs';
 
 const out='test-results/appearance';await mkdir(out,{recursive:true});
 await build({entryPoints:['e2e/appearance.fixture.jsx'],bundle:true,platform:'browser',format:'iife',
@@ -11,6 +12,12 @@ const js=await readFile(out+'/preview.js');
 const css=(await Promise.all(['app/globals.css','app/settings.css','app/native-theme.css'].map(p=>readFile(p,'utf8'))))
   .map(s=>s.replace(/^@import[^;]*;/gm,'')).join('\n');
 const serve=async(req,res)=>{
+  if(req.url.startsWith('/icons/catppuccin/') && /^\/icons\/catppuccin\/(latte|mocha)\/[a-z_-]+\.svg$/.test(req.url)) {
+    res.setHeader('Content-Type','image/svg+xml');
+    res.end(await readFile('public'+req.url));return;
+  }
+  // Exercise the browser's local preferences and chat background across reloads.
+  if(req.url==='/api/appearance/preferences'){res.writeHead(204);res.end();return;}
   if(req.url.startsWith('/api/')){
     res.setHeader('Content-Type','application/json');
     res.end(JSON.stringify(req.url.startsWith('/api/chat-settings')
@@ -25,11 +32,74 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:process.env.E2E_BROWSER_CHANNEL});
 try{
+  await checkIconThemes(browser,url,out,process.env.E2E_ICON_ARCHIVE);
   for(const theme of ['light','dark'])for(const width of [1464,1280,1024,800,640,390,320]){
     const page=await browser.newPage({viewport:{width,height:820},colorScheme:theme,reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(theme=>{localStorage.setItem('pi-theme',theme);localStorage.setItem('pi-locale','en');},theme);
     await page.goto(url);await page.locator('.settings-font-section').waitFor();
+    const glass=page.getByRole('switch',{name:'Frosted glass',exact:true});
+    const modes=page.getByRole('radiogroup',{name:'Visual effects',exact:true});
+    const radio=mode=>modes.locator('input[value="'+mode+'"]');
+    const chooseEffect=mode=>radio(mode).locator('..').click();
+    assert.equal(await modes.getByRole('radio').count(),6);
+    assert.ok(await modes.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const waves=radio('waves');
+    const effectLayer=page.locator('.settings-dialog-surface > .visual-effect-layer');
+    assert.equal(await waves.isChecked(),false);
+    assert.equal(await effectLayer.count(),0);
+    assert.equal(await glass.isChecked(),false);
+    await glass.click();
+    const surface=page.locator('.settings-dialog-surface');
+    const blur=()=>surface.evaluate(el=>getComputedStyle(el,'::before').backdropFilter);
+    assert.match(await blur(),/blur\(/);
+    await chooseEffect('waves');
+    await effectLayer.waitFor();
+    assert.equal(await effectLayer.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    if(width===1280 || width===320) {
+      await page.reload();
+      await glass.waitFor();
+      assert.equal(await glass.isChecked(),true);
+      assert.match(await blur(),/blur\(/);
+      assert.equal(await waves.isChecked(),true);
+      await page.screenshot({path:out+'/waves-glass-'+theme+'-'+width+'.png'});
+    }
+    await glass.click();
+    assert.equal(await blur(),'none');
+    assert.equal(await page.locator('html').getAttribute('data-frosted-glass'),null);
+    if(width===1280 || width===320) {
+      await page.screenshot({path:out+'/waves-'+theme+'-'+width+'.png'});
+      const pixels=()=>effectLayer.evaluate(el=>el.toDataURL());
+      const shell=page.locator('.app-shell > .visual-effect-layer');
+      const paused=await shell.evaluate(el=>el.toDataURL());
+      const still=await pixels();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      assert.ok(await pixels()===still,'Reduced motion keeps the waves still');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.waitForFunction(before=>document.querySelector('.settings-dialog-surface > .visual-effect-layer').toDataURL()!==before,still);
+      assert.ok(await shell.evaluate(el=>el.toDataURL())===paused);
+      await page.emulateMedia({reducedMotion:'reduce'});
+    }
+    for(const mode of ['sound','fireworks','cyber','rust']) {
+      await chooseEffect(mode);
+      assert.equal(await modes.locator('input:checked').count(),1);
+      assert.equal(await page.locator('html').getAttribute('data-visual-effect'),mode);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('pi-iridescent-waves')),mode);
+      if(width===1280 || width===320) {
+        await page.screenshot({path:out+'/'+mode+'-'+theme+'-'+width+'.png'});
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        const changed=await effectLayer.evaluate(async el=>{
+          const initial=el.toDataURL();
+          await new Promise(resolve=>setTimeout(resolve,200));
+          return el.toDataURL()!==initial;
+        });
+        assert.equal(changed,mode!=='rust',mode+' motion');
+        await page.emulateMedia({reducedMotion:'reduce'});
+      }
+    }
+    await chooseEffect('off');
+    assert.equal(await effectLayer.count(),0);
+    assert.equal(await page.locator('html').getAttribute('data-visual-effect'),null);
     // Chat backgrounds never change the shared window or settings canvas.
     const group=page.locator('.chat-bg-settings');
     const choose=mode=>group.locator('input[value="'+mode+'"]').locator('..').click();
@@ -94,6 +164,25 @@ try{
     assert.equal(await page.locator('.settings-theme-options').evaluate(el=>el.scrollWidth<=el.clientWidth),true,'Mode labels must fit without clipping');
     assert.deepEqual(errors,[]);await page.close();
   }
+  const zh=await browser.newPage({viewport:{width:1280,height:820},locale:'zh-CN',reducedMotion:'reduce'});
+  await zh.addInitScript(()=>{
+    localStorage.setItem('pi-locale','zh-CN');
+    localStorage.setItem('pi-theme','dark');
+    if (!localStorage.getItem('pi-iridescent-waves')) localStorage.setItem('pi-iridescent-waves','true');
+  });
+  await zh.goto(url);
+  const options=zh.getByRole('radiogroup',{name:'幻彩效果'});
+  await options.waitFor();
+  assert.deepEqual(await options.locator('label').allTextContents(),['关闭','波浪','音波','烟花','赛博','铁锈']);
+  assert.ok(await options.getByRole('radio',{name:'波浪'}).isChecked());
+  for (const mode of ['sound','fireworks','cyber','rust','waves']) {
+    await options.locator('input[value="'+mode+'"]').locator('..').click();
+    await zh.reload();
+    await options.waitFor();
+    assert.equal(await options.locator('input:checked').inputValue(),mode);
+    await zh.screenshot({path:out+'/'+mode+'-zh.png'});
+  }
+  await zh.close();
   await writeFile(out+'/results.json',JSON.stringify({themes:['light','dark'],widths:[1464,1280,1024,800,640,390,320]},null,2));
   console.log('PASS: chat backgrounds, image import, restore, neutral settings, light/dark, desktop and narrow widths');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

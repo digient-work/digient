@@ -680,6 +680,7 @@ function ModelNoticeBanner({ tone, title, body, action, onClose, dismissLabel }:
         strokeLinejoin="round"
         style={{ flexShrink: 0, marginTop: 1 }}
         aria-hidden="true"
+        data-ui-icon="dialog-warning"
       >
         <path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z" />
         <line x1="12" y1="9" x2="12" y2="13" />
@@ -834,6 +835,60 @@ export function ModelScopeWarningBanner({
       ) : undefined}
       onClose={onDismiss}
       dismissLabel={dismissLabel}
+    />
+  );
+}
+
+function fitDraftHeight(area: HTMLTextAreaElement) {
+  if (area.dataset.manualHeight) return;
+  area.style.height = "auto";
+  if (area.value) area.style.height = `${Math.min(area.scrollHeight, 200)}px`;
+}
+
+function ComposerResizeHandle({ textarea }: { textarea: React.RefObject<HTMLTextAreaElement | null> }) {
+  const { t } = useI18n();
+  const drag = useRef<{ id: number; y: number; height: number } | null>(null);
+
+  function resize(height: number) {
+    const area = textarea.current;
+    if (!area) return;
+    area.dataset.manualHeight = "true";
+    area.style.height = `${Math.max(0, height)}px`;
+    // Store the actual size after CSS applies the line and viewport limits.
+    area.style.height = `${area.offsetHeight}px`;
+  }
+
+  function reset() {
+    const area = textarea.current;
+    if (!area) return;
+    delete area.dataset.manualHeight;
+    fitDraftHeight(area);
+  }
+
+  return (
+    <button
+      type="button"
+      className="composer-resize-handle"
+      aria-label={t("chat.resizeComposer")}
+      title={t("chat.resizeComposer")}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary || !textarea.current) return;
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = { id: event.pointerId, y: event.clientY, height: textarea.current.offsetHeight };
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current;
+        if (start?.id === event.pointerId) resize(start.height + start.y - event.clientY);
+      }}
+      onLostPointerCapture={() => { drag.current = null; }}
+      onDoubleClick={reset}
+      onClick={(event) => { if (event.detail === 0) reset(); }}
+      onKeyDown={(event) => {
+        if (!textarea.current || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+        event.preventDefault();
+        resize(textarea.current.offsetHeight + (event.key === "ArrowUp" ? 24 : -24));
+      }}
     />
   );
 }
@@ -1000,8 +1055,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       requestAnimationFrame(() => {
         if (!ta) return;
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     pasteText(text: string) {
@@ -1026,8 +1080,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       setHashQuery(null);
       requestAnimationFrame(() => {
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     insertIfEmpty(text: string) {
@@ -1041,8 +1094,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       requestAnimationFrame(() => {
         if (!ta) return;
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     replaceMessage(message: UserMessage) {
@@ -1069,8 +1121,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       requestAnimationFrame(() => {
         if (!ta) return;
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
       return true;
     },
@@ -1089,8 +1140,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
         if (!ta) return;
         ta.focus();
         ta.setSelectionRange(combined.length, combined.length);
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     rekeyDraft(previousKey: string, nextKey: string) {
@@ -1196,8 +1246,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
         if (!ta) return;
         ta.focus();
         ta.setSelectionRange(ta.value.length, ta.value.length);
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     insertText(text: string) {
@@ -1221,8 +1270,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
         const pos = start + sep.length + text.length;
         ta.setSelectionRange(pos, pos);
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     insertQuote(text: string) {
@@ -1245,8 +1293,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
         const pos = start + inserted.length;
         ta.setSelectionRange(pos, pos);
         ta.focus();
-        ta.style.height = "auto";
-        ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+        fitDraftHeight(ta);
       });
     },
     addImages(files: File[]) {
@@ -1363,7 +1410,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
     clearImages();
     clearAttachedFiles();
     if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
+      fitDraftHeight(textareaRef.current);
     }
   }, [clearAttachedFiles, clearImages, draftKey, setHashQuery]);
 
@@ -1410,8 +1457,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
   const resizeTextarea = useCallback(() => {
     const ta = textareaRef.current;
     if (!ta) return;
-    ta.style.height = "auto";
-    if (ta.value) ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+    fitDraftHeight(ta);
   }, []);
 
   useLayoutEffect(resizeTextarea, [value, fontSize, resizeTextarea]);
@@ -1712,8 +1758,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       if (!el) return;
       el.focus();
       el.setSelectionRange(newPos, newPos);
-      el.style.height = "auto";
-      el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+      fitDraftHeight(el);
     });
   }, [atQuery, value, setHashQuery]);
 
@@ -1774,8 +1819,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       if (!area) return;
       area.focus();
       area.setSelectionRange(restoredText.length, restoredText.length);
-      area.style.height = "auto";
-      area.style.height = `${Math.min(area.scrollHeight, 200)}px`;
+      fitDraftHeight(area);
     });
   }, [setHashQuery, value]);
 
@@ -1789,8 +1833,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
       if (!ta) return;
       ta.focus();
       ta.setSelectionRange(nextValue.length, nextValue.length);
-      ta.style.height = "auto";
-      ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+      fitDraftHeight(ta);
     });
   }, []);
 
@@ -2041,13 +2084,6 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
     [isMobile, enterSendMode, isStreaming, onSteer, onFollowUp, onAbort, extensionUiOpen, extensionUiWaiting, slashMenuOpen, slashQuery, displayedSlashCommands, slashActiveIndex, applySlashCommand, sendQueued, handleSend, getNextSlashIndex, hashMenuOpen, hashQuery, hashMatches, hashActiveIndex, applyHashCompletion, atMenuOpen, atQuery, atMatches, atActiveIndex, applyAtCompletion, historyMenuOpen, inputHistory, historyActiveIndex, applyHistoryInput, value, setHashActiveIndex, setHashMenuOpen]
   );
 
-  const handleInput = useCallback(() => {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    ta.style.height = "auto";
-    ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
-  }, []);
-
   const handlePaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const items = Array.from(e.clipboardData?.items ?? []);
     const html = e.clipboardData?.getData("text/html") ?? "";
@@ -2152,9 +2188,9 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
     requestAnimationFrame(() => {
       ta.focus();
       ta.setSelectionRange(start + file.text.length, start + file.text.length);
-      handleInput();
+      resizeTextarea();
     });
-  }, [removeAttachedFile, updateAtQuery, handleInput]);
+  }, [removeAttachedFile, updateAtQuery, resizeTextarea]);
 
   useEffect(() => {
     if (slashQuery === null) {
@@ -2428,7 +2464,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" data-ui-icon="edit-undo">
                     <polyline points="9 14 4 9 9 4" />
                     <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
                   </svg>
@@ -2452,7 +2488,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             borderRadius: "var(--radius-sm)", fontSize: "var(--fs-caption)", color: "rgba(180,130,0,0.9)",
             display: "flex", alignItems: "center", gap: 6,
           }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} data-ui-icon="view-refresh">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
             </svg>
@@ -2475,7 +2511,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             borderRadius: "var(--radius-sm)", fontSize: "var(--fs-caption)", color: "var(--text-muted)",
             display: "flex", alignItems: "center", gap: 6,
           }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} data-ui-icon="vcs-branch">
               <line x1="6" y1="3" x2="6" y2="15" />
               <circle cx="18" cy="6" r="3" />
               <circle cx="6" cy="18" r="3" />
@@ -2500,7 +2536,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             borderRadius: "var(--radius-sm)", fontSize: "var(--fs-caption)", color: "rgba(5,150,105,0.95)",
             display: "flex", alignItems: "center", gap: 6,
           }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} data-ui-icon="emblem-ok">
               <polyline points="20 6 9 17 4 12" />
             </svg>
             {compactResultText}
@@ -2513,7 +2549,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             borderRadius: "var(--radius-sm)", fontSize: "var(--fs-caption)", color: "var(--text-muted)",
             display: "flex", alignItems: "center", gap: 6,
           }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} data-ui-icon="dialog-information">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -2565,7 +2601,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     cursor: "pointer", padding: 0, color: "var(--text-muted)",
                   }}
                 >
-                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" data-ui-icon="window-close">
                     <line x1="1" y1="1" x2="7" y2="7" /><line x1="7" y1="1" x2="1" y2="7" />
                   </svg>
                 </button>
@@ -2593,7 +2629,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                   onClick={() => removeAttachedFile(file.id)}
                   aria-label={t("chat.removeAttachment", { name: file.name })}
                 >
-                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" data-ui-icon="window-close">
                     <line x1="1" y1="1" x2="7" y2="7" /><line x1="7" y1="1" x2="1" y2="7" />
                   </svg>
                 </button>
@@ -2655,6 +2691,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
+                  data-ui-icon="document-open-recent"
                 >
                   <path d="M3 12a9 9 0 1 0 3-6.7" />
                   <path d="M3 4v5h5" />
@@ -2978,6 +3015,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             // run that will take this message as a steer / follow-up.
             data-state={compact ? undefined : bashMode ? "bash" : undefined}
           >
+          {!compact && <ComposerResizeHandle textarea={textareaRef} />}
           <div
             className="chat-composer-editor"
             style={{
@@ -3004,7 +3042,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
               className="native-toolbar-button composer-attach-button"
               data-active={attachedImages.length > 0 || attachedFiles.length > 0 || undefined}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="mail-attachment">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -3039,7 +3077,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
               updateAtQuery(el.value, el.selectionStart);
               updateHashQuery(el.value, el.selectionStart);
             }}
-            onInput={handleInput}
+            onInput={resizeTextarea}
             onPaste={handlePaste}
             placeholder={
               isStreaming && (onSteer || onFollowUp)
@@ -3063,7 +3101,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
               lineHeight: 1.6,
               fontFamily: "inherit",
               minHeight: compact ? 96 : 24,
-              maxHeight: 200,
+              maxHeight: compact ? 200 : undefined,
               overflow: "auto",
             }}
           />
@@ -3085,7 +3123,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                 onClearDraft?.();
                 textareaRef.current?.focus();
               }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" data-ui-icon="edit-clear">
                 <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
               </svg>
             </button>
@@ -3099,7 +3137,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
               title={t("chat.sideChatHint")}
               aria-label={t("chat.sideChat")}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="mail-message-new">
                 <path d="M21 12a8 8 0 0 1-8 8H5.5a2 2 0 0 1-1.4-3.4A8 8 0 1 1 21 12z" /><path d="M13 8.5v7M9.5 12h7" />
               </svg>
             </button>
@@ -3115,9 +3153,9 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             style={{ flexShrink: 0, alignSelf: "flex-end", ...(compact ? { display: "flex", alignItems: "center", gap: 6 } : null) }}
           >
             {showStop ? (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-ui-icon="process-stop"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
             ) : (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="mail-send">
                 <line x1="8" y1="13" x2="8" y2="3.5" /><polyline points="3.5 7.5 8 3 12.5 7.5" />
               </svg>
             )}
@@ -3226,7 +3264,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                 }}
               >
                 {/* An icon like its neighbours; the label stays in title/aria-label. */}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="preferences-system">
                   <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
                   <circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" />
                 </svg>
@@ -3277,7 +3315,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     transition: "background var(--dur-fast) var(--ease-native), color var(--dur-fast) var(--ease-native)",
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="preferences-system">
                     <line x1="4" y1="7" x2="14" y2="7" /><line x1="18" y1="7" x2="20" y2="7" /><circle cx="16" cy="7" r="2" />
                     <line x1="4" y1="17" x2="6" y2="17" /><line x1="10" y1="17" x2="20" y2="17" /><circle cx="8" cy="17" r="2" />
                   </svg>
@@ -3391,7 +3429,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                    title={t("chat.stopCompaction")}
                    aria-label={t("chat.stopCompaction")}
                 >
-                  <svg width="12" height="12" viewBox="0 0 10 10" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" fill="currentColor" /></svg>{(!isCompact || controlsMenuOpen) && <span style={{ whiteSpace: "nowrap" }}>{summarizationRetry ? t("chat.compactingRetry", { attempt: summarizationRetry.attempt, max: summarizationRetry.maxAttempts }) : t("chat.compacting")}</span>}
+                  <svg width="12" height="12" viewBox="0 0 10 10" fill="none" data-ui-icon="process-stop"><rect x="2" y="2" width="6" height="6" rx="1" fill="currentColor" /></svg>{(!isCompact || controlsMenuOpen) && <span style={{ whiteSpace: "nowrap" }}>{summarizationRetry ? t("chat.compactingRetry", { attempt: summarizationRetry.attempt, max: summarizationRetry.maxAttempts }) : t("chat.compacting")}</span>}
                 </button>
               </div>
             )}
@@ -3421,7 +3459,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     transition: "background var(--dur-fast) var(--ease-native), color var(--dur-fast) var(--ease-native)",
                   }}
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" data-ui-icon="applications-system">
                     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
                   </svg>
                   {(!isCompact || controlsMenuOpen) && <span style={{ whiteSpace: "nowrap" }}>{toolPresetLabel}</span>}
@@ -3506,7 +3544,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                 }}
                 className="composer-controls-close"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" data-ui-icon="view-more">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>

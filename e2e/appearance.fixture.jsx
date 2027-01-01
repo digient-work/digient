@@ -2,6 +2,8 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {I18nProvider} from '../hooks/useI18n';
 import {SettingsPanel} from '../components/SettingsPanel';
+import {VisualEffectLayer} from '../components/VisualEffectLayer';
+import {IconThemeStyles} from '../components/IconThemeStyles';
 import {THEME_INIT_SCRIPT} from '../lib/theme';
 import {FONT_INIT_SCRIPT} from '../lib/font-preferences';
 
@@ -10,6 +12,8 @@ window.eval(THEME_INIT_SCRIPT);
 window.eval(FONT_INIT_SCRIPT);
 createRoot(document.getElementById('root')).render(<I18nProvider>
   <div className="app-shell" style={{height:'100dvh'}}>
+    <VisualEffectLayer paused />
+    <IconThemeStyles />
     <SettingsPanel cwd={null} sessionId={null} initialSection="appearance" onClose={()=>{}}
       onSessionReloaded={()=>{}} quoteSelectionEnabled onQuoteSelectionChange={()=>{}}
       soundEnabled={false} onSoundToggle={()=>{}}/>

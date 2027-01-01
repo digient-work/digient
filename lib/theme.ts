@@ -1,3 +1,11 @@
+export const VISUAL_EFFECTS = ["off", "waves", "sound", "fireworks", "cyber", "rust"] as const;
+export type VisualEffect = typeof VISUAL_EFFECTS[number];
+
+// The original switch stored a boolean string under the same preference key.
+export function readVisualEffect(value: string | null): VisualEffect {
+  return VISUAL_EFFECTS.find(mode => mode === value) ?? (value === "true" ? "waves" : "off");
+}
+
 export const THEME_OPTIONS = [
   { id: "auto", label: "settings.themeSystem" },
   { id: "light", label: "settings.themeLight" },
@@ -43,6 +51,10 @@ export const THEME_INIT_SCRIPT = `(function(){
   try {
     var s=localStorage.getItem("pi-theme");
     if(${JSON.stringify(THEME_OPTIONS.map((option) => option.id))}.includes(s)) t=s;
+    if(localStorage.getItem("pi-frosted-glass")==="true") r.toggleAttribute("data-frosted-glass",true);
+    var fx=localStorage.getItem("pi-iridescent-waves");
+    if(fx==="true") fx="waves";
+    if(fx!=="off" && ${JSON.stringify(VISUAL_EFFECTS)}.includes(fx)) r.dataset.visualEffect=fx;
   } catch(e){}
   if(t==="auto") t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
   r.dataset.theme=t;

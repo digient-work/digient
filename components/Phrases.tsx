@@ -19,7 +19,7 @@ export function PhrasePicker({ onManage, onInsert }: { onManage: () => void; onI
   return (
     <AppSelect className="sidebar-header-row phrase-trigger" aria-label={t("phrases.name")} value="" options={options}
       placeholder={<span className="phrase-trigger-label">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" data-ui-icon="bookmarks">
           <path d="M4 4h16v13H9l-5 4V4Zm4 5h8m-8 4h5" />
         </svg>
         {t("phrases.name")}

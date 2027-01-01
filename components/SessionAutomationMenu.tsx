@@ -45,7 +45,7 @@ export function SessionAutomationMenu({
           transition: "background var(--dur-fast) var(--ease-native), color var(--dur-fast) var(--ease-native)",
         }}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="weather-storm">
           {/* Not a gear: the sidebar gear opens app Settings, this opens per-session automation. */}
           <path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z" />
         </svg>
@@ -70,7 +70,7 @@ export function SessionAutomationMenu({
                   onCompact();
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="view-restore">
                   <polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" />
                   <line x1="10" y1="14" x2="3" y2="21" /><line x1="21" y1="3" x2="14" y2="10" />
                 </svg>

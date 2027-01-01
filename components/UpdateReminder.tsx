@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useEffect, useState } from "react";
 import { APP_UPDATES_ENABLED } from "@/lib/app-update-policy";
 import type { AppUpdateInfo, AppUpdatesResponse } from "@/lib/app-update-types";
@@ -121,7 +122,7 @@ export function UpdateReminder({ onOpenSettings }: { onOpenSettings: () => void 
     >
       <div className="native-update-reminder-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 10px" }}>
         <div className="native-update-reminder-title" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "var(--fs-body)", fontWeight: "var(--fw-bold)" }}>
-          <span className="native-update-reminder-icon" aria-hidden="true" style={{ color: "var(--accent)", fontSize: 16 }}>↑</span>
+          <span className="native-update-reminder-icon" aria-hidden="true" style={{ color: "var(--accent)", fontSize: 16 }}><IconGlyph glyph="↑" /></span>
           {t("updates.available")}
         </div>
         <button

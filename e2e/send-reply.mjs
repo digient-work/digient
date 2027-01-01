@@ -97,7 +97,24 @@ export async function checkSendReply(browser, base, { agentDir, cwd }) {
 
     // The composer path: typed, sent with Enter, streamed back into the page.
     const composer = page.locator("textarea").last();
+    const grip = page.locator(".chat-composer-overlay .composer-resize-handle");
+    await grip.waitFor();
+    const initial = await composer.boundingBox();
+    const handle = await grip.boundingBox();
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 120, { steps: 4 });
+    await page.mouse.up();
     await composer.fill(second);
+    const resized = await composer.boundingBox();
+    const card = await page.locator(".chat-composer-overlay .chat-composer").boundingBox();
+    const background = await page.locator(".chat-composer-overlay").boundingBox();
+    assert.equal(resized.height, initial.height + 120, "typing preserves the dragged height");
+    assert.ok(background.y <= card.y && card.y <= resized.y, "the background covers the enlarged composer");
+    await grip.dblclick();
+    assert.equal((await composer.boundingBox()).height, initial.height, "double-click restores automatic sizing");
     await composer.press("Enter");
     await page.getByText(`${REPLY_PREFIX} ${second}.`, { exact: false }).first().waitFor();
     assert.equal(await composer.inputValue(), "", "a sent prompt leaves the composer");

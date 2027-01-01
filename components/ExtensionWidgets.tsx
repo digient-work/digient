@@ -168,6 +168,7 @@ export function ExtensionWidgets({ widgets, children }: { widgets: ExtensionWidg
                     height="6"
                     data-direction={widget.placement === "belowEditor" ? "down" : "up"}
                     focusable="false"
+                    data-ui-icon={widget.placement === "belowEditor" ? "pan-down" : "pan-up"}
                   >
                     <path
                       d={widget.placement === "belowEditor"

@@ -3,14 +3,16 @@
 import { useCallback, useSyncExternalStore } from "react";
 import {
   applyPalette, DEFAULT_PALETTE, isDarkTheme, isThemePreference, normalizePalette,
-  type ThemePalette, type ThemePreference, type ResolvedTheme,
+  readVisualEffect, type VisualEffect, type ThemePalette, type ThemePreference, type ResolvedTheme,
 } from "@/lib/theme";
-import { APP_PREF_KEYS, getPref, getPrefJson, onRemotePref, setPref, setPrefJson } from "@/lib/app-prefs";
+import { APP_PREF_KEYS, getPref, getPrefBool, getPrefJson, onRemotePref, setPref, setPrefBool, setPrefJson } from "@/lib/app-prefs";
 import { isTauriDesktop } from "@/lib/desktop-updater";
 
 export type { ThemePreference, ResolvedTheme } from "@/lib/theme";
 
 type ThemeState = {
+  frostedGlass: boolean;
+  visualEffect: VisualEffect;
   palette: ThemePalette;
   preference: ThemePreference;
   theme: ResolvedTheme;
@@ -18,7 +20,9 @@ type ThemeState = {
 
 type ToggleOrigin = { x: number; y: number };
 
-const SERVER_SNAPSHOT: ThemeState = { preference: "auto", theme: "light", palette: DEFAULT_PALETTE };
+const SERVER_SNAPSHOT: ThemeState = {
+  preference: "auto", theme: "light", palette: DEFAULT_PALETTE, frostedGlass: false, visualEffect: "off",
+};
 
 const listeners = new Set<() => void>();
 let state: ThemeState | null = null;
@@ -60,6 +64,30 @@ function setPalette(value: ThemePalette) {
   emit();
 }
 
+function applyGlass(enabled: boolean) {
+  document.documentElement.toggleAttribute("data-frosted-glass", enabled);
+  return enabled;
+}
+
+function applyVisualEffect(mode: VisualEffect) {
+  const { dataset } = document.documentElement;
+  if (mode === "off") delete dataset.visualEffect;
+  else dataset.visualEffect = mode;
+  return mode;
+}
+
+function setFrostedGlass(enabled: boolean, persist = true) {
+  state = { ...ensureState(), frostedGlass: applyGlass(enabled) };
+  if (persist) setPrefBool(APP_PREF_KEYS.frostedGlass, enabled);
+  emit();
+}
+
+function setVisualEffect(mode: VisualEffect, persist = true) {
+  state = { ...ensureState(), visualEffect: applyVisualEffect(mode) };
+  if (persist) setPref(APP_PREF_KEYS.visualEffect, mode);
+  emit();
+}
+
 function applyDomTheme(theme: ResolvedTheme): ThemePalette {
   const palette = normalizePalette(getPrefJson(paletteKey(theme)));
   document.documentElement.dataset.theme = theme;
@@ -74,7 +102,11 @@ function ensureState(): ThemeState {
 
   const preference = readStoredPreference();
   const theme = resolveTheme(preference);
-  state = { preference, theme, palette: applyDomTheme(theme) };
+  state = {
+    preference, theme, palette: applyDomTheme(theme),
+    frostedGlass: applyGlass(getPrefBool(APP_PREF_KEYS.frostedGlass, false)),
+    visualEffect: applyVisualEffect(readVisualEffect(getPref(APP_PREF_KEYS.visualEffect))),
+  };
   // The native window (and its macOS vibrancy behind the sidebar) starts from
   // the theme stored in the app config, which can disagree with this origin's
   // localStorage (another server port, a dev build, an interrupted toggle).
@@ -106,7 +138,7 @@ function setThemeState(preference: ThemePreference, theme: ResolvedTheme, persis
       // ignore storage errors (private mode, quota, etc.)
     }
   }
-  state = { preference, theme, palette };
+  state = { ...ensureState(), preference, theme, palette };
   emit();
 }
 
@@ -125,6 +157,8 @@ function ensureSystemListener(): void {
 
   const mql = window.matchMedia("(prefers-color-scheme: dark)");
   onRemotePref(key => {
+    if (key === APP_PREF_KEYS.frostedGlass) return setFrostedGlass(getPrefBool(key, false), false);
+    if (key === APP_PREF_KEYS.visualEffect) return setVisualEffect(readVisualEffect(getPref(key)), false);
     if (key !== APP_PREF_KEYS.theme && key !== paletteKey(ensureState().theme)) return;
     const preference = readStoredPreference();
     setThemeState(preference, resolveTheme(preference), false);
@@ -218,6 +252,10 @@ export function useTheme() {
     theme: snapshot.theme,
     palette: snapshot.palette,
     setPalette,
+    frostedGlass: snapshot.frostedGlass,
+    setFrostedGlass,
+    visualEffect: snapshot.visualEffect,
+    setVisualEffect,
     preference: snapshot.preference,
     setThemePreference,
     toggleTheme,

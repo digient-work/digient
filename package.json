@@ -122,7 +122,8 @@
     "typebox": "1.3.27",
     "undici": "8.12.4",
     "web-push": "^3.6.7",
-    "word-extractor": "1.0.4"
+    "word-extractor": "1.0.4",
+    "xz-decompress": "0.2.3"
   },
   "devDependencies": {
     "@lobehub/streamdown": "1.4.1",

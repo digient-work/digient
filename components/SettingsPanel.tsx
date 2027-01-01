@@ -1,8 +1,10 @@
 "use client";
 
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { VisualEffectLayer } from "./VisualEffectLayer";
 import { useI18n } from "@/hooks/useI18n";
 import { useDiffViewMode } from "@/hooks/useDiffViewMode";
 import { useProcessThinking } from "@/hooks/useProcessThinking";
@@ -74,8 +76,23 @@ interface Props {
   onProjectTrustChanged?: (cwd: string, status: ProjectTrustStatus) => void;
 }
 
+const sectionIcons: Record<SettingsSection, string> = {
+  "general": "preferences-system",
+  "remote-workspaces": "utilities-terminal",
+  "appearance": "preferences-desktop-theme",
+  "chats": "mail-message-new",
+  "phrases": "bookmarks",
+  "agent-behavior": "weather-storm",
+  "models": "cpu",
+  "skills": "applications-development",
+  "agents": "system-users",
+  "mcp": "network-server",
+  "plugins": "application-x-addon",
+};
+
 export function SettingsSectionIcon({ section, size = 16, strokeWidth = 1.8 }: { section: SettingsSection; size?: number; strokeWidth?: number }) {
   const common = {
+    "data-ui-icon": sectionIcons[section] ?? "computer",
     width: size,
     height: size,
     viewBox: "0 0 24 24",
@@ -153,7 +170,7 @@ function ChatSettings({
                     disabled={chatContentWidth === CHAT_CONTENT_WIDTH_DEFAULT}
                     onClick={() => setChatContentWidth(CHAT_CONTENT_WIDTH_DEFAULT)}
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="view-refresh">
                       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />
                     </svg>
                   </ConfigButton>
@@ -182,7 +199,7 @@ function ChatSettings({
                     disabled={fontSize === CHAT_CONTENT_FONT_SIZE_DEFAULT}
                     onClick={() => setFontSize(CHAT_CONTENT_FONT_SIZE_DEFAULT)}
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="view-refresh">
                       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />
                     </svg>
                   </ConfigButton>
@@ -455,7 +472,7 @@ function GeneralSettings({
       {webAuthEnabled && (
         <section className="settings-general-section">
           <ConfigButton variant="secondary" disabled={loggingOut} onClick={() => void logOut()}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="system-log-out">
               <path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
             </svg>
             {loggingOut ? t("auth.loggingOut") : t("auth.logOut")}
@@ -718,6 +735,7 @@ export function SettingsPanel({
       className="settings-dialog-backdrop"
     >
       <div className="settings-dialog-surface">
+        <VisualEffectLayer />
         <div ref={headerRef} className="settings-dialog-header">
           {isPhone && phone.level !== "home" && (() => {
             const backName = phone.level === "detail" ? sectionLabel : t("settings.title");
@@ -728,7 +746,7 @@ export function SettingsPanel({
                 onClick={goUpPhoneLevel}
                 aria-label={t("settings.backTo", { name: backName })}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ui-icon="go-previous">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
                 <span>{backName}</span>
@@ -763,7 +781,7 @@ export function SettingsPanel({
               );
             })}
           </nav>
-          <button type="button" onClick={onClose} title={t("i18n.close")} aria-label={t("i18n.close")} className="config-close-button settings-dialog-close">×</button>
+          <button type="button" onClick={onClose} title={t("i18n.close")} aria-label={t("i18n.close")} className="config-close-button settings-dialog-close"><IconGlyph glyph="×" /></button>
         </div>
 
         <main ref={mainRef} className="settings-dialog-main">
@@ -789,7 +807,7 @@ export function SettingsPanel({
                         </span>
                       )}
                     </span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="settings-phone-home-chevron">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="settings-phone-home-chevron" data-ui-icon="go-next">
                       <path d="m9 18 6-6-6-6" />
                     </svg>
                   </button>

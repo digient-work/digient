@@ -1,5 +1,5 @@
 import { APP_PREF_KEYS as keys } from "./app-prefs";
-import { normalizePalette } from "./theme";
+import { normalizePalette, VISUAL_EFFECTS } from "./theme";
 
 function palette(value: string) {
   try {
@@ -16,6 +16,8 @@ const rules = {
   [keys.locale]: oneOf("en", "zh-CN", "zh-TW"),
   [keys.theme]: oneOf("auto", "light", "dark"),
   [keys.lightPalette]: palette,
+  [keys.frostedGlass]: bool,
+  [keys.visualEffect]: oneOf(...VISUAL_EFFECTS, "true", "false"),
   [keys.darkPalette]: palette,
   [keys.chatWidth]: integer(640, 2000),
   [keys.chatFontSize]: integer(12, 24),

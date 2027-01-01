@@ -784,6 +784,7 @@ export const zhTWLocale: LocalePlugin = {
     "chat.findScope": "搜尋已載入且已展開的對話內容。",
     "chat.findEarlier": "載入較早的訊息",
     "chat.loadEarlier": "向上捲動以載入較早的訊息",
+    "chat.resizeComposer": "拖曳或按上下方向鍵調整輸入框高度，按兩下或按 Enter 恢復自動高度",
     "chat.scrollToLatest": "回到最新訊息",
     "chat.extensionRequest": "擴充功能請求",
     "chat.extensionExpiresIn": "{seconds} 秒後過期",

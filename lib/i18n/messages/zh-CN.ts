@@ -784,6 +784,7 @@ export const zhCNLocale: LocalePlugin = {
     "chat.findScope": "搜索已加载且已展开的对话内容。",
     "chat.findEarlier": "加载更早的消息",
     "chat.loadEarlier": "向上滚动以加载更早的消息",
+    "chat.resizeComposer": "拖动或按上下方向键调整输入框高度，双击或按回车恢复自动高度",
     "chat.scrollToLatest": "回到最新消息",
     "chat.extensionRequest": "扩展请求",
     "chat.extensionExpiresIn": "{seconds} 秒后过期",

@@ -94,7 +94,7 @@ function initialHidden(): Set<string> {
 
 function RepeatIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="media-playlist-repeat">
       <path d="M17 2l4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" />
     </svg>
   );
@@ -102,7 +102,7 @@ function RepeatIcon() {
 
 function ClockIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="appointment-soon"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
   );
 }
 
@@ -405,15 +405,15 @@ export function TaskCalendar({ sessions, snapshots, runningSessionIds, modeSwitc
             title={t("tasks.calendar.filter")}
             onClick={(event) => filterMenu(event.currentTarget)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="view-filter"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
             {hidden.size > 0 && <span className="task-cal-filter-badge" />}
           </button>
           <button type="button" className="task-cal-today" onClick={() => setAnchor(startOfDay(new Date()))}>{t("tasks.calendar.today")}</button>
           <button type="button" className="task-cal-icon-btn" aria-label={t("tasks.calendar.previous")} onClick={() => setAnchor((current) => stepAnchor(view, current, -1))}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="go-previous"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
           <button type="button" className="task-cal-icon-btn" aria-label={t("tasks.calendar.next")} onClick={() => setAnchor((current) => stepAnchor(view, current, 1))}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="go-next"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         </div>
       </div>
@@ -588,7 +588,7 @@ function CalendarPreview({
           <h3>{entry.title}</h3>
         </div>
         <button ref={closeRef} type="button" className="task-cal-icon-btn" aria-label={t("tasks.calendar.closePreview")} onClick={onClose}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" data-ui-icon="window-close"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div className="task-cal-preview-body">{body}</div>

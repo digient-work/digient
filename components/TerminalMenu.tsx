@@ -1,5 +1,6 @@
 "use client";
 
+import { IconGlyph } from "@/components/IconGlyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/hooks/useI18n";
@@ -64,7 +65,7 @@ export function TerminalMenu({ position, onPositionChange, onRestart, restartDis
         className={selected ? "is-selected" : undefined}
         onClick={() => choose(() => { if (!selected) onPositionChange?.(value); })}
       >
-        <span className="project-view-menu-check" aria-hidden="true">{selected ? "✓" : ""}</span>
+        <span className="project-view-menu-check" aria-hidden="true">{selected && <IconGlyph glyph="✓" />}</span>
         <span>{t(value === "bottom" ? "terminal.positionBottom" : "terminal.positionRight")}</span>
       </button>
     );
@@ -86,7 +87,7 @@ export function TerminalMenu({ position, onPositionChange, onRestart, restartDis
         title={t("terminal.options")}
         aria-label={t("terminal.options")}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-ui-icon="view-more">
           <circle cx="5" cy="12" r="1.65" /><circle cx="12" cy="12" r="1.65" /><circle cx="19" cy="12" r="1.65" />
         </svg>
       </button>

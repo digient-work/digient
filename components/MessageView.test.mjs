@@ -31,6 +31,16 @@ function renderMessage(message, props = {}) {
   );
 }
 
+test("only sent messages with text offer saving a phrase", () => {
+  const action = /class="message-add-phrase"/;
+  assert.match(renderMessage({ role: "user", content: "Hello" }), action);
+  assert.doesNotMatch(renderMessage({ role: "user", content: "  " }), action);
+  assert.doesNotMatch(renderMessage({ role: "assistant", content: [{ type: "text", text: "Hello" }] }), action);
+  assert.doesNotMatch(renderMessage({ role: "user", content: [
+    { type: "image", data: "aGVsbG8=", mimeType: "image/png" },
+  ] }), action);
+});
+
 test("image user messages hide SDK resize hints without mutating history", () => {
   const note = "[Image: original 2100x1180, displayed at 2000x1124. Multiply coordinates by 1.05 to map to original image.]";
   const message = { role: "user", content: [

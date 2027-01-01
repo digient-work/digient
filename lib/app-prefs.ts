@@ -11,6 +11,8 @@ export const APP_PREF_KEYS = {
   remoteWorkspaces: "pi-web:remote-workspaces",
   theme: "pi-theme",
   lightPalette: "pi-palette-light",
+  frostedGlass: "pi-frosted-glass",
+  visualEffect: "pi-iridescent-waves",
   darkPalette: "pi-palette-dark",
   fonts: "pi-fonts",
   chatBackground: "pi-chat-background",
