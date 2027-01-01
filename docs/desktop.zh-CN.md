@@ -18,6 +18,14 @@ npm run desktop:dev
 
 这个命令会启动现有的 Next.js dev server，并用原生窗口打开。它不会生成 standalone 服务或修改日常开发使用的 `.next/`。
 
+### 产品图标
+
+桌面应用和托盘使用 [`src-tauri/icons/`](../src-tauri/icons/) 中的产品图标。Windows 可执行文件在构建时嵌入 `icon.ico`。[`src-tauri/build.rs`](../src-tauri/build.rs) 监测整个图标目录的变更。替换资源后，重新运行 `npm run desktop:dev` 触发原生构建，仅刷新 Web 页面不会更新可执行文件中的图标。
+
+如果任务栏仍显示旧图标，先检查新生成的可执行文件。若文件已显示新图标，再检查固定的快捷方式是否仍指向旧版本。正式安装包需要重新构建才能包含新资源。
+
+用户可以在[外观设置](appearance.zh-CN.md)中更换应用内的界面图标。此操作不修改上述构建资源。
+
 ## 构建本机安装包
 
 ```bash
