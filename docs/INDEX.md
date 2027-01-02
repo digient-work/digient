@@ -1,6 +1,6 @@
 # Digient Works 文档索引
 
-共收录 79 份文档。点击文件名打开原文，路径以仓库根目录为准。
+共收录 82 份文档。点击文件名打开原文，路径以仓库根目录为准。
 
 更新时间采用北京时间（UTC+8）。首次收录已有文档时取最近一次 Git 提交时间，新增或修改中的文档取文件修改时间。
 
@@ -27,7 +27,7 @@
 | Digient 外观与界面图标 | [docs/appearance.zh-CN.md](appearance.zh-CN.md) | 2027-01-01 22:19:12 |
 | Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2027-01-01 23:43:30 |
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
-| digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2026-12-29 21:42:41 |
+| digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2027-01-02 14:39:13 |
 | Digient Desktop 签名发布 | [docs/desktop-updates.md](desktop-updates.md) | 2026-12-29 23:03:53 |
 | Digient Desktop 桌面 App | [docs/desktop.zh-CN.md](desktop.zh-CN.md) | 2027-01-01 22:19:12 |
 | Running Digient Web in Docker | [docs/docker.md](docker.md) | 2027-01-01 23:43:38 |
@@ -44,6 +44,7 @@
 | Pi Agent v0.1 | [docs/release-v0.1.md](release-v0.1.md) | 2026-12-29 23:04:25 |
 | Digient Works 版本管理与私有部署 | [docs/release.md](release.md) | 2027-01-01 23:43:34 |
 | Digient Desktop v1.0.6 | [docs/releases/v1.0.6.md](releases/v1.0.6.md) | 2027-01-02 08:28:59 |
+| Digient Desktop v1.0.7 | [docs/releases/v1.0.7.md](releases/v1.0.7.md) | 2027-01-02 14:39:13 |
 | Deploying the remote relay | [docs/remote-relay-deploy.md](remote-relay-deploy.md) | 2026-12-28 12:02:06 |
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |
@@ -106,6 +107,8 @@
 | --- | --- | --- |
 | CI and browser regression tests | [e2e/README.md](../e2e/README.md) | 2026-12-09 10:26:59 |
 | Pi Review Marks | [examples/pi-review-marks/README.md](../examples/pi-review-marks/README.md) | 2026-12-28 11:24:22 |
+| Pi Welcome | [examples/pi-welcome/README.md](../examples/pi-welcome/README.md) | 2027-01-02 14:18:46 |
+| **今日提示 · {{date}}** | [examples/pi-welcome/welcome.md](../examples/pi-welcome/welcome.md) | 2027-01-02 14:18:46 |
 | Third-party notices for Digient Works | [public/THIRD_PARTY_NOTICES.txt](../public/THIRD_PARTY_NOTICES.txt) | 2026-12-28 11:24:22 |
 | Catppuccin file icons | [public/icons/catppuccin/README.md](../public/icons/catppuccin/README.md) | 2026-12-28 11:24:22 |
 | pi-telemetry-server | [telemetry-server/README.md](../telemetry-server/README.md) | 2026-12-28 11:24:22 |

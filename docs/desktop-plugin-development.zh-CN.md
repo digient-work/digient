@@ -127,3 +127,7 @@ node_modules/.bin/eslint examples/pi-review-marks/index.ts examples/pi-review-ma
 - **动态内容**。[PluginWelcome](../components/PluginWelcome.tsx) 在普通文本中替换 `{{date}}`、`{{time}}`（客户端当地时间）和 `{{project}}`（项目目录名，聊天为空）。代码和链接地址不展开。实时业务数据可由已有服务定时生成 Markdown 并原子替换该文件。新建、切换项目、窗口重新聚焦或设置中的插件列表更新时重新读取，无后台轮询。包升级可能覆盖本地文件。
 - **渲染**。支持常用 Markdown 与 GFM 表格、列表、删除线。仅允许显式 HTTP(S) 链接，外链使用独立窗口并隔离 opener。图片只显示替代文字，原始 HTML 不执行。不要在公告中放置凭据或私密信息，全局公告可被该服务的已授权客户端看到。
 - **验证**。运行 `node --test lib/plugin-welcome.test.mjs`。手测时同时启用两份不同顺序的包，再禁用其中一份，检查公告顺序、切换项目后的内容隔离、窄屏滚动和首次发送后的隐藏行为。
+
+### 随机诗词（Desktop v1.0.7 起）
+
+[一诗迎客](https://github.com/liuhongtian/pi-chinese-poetry) 在 `piDesktop.welcome` 中同时声明 `"randomPoem": true` 和 `"markdown": "./.cache/welcome.md"`。每次欢迎页请求都从包内固定文件 `.cache/poems.sqlite` 只读抽取一首。插件负责建库与同步，宿主不执行插件 SQL 或下载诗库。表名为 poems，rowid 从 1 连续递增，最大值不超过 1000 万，markdown 列为不超过 16 KiB 的文本。抽取可能重复。数据库不存在、内容无效、抽到空行或读取失败时尝试使用声明的 Markdown 文件。普通公告包无需此选项。

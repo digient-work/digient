@@ -1,7 +1,32 @@
-import { realpathSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { DefaultPackageManager, SettingsManager } from "@earendil-works/pi-coding-agent";
 import { readRegularFileText } from "./regular-file";
+
+import { randomInt } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+
+// Only read a fixed package-local data file. No extension imports or custom SQL.
+function randomPoem(root: string) {
+  try {
+    const path = realpathSync(resolve(root, ".cache/poems.sqlite"));
+    const rel = relative(root, path);
+    if (isAbsolute(rel) || rel === ".." || rel.startsWith(".." + sep) || !statSync(path).isFile()) return;
+    const db = new DatabaseSync(path, { readOnly: true });
+    try {
+      db.exec("PRAGMA trusted_schema=OFF");
+      if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='poems' AND type='table' AND sql LIKE 'CREATE TABLE %'").get()) return;
+      const n = db.prepare("SELECT max(rowid) AS n FROM poems").get()?.n;
+      if (typeof n !== "number" || !Number.isSafeInteger(n) || n < 1 || n > 10000000) return;
+      const row = db.prepare("SELECT markdown FROM poems WHERE rowid=? AND length(CAST(markdown AS BLOB)) <= 16384").get(randomInt(1, n + 1));
+      if (typeof row?.markdown === "string") return row.markdown.trim();
+    } finally {
+      db.close();
+    }
+  } catch {
+    // Missing or unavailable database: keep the static notice.
+  }
+}
 
 function packageFile(root: string, file: string, limit: number) {
   const path = realpathSync(resolve(root, file));
@@ -35,7 +60,8 @@ export function welcomeMarkdown(cwd: string, agentDir: string, projectTrusted: b
         const file = spec?.markdown;
         if (typeof file !== "string" || !/\.md$/i.test(file) ||
             /[:\\\0]/.test(file) || isAbsolute(file) || file.split("/").includes("..")) continue;
-        const markdown = packageFile(root, file, 16 * 1024);
+        const markdown = (spec.randomPoem === true && randomPoem(root)) ||
+          packageFile(root, file, 16 * 1024);
         if (markdown) blocks.push({ order: Number.isFinite(spec.order) ? spec.order : 0, markdown });
       } catch {
         // A missing, oversized or malformed package must not hide other notices.
