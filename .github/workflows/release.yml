@@ -101,6 +101,17 @@ jobs:
         run: |
           npm run release:verify
 
+      - name: Read versioned release notes
+        id: notes
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const { version } = JSON.parse(readFileSync('src-tauri/digient-desktop-package.json', 'utf8'));
+          const body = readFileSync(`docs/releases/v${version}.md`, 'utf8').trim();
+          appendFileSync(process.env.GITHUB_OUTPUT, 'body=' + JSON.stringify(body) + '\n');
+          NODE
+
       - name: Prepare packaged Next.js server
         env:
           # A release checkout has no `.pi/` (gitignored), so the payload
@@ -135,10 +146,7 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: Digient Desktop v__VERSION__
-          releaseBody: |
-            Digient Desktop v__VERSION__
-
-            [MIT license and attribution](https://github.com/digient-work/digient/blob/v__VERSION__/NOTICE.md)
+          releaseBody: ${{ fromJSON(steps.notes.outputs.body) }}
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
@@ -163,7 +171,7 @@ jobs:
           # A prerelease is never served by the updater. Say so explicitly
           # instead of relying on the value tauri-action used when it first
           # created the draft (v0.7.3 ended up marked prerelease).
-          gh release edit "v$version" --draft=false --latest --prerelease=false
+          gh release edit "v$version" --draft=false --latest --prerelease=false --notes-file "docs/releases/v$version.md"
 
   # A partially failed matrix leaves the release a draft and skips `manifest`,
   # which is correct — but it was also completely silent. Four consecutive

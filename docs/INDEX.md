@@ -1,6 +1,6 @@
 # Digient Works 文档索引
 
-共收录 78 份文档。点击文件名打开原文，路径以仓库根目录为准。
+共收录 79 份文档。点击文件名打开原文，路径以仓库根目录为准。
 
 更新时间采用北京时间（UTC+8）。首次收录已有文档时取最近一次 Git 提交时间，新增或修改中的文档取文件修改时间。
 
@@ -10,7 +10,7 @@
 
 | 文件标题 | 文件名 | 更新时间 |
 | --- | --- | --- |
-| Digient Works - Development Notes | [AGENTS.md](../AGENTS.md) | 2026-12-28 22:07:10 |
+| Digient Works - Development Notes | [AGENTS.md](../AGENTS.md) | 2027-01-02 08:28:43 |
 | Digient Web | [CONTEXT.md](../CONTEXT.md) | 2026-12-28 11:24:22 |
 | Contributing to Digient Web | [CONTRIBUTING.md](../CONTRIBUTING.md) | 2026-12-28 11:24:22 |
 | MIT License | [LICENSE](../LICENSE) | 2026-05-27 14:10:55 |
@@ -40,9 +40,10 @@
 | 原生主题：fork 的视觉层 | [docs/native-theme.zh-CN.md](native-theme.zh-CN.md) | 2026-11-01 14:58:38 |
 | Digient Works 运维手册 | [docs/operations.md](operations.md) | 2026-12-28 12:02:06 |
 | Historical ownership boundaries | [docs/ownership-boundaries.md](ownership-boundaries.md) | 2026-12-28 11:24:22 |
-| Digient Desktop GitHub 发版操作手册 | [docs/release-runbook.zh-CN.md](release-runbook.zh-CN.md) | 2026-12-29 23:03:53 |
+| Digient Desktop GitHub 发版操作手册 | [docs/release-runbook.zh-CN.md](release-runbook.zh-CN.md) | 2027-01-02 08:28:44 |
 | Pi Agent v0.1 | [docs/release-v0.1.md](release-v0.1.md) | 2026-12-29 23:04:25 |
 | Digient Works 版本管理与私有部署 | [docs/release.md](release.md) | 2027-01-01 23:43:34 |
+| Digient Desktop v1.0.6 | [docs/releases/v1.0.6.md](releases/v1.0.6.md) | 2027-01-02 08:28:59 |
 | Deploying the remote relay | [docs/remote-relay-deploy.md](remote-relay-deploy.md) | 2026-12-28 12:02:06 |
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |

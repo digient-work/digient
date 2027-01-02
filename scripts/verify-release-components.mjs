@@ -11,6 +11,14 @@ import {
 
 const local = await readLocalComponentVersions();
 const problems = [];
+const notesPath = `docs/releases/v${local["digient-desktop"]}.md`;
+const notes = await readFile(join(rootDir, notesPath), "utf8").catch(error => {
+  if (error.code === "ENOENT") return "";
+  throw error;
+});
+if (!/^## 变更说明\s+[-*] +\S/m.test(notes)) {
+  problems.push(`Add release notes under "## 变更说明" in ${notesPath}`);
+}
 if (!process.argv.includes("--offline")) {
   const latest = await fetchLatestRelease(componentRepositories["digient-desktop"], { allowMissing: true });
   if (latest && compareVersions(local["digient-desktop"], latest.version) <= 0) {

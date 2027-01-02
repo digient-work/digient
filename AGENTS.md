@@ -4,6 +4,12 @@
 
 Do all project work on local `main` tracking `origin/main` at https://github.com/digient-work/digient.git. This supersedes conflicting branch instructions below and in `docs/`. The previous repository (`legacy`) and branches `legacy-main` and `remote-workspace` are retained for reference.
 
+## 发布版本必须添加变更说明
+
+每次正式发布版本（包括桌面端、Web 端和补丁版本），必须在发布前编写本版变更说明，并随版本一起发布。说明应基于上个正式版以来的实际改动，写清用户可感知的变化、影响范围及必要的升级操作。仅列版本号、下载链接或许可证不算变更说明。缺少说明时先补齐再发布。
+
+桌面端按 [发版操作手册](docs/release-runbook.zh-CN.md) 新增 `docs/releases/v<版本号>.md`，与版本文件、文档索引一起提交。发布后核对 GitHub Release 正文与该版本说明一致。
+
 ## 文档索引维护
 
 每次生成、新增或更新文档时，必须在同一次变更中同步更新[文档索引](docs/INDEX.md)。重命名、移动或删除文档时也要同步更新，确保文件标题、文件名链接和更新时间准确。

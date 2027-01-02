@@ -48,6 +48,10 @@ npm run version:web -- 1.0.2
 
 ## 3. 校验并推送
 
+在 `docs/releases/` 新增与标签同名的 Markdown 文件，例如 `v1.0.6.md`。在“## 变更说明”下用项目符号列出本版实际变化，并按需说明升级操作。保留指向对应标签的许可证与第三方声明链接。工作流将使用整份文件作为 GitHub Release 正文，缺少本版说明会阻止发布。
+
+执行 `node scripts/update-doc-index.mjs` 和 `node scripts/update-doc-index.mjs --check`，将说明和 `docs/INDEX.md` 与版本文件一起暂存。
+
 ```powershell
 npm run release:verify
 npm test
@@ -90,6 +94,8 @@ gh run list --repo digient-work/digient --workflow release.yml --limit 3 --json 
 ```
 
 ## 5. 验收正式版
+
+- [ ] 核对公开 Release 的变更说明与发布提交中的对应版本文件一致。
 
 - [ ] 在 [Releases](https://github.com/digient-work/digient/releases) 确认目标版本标为 Latest，标签指向预期提交。
 - [ ] 核对三份安装包，分别为 Windows x64 的 `.exe`、Linux x64 的 `.deb` 和 macOS Apple Silicon 的 `.dmg`。

@@ -110,6 +110,16 @@ test("a failed release build is reported instead of failing silently", async () 
   assert.match(workflow, /needs: \[build, manifest\]/);
 });
 
+test("desktop drafts and published releases use the current version's change notes", async () => {
+  const { version } = JSON.parse(await readText(join(root, "src-tauri/digient-desktop-package.json"), "utf8"));
+  const notes = await readText(join(root, "docs/releases", `v${version}.md`), "utf8");
+  assert.match(notes, /^## 变更说明\s+[-*] +\S/m);
+  const workflow = await readText(join(root, ".github/workflows/release.yml"), "utf8");
+  assert.ok(workflow.includes("docs/releases/v${version}.md"));
+  assert.ok(workflow.includes("releaseBody: ${{ fromJSON(steps.notes.outputs.body) }}"));
+  assert.match(workflow, /gh release edit .*--draft=false .*--notes-file "docs\/releases\/v\$version.md"/);
+});
+
 test("the manifest job only publishes when every platform succeeded", async () => {
   // `needs: build` covers the whole matrix, so one failed platform keeps the
   // release a draft. Publishing a release that is missing a platform's
