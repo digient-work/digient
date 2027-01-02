@@ -34,4 +34,21 @@ try {
 await check(["**test poem**"]);
 await writeFile(dir + "/settings.json", JSON.stringify({ packages: [] }));
 await check([]);
+// Use the real tenant package in this disposable home. Never sync over the network.
+const { seedTenantExtensions } = await import("./bin/tenant-extensions.mjs");
+seedTenantExtensions(dir);
+const poetry = dir + "/npm/node_modules/pi-chinese-poetry";
+const { setPreference, preference, cacheDir } = await import(poetry + "/start.mjs");
+await import(poetry + "/worker.mjs");
+assert.ok(cacheDir.startsWith(dir + "/"));
+setPreference("繁体");
+assert.equal(preference(), "繁体");
+const poems = new DatabaseSync(cacheDir + "/poems.sqlite");
+try {
+  poems.exec("CREATE TABLE poems(markdown TEXT); INSERT INTO poems VALUES ('春眠不觉晓')");
+} finally {
+  poems.close();
+}
+await check(["春眠不觉晓"]);
+console.log("Tenant poetry package, writable cache, OpenCC and welcome endpoint verified.");
 console.log("Welcome endpoint passed authentication, Markdown fallback, SQLite and removal checks.");

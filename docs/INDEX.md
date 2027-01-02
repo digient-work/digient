@@ -1,6 +1,6 @@
 # Digient Works 文档索引
 
-共收录 83 份文档。点击文件名打开原文，路径以仓库根目录为准。
+共收录 84 份文档。点击文件名打开原文，路径以仓库根目录为准。
 
 更新时间采用北京时间（UTC+8）。首次收录已有文档时取最近一次 Git 提交时间，新增或修改中的文档取文件修改时间。
 
@@ -46,11 +46,12 @@
 | Digient Desktop v1.0.6 | [docs/releases/v1.0.6.md](releases/v1.0.6.md) | 2027-01-02 08:28:59 |
 | Digient Desktop v1.0.7 | [docs/releases/v1.0.7.md](releases/v1.0.7.md) | 2027-01-02 14:39:13 |
 | Digient Web 1.0.3 · Linux amd64 | [docs/releases/web-v1.0.3.md](releases/web-v1.0.3.md) | 2027-01-02 16:00:20 |
+| Digient Web 1.0.4 · Linux amd64 | [docs/releases/web-v1.0.4.md](releases/web-v1.0.4.md) | 2027-01-02 18:44:24 |
 | Deploying the remote relay | [docs/remote-relay-deploy.md](remote-relay-deploy.md) | 2026-12-28 12:02:06 |
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |
 | Scheduled（定时任务）设计 Spec | [docs/scheduled-tasks-spec.md](scheduled-tasks-spec.md) | 2026-10-08 11:28:46 |
-| Digient Web 账号开通与 Digient Desktop 首次登录 | [docs/tenant-create-user.md](tenant-create-user.md) | 2026-12-30 22:56:58 |
+| Digient Web 账号开通与 Digient Desktop 首次登录 | [docs/tenant-create-user.md](tenant-create-user.md) | 2027-01-02 18:44:24 |
 | Digient Web 多租户部署 | [docs/tenant-deployment.md](tenant-deployment.md) | 2027-01-01 23:43:43 |
 | Digient Web 企业管理 | [docs/tenant-enterprise.md](tenant-enterprise.md) | 2026-12-28 12:02:06 |
 | Digient Web 内网与 FRP 部署（liuhongtian.com） | [docs/tenant-frp.md](tenant-frp.md) | 2026-12-28 12:05:44 |

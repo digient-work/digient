@@ -15,7 +15,10 @@ test("tenant defaults are installed once and respect personal package settings",
   write(join(root, "package.json"), manifest);
   const names = Object.keys(manifest.dependencies);
   const lock = read(new URL("../deploy/tenants/extensions/package-lock.json", import.meta.url));
-  assert.equal(names.length, 5);
+  assert.equal(names.length, 6);
+  assert.equal(manifest.dependencies["pi-chinese-poetry"], "0.2.0");
+  mkdirSync(join(root, "node_modules", "opencc-js"), { recursive: true });
+  write(join(root, "node_modules", "opencc-js", "package.json"), { name: "opencc-js" });
   assert.deepEqual(lock.packages[""].dependencies, manifest.dependencies);
   assert.doesNotMatch(JSON.stringify(lock), /pi-cursor-sdk|@cursor\/sdk/);
   assert.equal(manifest.dependencies["wait-input"], "1.0.0");
@@ -52,6 +55,29 @@ test("tenant defaults are installed once and respect personal package settings",
   assert.deepEqual(read(join(other, "settings.json")), {
     theme: "light", packages: [saved, "npm:personal", ...names.slice(1).map(name => "npm:" + name)],
   });
+  const poetry = dir => join(dir, "npm", "node_modules", "pi-chinese-poetry");
+  assert.equal(read(join(poetry(agent), "node_modules/opencc-js/package.json")).name, "opencc-js");
+  mkdirSync(join(poetry(agent), ".cache"));
+  write(join(poetry(agent), ".cache/status.json"), { count: 12 });
+  seedTenantExtensions(agent, root);
+  assert.equal(read(join(poetry(agent), ".cache/status.json")).count, 12);
+  for (const dir of [poetry(other), join(root, "node_modules/pi-chinese-poetry")]) {
+    assert.equal(lstatSync(join(dir, ".cache"), { throwIfNoEntry: false }), undefined);
+  }
+
+  for (const personal of [false, true]) {
+    const dir = join(root, "upgrade-" + personal);
+    mkdirSync(dir);
+    const prior = { ...manifest.dependencies };
+    delete prior["pi-chinese-poetry"];
+    write(join(dir, ".pi-default-extensions.json"), prior);
+    const disabled = { source: "npm:pi-chinese-poetry@0.1.0", extensions: [] };
+    write(join(dir, "settings.json"), { packages: personal ? [disabled] : [] });
+    seedTenantExtensions(dir, root);
+    seedTenantExtensions(dir, root);
+    assert.deepEqual(read(join(dir, "settings.json")).packages, personal ? [disabled] : ["npm:pi-chinese-poetry"]);
+    assert.equal(Boolean(lstatSync(poetry(dir), { throwIfNoEntry: false })), !personal);
+  }
 });
 
 test("upgrade retires only image-managed Cursor links and keeps personal packages", t => {

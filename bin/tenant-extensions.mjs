@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 
@@ -19,8 +19,22 @@ function save(file, data) {
   renameSync(temp, file);
 }
 
-// Only code is shared (read-only image). Pi settings, credentials and data
-// stay in each user's home volume. Remember removals across container restarts.
+// Poetry writes .cache next to its entry point. The welcome reader deliberately
+// rejects a cache symlink outside the package. Stage a complete private copy
+// on the home volume, including OpenCC so it survives a runtime rollback.
+function installPoetry(source, target) {
+  mkdirSync(dirname(target), { recursive: true });
+  const temp = mkdtempSync(target + ".tmp-");
+  try {
+    cpSync(source, temp, { recursive: true });
+    cpSync(join(dirname(source), "opencc-js"), join(temp, "node_modules", "opencc-js"), { recursive: true });
+    renameSync(temp, target);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+// Keep settings and data on each user's home volume. Remember removals across restarts.
 export function seedTenantExtensions(agent, root = "/app/tenant-extensions") {
   const defaults = read(join(root, "package.json")).dependencies;
   if (!defaults) throw new Error("Missing tenant extensions");
@@ -64,13 +78,20 @@ export function seedTenantExtensions(agent, root = "/app/tenant-extensions") {
       const spec = typeof item === "string" ? item : item?.source;
       return spec === source || spec?.startsWith(source + "@");
     });
-    const target = join(root, "node_modules", name);
+    const bundled = join(root, "node_modules", name);
+    const target = name === "pi-chinese-poetry" ? join(agent, ".tenant-extensions", name) : bundled;
     const link = join(agent, "npm", "node_modules", name);
     const spec = "file:" + target;
-    if (!configured && (!Object.hasOwn(deps, name) || deps[name] === spec)) {
+    const existing = lstatSync(link, { throwIfNoEntry: false });
+    const personalCopy = target !== bundled && existing &&
+      (!existing.isSymbolicLink() || resolve(dirname(link), readlinkSync(link)) !== resolve(target));
+    if (!configured && !personalCopy && (!Object.hasOwn(deps, name) || deps[name] === spec)) {
+      if (target !== bundled && !lstatSync(target, { throwIfNoEntry: false })) {
+        installPoetry(bundled, target);
+      }
       if (!existsSync(join(target, "package.json"))) throw new Error("Missing extension: " + name);
       mkdirSync(dirname(link), { recursive: true });
-      if (!lstatSync(link, { throwIfNoEntry: false })) symlinkSync(target, link, "junction");
+      if (!existing) symlinkSync(target, link, "junction");
       if (!existsSync(join(link, "package.json"))) throw new Error("Invalid extension: " + name);
       deps[name] ??= spec;
       packages.push(source);

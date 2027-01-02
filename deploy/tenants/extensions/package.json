@@ -6,6 +6,7 @@
     "pi-knowledge": "0.16.6",
     "billion-context": "0.1.219",
     "@kismet2496/pi-feishu-bridge": "1.1.1",
-    "wait-input": "1.0.0"
+    "wait-input": "1.0.0",
+    "pi-chinese-poetry": "0.2.0"
   }
 }
