@@ -4,24 +4,26 @@
 
 **Digient Desktop** is the macOS, Windows and Linux app. **Digient Web** provides the browser interface and server. Both are built on [pi](https://github.com/earendil-works/pi). The server package is `digient`, with the commands `digient` and `dg`.
 
-Desktop and Web versions start at 1.0.0 and advance independently. Deploy Digient Web privately from source or [public GHCR images](./docs/ghcr-deployment.zh-CN.md). See [versioning and deployment](./docs/release.md).
+Desktop and Web versions start at 1.0.0 and advance independently. The desktop installer bundles a Digient Web server. Deploy Digient Web privately from source or [public GHCR images](./docs/ghcr-deployment.zh-CN.md). See [versioning and deployment](./docs/release.md).
 
 ## Features
 
-- Browse and resume past Pi sessions by project, without digging through terminal history or `.jsonl` files.
-- Talk to the agent in real time inside a desktop window, with thinking, tool calls, context usage, cost, and compaction state all visible.
+- Browse and resume past Pi sessions by project, without digging through terminal history or `.jsonl` files. The sidebar also has a Chats section for conversations outside any project.
+- Talk to the agent in real time in a desktop window or the browser, with thinking, tool calls, context usage, cost, and compaction state all visible.
 - Continue from any earlier message as a branch, or fork the conversation into an independent session.
-- Manage models, OAuth/API keys, custom model configuration, skills, and plugins.
-- Switch Git worktrees from the sidebar and browse project files.
+- Manage models, OAuth/API keys, custom model configuration, skills, plugins, MCP servers, and agents.
+- Switch Git worktrees from the sidebar, browse project files, and open a workspace terminal.
 - Scheduled tasks: run a saved prompt in a new session on a schedule (hourly, daily, weekly, a custom cron expression, or once). They run while the app is open, even with its window hidden, default to read-only tools, catch up once after a sleep, and notify you when a run succeeds or fails.
-- Preview source code, diffs, Markdown, images, audio, PDF, and DOCX files.
-- Dark mode, automatic session naming, a completion sound, and restored run state.
+- Preview source code, diffs, Markdown, images, audio, PDF, and DOCX files, and review artifacts plus inline HTML/SVG previews from the conversation.
+- Connect Digient Desktop to a remote Digient Web workspace.
+- [Customize appearance and interface icons](./docs/appearance.zh-CN.md): frosted glass, visual effects, separate GNOME icon themes for light and dark mode, a resizable composer, and saved phrases.
+- Dark mode, automatic session naming, a completion sound, and restored run state. The interface is available in English, Simplified Chinese, and Traditional Chinese.
 
 ![Digient Desktop light mode](./docs/screenshots/pi-agent-light.webp)
 
 ![Digient Desktop dark mode](./docs/screenshots/pi-agent-dark.webp)
 
-**[Deployment guide](./docs/deployment.md) · [Operations handbook](./docs/operations.md) · [Desktop releases](./docs/desktop-updates.md)**
+**[Deployment guide](./docs/deployment.md) · [Operations handbook](./docs/operations.md) · [Desktop releases](./docs/desktop-updates.md) · [Appearance](./docs/appearance.zh-CN.md)**
 
 Repository: [digient-work/digient](https://github.com/digient-work/digient)
 
@@ -29,7 +31,7 @@ Repository: [digient-work/digient](https://github.com/digient-work/digient)
 
 ### Install The Desktop App
 
-Download an installer from [GitHub Releases](https://github.com/digient-work/digient/releases) or use Homebrew on macOS.
+Download an installer from [GitHub Releases](https://github.com/digient-work/digient/releases), build from source with the [desktop guide](./docs/desktop.zh-CN.md), or use Homebrew on macOS.
 
 - Mac: download the `aarch64.dmg` on Apple Silicon, open it, and drag the app into `Applications`.
 - Mac with [Homebrew](https://brew.sh): install from this repository's tap. The tap is added from the repo URL, so the first command is needed once:
@@ -56,6 +58,10 @@ Official releases support Macs (Apple Silicon) running macOS 11 or later, Window
 
 Before signed auto-updates can be used for the first time, an older build without the updater has to be replaced by manually installing a signed one. Upgrades then happen from Settings.
 
+### Deploy Digient Web
+
+Digient Web is for private deployment. The root package stays `private: true` and is not published to npm. On a Linux x86-64 host you can [use the public GHCR images](./docs/ghcr-deployment.zh-CN.md), or follow the [deployment guide](./docs/deployment.md) to build from source or Compose. A single instance is for one trusted user. When each person needs separate credentials, sessions, and a workspace, use [tenant deployment](./docs/tenant-deployment.md). Digient Desktop can then [connect to those instances as remote workspaces](./docs/remote-workspaces.md).
+
 ### Use Existing Pi Data
 
 Digient Desktop reads Pi's local data directory by default:
@@ -76,7 +82,7 @@ Model keys and session data stay on your machine. The file-browsing API only all
 
 ## Update Checks And Upgrades
 
-Download desktop builds from [GitHub Releases](https://github.com/digient-work/digient/releases). Digient Desktop checks for new releases automatically. You can install signed updates from Settings → General.
+Download desktop builds from [GitHub Releases](https://github.com/digient-work/digient/releases). Digient Desktop checks for new releases automatically. You can install signed updates from Settings → General. For Digient Web upgrades, see [container release and upgrade](./docs/web-release.zh-CN.md).
 
 ## HTTP Proxy
 
@@ -110,7 +116,7 @@ Waiting reports are kept in `~/.pi/agent/pi-web/telemetry.json` (14 days at most
 ### Requirements
 
 - macOS 11+ (Apple Silicon), Windows 10/11 x64, or Linux x64 with WebKitGTK 4.1 and GTK 3
-- Node.js 22 (recommended)
+- Node.js 22.19 or a later 22.x release
 - npm
 - Rust 1.85+
 - macOS: Xcode Command Line Tools
@@ -213,6 +219,10 @@ instrumentation.ts     Next.js server-side HTTP proxy initialization
 
 - [Pi SDK maintenance](./docs/fork-sync.zh-CN.md)
 - [Desktop updates and releases](./docs/desktop-updates.md)
+- [Desktop app build](./docs/desktop.zh-CN.md)
+- [Appearance and interface icons](./docs/appearance.zh-CN.md)
+- [Public GHCR image deployment](./docs/ghcr-deployment.zh-CN.md)
+- [Remote workspaces](./docs/remote-workspaces.md)
 - [Git worktrees](./docs/worktrees.md)
 - [Pi session and project architecture](./AGENTS.md)
 

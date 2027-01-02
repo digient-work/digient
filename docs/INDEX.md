@@ -15,15 +15,15 @@
 | Contributing to Digient Web | [CONTRIBUTING.md](../CONTRIBUTING.md) | 2026-12-28 11:24:22 |
 | MIT License | [LICENSE](../LICENSE) | 2026-05-27 14:10:55 |
 | Digient Works · 项目来源与许可声明 | [NOTICE.md](../NOTICE.md) | 2026-12-28 11:24:22 |
-| Digient Works | [README.md](../README.md) | 2027-01-01 23:43:18 |
-| Digient Works（数码体） | [README.zh-CN.md](../README.zh-CN.md) | 2027-01-01 23:43:22 |
+| Digient Works | [README.md](../README.md) | 2027-01-02 22:25:39 |
+| Digient Works（数码体） | [README.zh-CN.md](../README.zh-CN.md) | 2027-01-02 22:25:36 |
 
 ## 项目文档
 
 | 文件标题 | 文件名 | 更新时间 |
 | --- | --- | --- |
 | 参与贡献 Digient Web | [docs/CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) | 2026-12-28 11:24:22 |
-| Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2027-01-01 23:43:26 |
+| Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2027-01-02 22:25:36 |
 | Digient 外观与界面图标 | [docs/appearance.zh-CN.md](appearance.zh-CN.md) | 2027-01-02 20:44:28 |
 | Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2027-01-01 23:43:30 |
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
