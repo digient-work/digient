@@ -1,6 +1,6 @@
 {
   "name": "digient",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Digient Web, the server for Digient Works",
   "homepage": "https://github.com/digient-work/digient#readme",

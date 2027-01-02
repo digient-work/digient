@@ -6,12 +6,12 @@
 
 | 用途 | 公开镜像 |
 | --- | --- |
-| 单实例 | `ghcr.io/digient-work/digient-web:1.0.2` |
-| 租户工作区 | `ghcr.io/digient-work/digient-runtime:1.0.2` |
-| 租户管理 | `ghcr.io/digient-work/digient-admin:1.0.2` |
-| 租户网关 | `ghcr.io/digient-work/digient-gateway:1.0.2` |
+| 单实例 | `ghcr.io/digient-work/digient-web:1.0.3` |
+| 租户工作区 | `ghcr.io/digient-work/digient-runtime:1.0.3` |
+| 租户管理 | `ghcr.io/digient-work/digient-admin:1.0.3` |
+| 租户网关 | `ghcr.io/digient-work/digient-gateway:1.0.3` |
 
-示例固定使用 [Web 1.0.2](https://github.com/digient-work/digient/releases/tag/web-v1.0.2)。四个镜像也都有 `latest` 标签。生产部署建议固定版本，记录拉取时显示的 Digest，并与对应 Web Release 的 SHA-256 核对。桌面端的版本号独立。
+示例固定使用 [Web 1.0.3](https://github.com/digient-work/digient/releases/tag/web-v1.0.3)。四个镜像也都有 `latest` 标签。生产部署建议固定版本，记录拉取时显示的 Digest，并与对应 Web Release 的 SHA-256 核对。桌面端的版本号独立。
 
 ## 方案一　单实例直接运行
 
@@ -32,7 +32,7 @@ printf 'PI_WEB_PASSWORD=%s\nPI_WEB_ALLOWED_HOSTS=digient.test\n' "$(openssl rand
 ### 2. 拉取并启动
 
 ```bash
-VERSION=1.0.2
+VERSION=1.0.3
 docker pull "ghcr.io/digient-work/digient-web:$VERSION"
 docker run -d --name digient-web --restart unless-stopped \
   --env-file .env -e PI_CODING_AGENT_DIR=/home/node/.pi/agent \
@@ -70,7 +70,7 @@ ssh -N -L 127.0.0.1:30141:127.0.0.1:30141 admin@your-server
 mkdir digient-tenants && cd digient-tenants
 umask 077
 mkdir enterprise
-VERSION=1.0.2
+VERSION=1.0.3
 BASE="https://raw.githubusercontent.com/digient-work/digient/web-v$VERSION/deploy/tenants"
 curl -fsSLo compose.yaml "$BASE/compose.yaml"
 curl -fsSLo compose.ghcr.yaml "$BASE/compose.ghcr.yaml"

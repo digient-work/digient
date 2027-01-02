@@ -31,6 +31,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           node -e "const v=process.argv[1], lock=require('./package-lock.json');if(!require('./package.json').private || [lock.version, lock.packages[''].version, require('./src-tauri/resources/component-versions.json').components.find(c=>c.id==='digient-web').version].some(x=>x!==v)) process.exit(1)" "$version"
           echo "DIGIENT_WEB_VERSION=$version" >> "$GITHUB_ENV"
+          grep -qx '## 变更说明' "docs/releases/web-v$version.md"
           node --test scripts/tenants.test.mjs scripts/tenant-admin.test.mjs scripts/tenant-extensions.test.mjs
           export DIGIENT_WEB_VERSION="$version" PI_WEB_PASSWORD="$(openssl rand -hex 24)"
           for dir in . deploy/tenants; do
@@ -47,9 +48,10 @@ jobs:
           docker run --rm digient-admin node --input-type=module -e "await import('./scripts/tenant-admin.mjs'); await import('./scripts/tenant-self.mjs')"
           docker run --rm digient-runtime node --check bin/tenant-runtime.mjs
           # Traffic over the Docker bridge must use an explicitly allowed host.
-          docker run -d --name smoke -p 127.0.0.1:30141:30141 -e PI_WEB_ALLOWED_HOSTS=web.test -e PI_WEB_PASSWORD="$(openssl rand -hex 24)" digient-web
+          docker run -d --name smoke -p 127.0.0.1:30141:30141 -e PI_CODING_AGENT_DIR=/tmp/digient-welcome-smoke -e PI_WEB_ALLOWED_HOSTS=web.test -e PI_WEB_PASSWORD="$(openssl rand -hex 24)" digient-web
           trap 'docker rm -f smoke' EXIT
           curl --retry 15 --retry-all-errors --retry-delay 2 -fsS -H 'Host: web.test' http://127.0.0.1:30141/api/web-auth | jq -e '.enabled and (.authenticated == false)'
+          docker exec -i smoke node --input-type=module < scripts/smoke-web-welcome.mjs
       - name: Publish public images and non-latest Web release
         env:
           GH_TOKEN: ${{ github.token }}

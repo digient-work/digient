@@ -4,6 +4,8 @@ set -euo pipefail
 version=${DIGIENT_WEB_VERSION:?}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tag="web-v$version"
+changes="docs/releases/$tag.md"
+grep -qx '## 变更说明' "$changes"
 names=(web runtime admin gateway)
 registry=ghcr.io/digient-work
 base=orgs/digient-work/packages/container
@@ -29,8 +31,8 @@ DOCKER_CONFIG=$(mktemp -d)
 trap 'docker logout ghcr.io >/dev/null' EXIT
 echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 notes="$RUNNER_TEMP/web-release.md"
-cat > "$notes" <<EOF
-Digient Web $version · Linux amd64
+cat "$changes" > "$notes"
+cat >> "$notes" <<EOF
 
 单实例使用 web，多租户部署使用同版本的 runtime、admin 和 gateway。下列公开镜像可匿名拉取，无需登录 GHCR。
 

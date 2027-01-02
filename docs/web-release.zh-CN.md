@@ -4,8 +4,8 @@
 
 ## 发布新版本
 
-1. 在 main 上运行 `npm run sync`。选择未使用且高于上次 Web 发布的版本，执行 `npm run version:web -- 1.0.2`（换成目标版本）。执行 `npm run release:verify -- --offline` 校验组件清单。在线校验还要求桌面版升版，单独发布 Web 时无需运行。
-2. 执行 `node --test scripts/tenants.test.mjs scripts/tenant-admin.test.mjs scripts/tenant-extensions.test.mjs scripts/release-workflows.test.mjs`，检查差异后将根目录 package.json、package-lock.json 和 src-tauri/resources/component-versions.json 随功能改动提交并推送。
+1. 在 main 上运行 `npm run sync`。选择未使用且高于上次 Web 发布的版本，执行 `npm run version:web -- 1.0.3`（换成目标版本）。执行 `npm run release:verify -- --offline` 校验组件清单。在线校验还要求桌面版升版，单独发布 Web 时无需运行。
+2. 在 `docs/releases/web-vX.Y.Z.md` 编写含“## 变更说明”的本版说明，执行 `node scripts/update-doc-index.mjs` 并将说明和索引随版本提交。执行 `node --test lib/plugin-welcome.test.mjs scripts/tenants.test.mjs scripts/tenant-admin.test.mjs scripts/tenant-extensions.test.mjs scripts/release-workflows.test.mjs`，检查差异后将根目录 package.json、package-lock.json 和 src-tauri/resources/component-versions.json 随功能改动提交并推送。
 3. 在 [Publish public Digient Web images](https://github.com/digient-work/digient/actions/workflows/release-web.yml) 选择 main 手动运行，也可以执行 `gh workflow run release-web.yml --ref main`。工作流使用仓库令牌，四个容器包必须保持公开、关联本仓库并授予其 Actions 写权限。新增或重建的包如默认为私有，在 GitHub 的 Package settings 中改为 Public，确认后重跑。
 4. 确认四个镜像的版本标签和 latest 指向相同摘要，检查 [发布列表](https://github.com/digient-work/digient/releases) 中 Web 标签对应构建提交，Latest 仍为桌面版。中途失败先查看日志，同一提交可重跑并复用已推送的固定版本。若已有同名标签或其他提交的镜像，先核对已发布内容，使用新版本修复，不覆盖旧版本。
 
@@ -20,7 +20,7 @@ Linux x86-64 主机可[直接使用 GHCR 镜像部署](ghcr-deployment.zh-CN.md)
 沿用根目录 .env 和原项目名。覆盖文件只替换镜像来源，保留原挂载和回环端口。
 
 ```bash
-export DIGIENT_WEB_VERSION=1.0.2
+export DIGIENT_WEB_VERSION=1.0.3
 dc=(docker compose -f compose.yaml -f compose.ghcr.yaml)
 "${dc[@]}" config --quiet
 "${dc[@]}" pull
@@ -35,7 +35,7 @@ dc=(docker compose -f compose.yaml -f compose.ghcr.yaml)
 
 ```bash
 cd deploy/tenants
-export DIGIENT_WEB_VERSION=1.0.2
+export DIGIENT_WEB_VERSION=1.0.3
 dc=(docker compose -f compose.yaml -f compose.ghcr.yaml)
 "${dc[@]}" config --quiet
 "${dc[@]}" pull
