@@ -1,6 +1,6 @@
 cask "digient" do
-  version "1.0.5"
-  sha256 "7f973a3b538a7b859a815ea06056531968d124d405aef928bceb3d323e51f958"
+  version "1.0.6"
+  sha256 "f0db38749da1d4ba9cb780b7078fb8eda083d284dfda8b51adff92812369f21d"
 
   url "https://github.com/digient-work/digient/releases/download/v#{version}/Digient.Desktop_#{version}_macOS_aarch64.dmg"
   name "Digient Desktop"
