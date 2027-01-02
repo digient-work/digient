@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawCyber, drawFireworks, drawRust, drawSound } from "@/lib/visual-effects";
+import { EFFECT_GROUPS } from "@/lib/theme";
+import { drawCyber, drawDream, drawFlight, drawSnow, drawSound } from "@/lib/dynamic-effects";
+import { drawForest, drawGarden, drawOcean, drawStars, drawSteam, drawWasteland } from "@/lib/static-effects";
+import { drawFireworks, drawRust } from "@/lib/visual-effects";
 import { useTheme } from "@/hooks/useTheme";
 
 /** A low-resolution decorative layer. Randomize the oscillators once so
@@ -16,6 +19,8 @@ export function VisualEffectLayer({ paused = false }: { paused?: boolean }) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const dynamic = EFFECT_GROUPS.dynamic.some(mode => visualEffect === mode);
+    const seed = Math.random() * 1000;
     const bands = [185, 225, 275, 325, 195].map((hue, index) => ({
       hue, center: 0.08 + index * 0.21,
       phase: Math.random() * Math.PI * 2,
@@ -65,7 +70,16 @@ export function VisualEffectLayer({ paused = false }: { paused?: boolean }) {
         case "sound": drawSound(ctx, time); break;
         case "fireworks": drawFireworks(ctx, time); break;
         case "cyber": drawCyber(ctx, time); break;
+        case "dream": drawDream(ctx, time, seed); break;
+        case "snow": drawSnow(ctx, time); break;
+        case "flight": drawFlight(ctx, time); break;
         case "rust": drawRust(ctx); break;
+        case "wasteland": drawWasteland(ctx); break;
+        case "steam": drawSteam(ctx); break;
+        case "stars": drawStars(ctx); break;
+        case "ocean": drawOcean(ctx); break;
+        case "forest": drawForest(ctx); break;
+        case "garden": drawGarden(ctx); break;
       }
       ctx.restore();
     }
@@ -81,7 +95,7 @@ export function VisualEffectLayer({ paused = false }: { paused?: boolean }) {
     function sync() {
       cancelAnimationFrame(frame);
       previous = performance.now();
-      if (visualEffect !== "rust" && !suspended && !document.hidden && !reduced.matches) frame = requestAnimationFrame(animate);
+      if (dynamic && !suspended && !document.hidden && !reduced.matches) frame = requestAnimationFrame(animate);
     }
     pause.current = value => { suspended = value; sync(); };
     const observer = new ResizeObserver(([entry]) => {
@@ -90,8 +104,8 @@ export function VisualEffectLayer({ paused = false }: { paused?: boolean }) {
       if (visualEffect !== "waves") {
         // Keep sparks circular and pixels square even on portrait screens.
         const ratio = Math.min(1.5, 980 / Math.max(width, height));
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
+        canvas.width = Math.max(1, Math.round(width * ratio));
+        canvas.height = Math.max(1, Math.round(height * ratio));
       }
       spread = Math.min(1, Math.max(0.4, width / Math.max(1, height)));
       draw();

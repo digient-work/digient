@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "appVersion": "1.0.7",
+  "appVersion": "1.0.8",
   "components": [
     {
       "id": "digient-desktop",
       "repository": "digient-work/digient",
-      "version": "1.0.7"
+      "version": "1.0.8"
     },
     {
       "id": "pi",
@@ -15,7 +15,7 @@
     {
       "id": "digient-web",
       "repository": "digient-work/digient",
-      "version": "1.0.4"
+      "version": "1.0.5"
     }
   ]
 }

@@ -1,4 +1,8 @@
-export const VISUAL_EFFECTS = ["off", "waves", "sound", "fireworks", "cyber", "rust"] as const;
+export const EFFECT_GROUPS = {
+  dynamic: ["waves", "sound", "fireworks", "cyber", "dream", "snow", "flight"],
+  static: ["rust", "wasteland", "steam", "stars", "ocean", "forest", "garden"],
+} as const;
+export const VISUAL_EFFECTS = ["off", ...EFFECT_GROUPS.dynamic, ...EFFECT_GROUPS.static] as const;
 export type VisualEffect = typeof VISUAL_EFFECTS[number];
 
 // The original switch stored a boolean string under the same preference key.

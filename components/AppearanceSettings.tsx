@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { useTheme } from "@/hooks/useTheme";
-import { DEFAULT_PALETTE, THEME_OPTIONS, VISUAL_EFFECTS } from "@/lib/theme";
+import { DEFAULT_PALETTE, THEME_OPTIONS, EFFECT_GROUPS, type VisualEffect } from "@/lib/theme";
 import { isTauriDesktop, openPathNative } from "@/lib/desktop-native";
 import { ConfigButton, ConfigSwitch } from "./SettingsUi";
 import { ThemeIcon } from "./ThemeIcon";
@@ -34,6 +34,14 @@ export function AppearanceSettings() {
     }
   };
 
+  function effectOption(mode: VisualEffect) {
+    return <label key={mode}>
+      <input type="radio" name="visual-effect" className="sr-only" value={mode}
+        checked={visualEffect === mode} onChange={() => setVisualEffect(mode)} />
+      {t(`settings.effect.${mode}`)}
+    </label>;
+  }
+
   return (
     <div className="settings-appearance settings-general">
       <h2 className="settings-general-title">{t("settings.appearance")}</h2>
@@ -59,17 +67,17 @@ export function AppearanceSettings() {
           <ConfigSwitch label={t("settings.frostedGlass")} describedBy="glass-hint"
             checked={frostedGlass} onChange={setFrostedGlass} />
         </div>
-        <div className="settings-option visual-effect-row">
+        <div className="settings-option visual-effect-row" role="radiogroup" aria-labelledby="effect-label">
           <span className="settings-option-title" id="effect-label">{t("settings.visualEffect")}</span>
-          <div className="settings-choice-group visual-effect-options" role="radiogroup" aria-labelledby="effect-label">
-            {VISUAL_EFFECTS.map(mode => (
-              <label key={mode}>
-                <input type="radio" name="visual-effect" className="sr-only" value={mode}
-                  checked={visualEffect === mode} onChange={() => setVisualEffect(mode)} />
-                {t(`settings.effect.${mode}`)}
-              </label>
-            ))}
-          </div>
+          <div className="settings-choice-group visual-effect-off">{effectOption("off")}</div>
+          {(["dynamic", "static"] as const).map(group => (
+            <div key={group} className="visual-effect-group" role="group" aria-labelledby={`effect-${group}`}>
+              <span id={`effect-${group}`}>{t(`settings.effect.${group}`)}</span>
+              <div className="settings-choice-group visual-effect-options">
+                {EFFECT_GROUPS[group].map(effectOption)}
+              </div>
+            </div>
+          ))}
         </div>
         <div className="theme-palette">
           <div className="theme-palette-row">

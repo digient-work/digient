@@ -7,39 +7,6 @@ function line(ctx: Brush, x: number, y: number, x2: number, y2: number) {
   ctx.stroke();
 }
 
-export function drawSound(ctx: Brush, time: number) {
-  const { width: w, height: h } = ctx.canvas;
-  const ink = ctx.createLinearGradient(0, 0, w, 0);
-  ink.addColorStop(0, "#00c8ad");
-  ink.addColorStop(0.35, "#0087ff");
-  ink.addColorStop(0.7, "#9042ff");
-  ink.addColorStop(1, "#ff2e8b");
-  ctx.strokeStyle = ink;
-  ctx.lineCap = "round";
-  const beat = Math.pow(0.5 + Math.cos(time * 10) * 0.5, 4);
-  const count = Math.max(40, Math.round(w / 8));
-  for (let i = 0; i < count; i++) {
-    const u = (i + 0.5) / count;
-    const x = u * w;
-    const pulse = Math.sin(u * 12 + time * 2) * Math.cos(u * 6 - time * 3);
-    const level = Math.abs(pulse) * (0.68 + 0.32 * Math.sin(i * 71 + time * 9));
-    const amplitude = 2 + h * (0.03 + 0.28 * level + 0.08 * beat) * (0.4 + 0.6 * Math.sin(u * Math.PI));
-    ctx.lineWidth = w / count * 0.55;
-    line(ctx, x, h / 2 - amplitude, x, h / 2 + amplitude);
-  }
-  ctx.lineWidth = 1.6;
-  for (let j = 0; j < 7; j++) {
-    ctx.globalAlpha = 0.7 - j * 0.08;
-    ctx.beginPath();
-    for (let x = 0; x <= w; x += 2) {
-      const u = x / w;
-      const y = Math.sin(u * 15 + time * 3 + j * 0.2) * Math.cos(u * 7 - time * 2);
-      ctx.lineTo(x, h * (0.5 + (0.25 + 0.08 * beat) * y));
-    }
-    ctx.stroke();
-  }
-}
-
 // Each launch has a stable position and velocity throughout its lifetime.
 export function drawFireworks(ctx: Brush, time: number) {
   const { width: w, height: h } = ctx.canvas;
@@ -76,47 +43,6 @@ export function drawFireworks(ctx: Brush, time: number) {
       ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
     }
     ctx.globalAlpha = 1;
-  }
-}
-
-export function drawCyber(ctx: Brush, time: number) {
-  const { width: w, height: h } = ctx.canvas;
-  const horizon = h * 0.65;
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#101850");
-  sky.addColorStop(0.6, "#8b23cf");
-  sky.addColorStop(0.65, "#ff27a4");
-  sky.addColorStop(0.72, "#351179");
-  sky.addColorStop(1, "#111036");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-  const radius = Math.min(w, h) * 0.2;
-  const sun = ctx.createLinearGradient(0, horizon - 2 * radius, 0, horizon);
-  sun.addColorStop(0, "#ffcc62");
-  sun.addColorStop(1, "#ff008c");
-  ctx.fillStyle = sun;
-  for (let i = -radius; i < radius; i += 6) {
-    const span = Math.sqrt(radius ** 2 - i ** 2);
-    ctx.fillRect(w * 0.5 - span, horizon - radius + i, 2 * span, 4 - i / radius * 2);
-  }
-  for (let x = 0; x < w; x += 19) {
-    const height = (0.06 + 0.36 * Math.abs(Math.sin(x * 17))) * h * Math.abs(2 * x / w - 1);
-    ctx.fillStyle = "#100e3e";
-    ctx.fillRect(x, horizon - height, 19, height);
-    ctx.fillStyle = x % 2 ? "#00edff" : "#ff44cc";
-    ctx.fillRect(x, horizon - height, 2, height);
-    for (let y = 6; y < height; y += 8) {
-      if (Math.sin(x * y + time) > 0) ctx.fillRect(x + 6, horizon - y, 8, 2);
-    }
-    const drop = (x * 73 + time * (42 + x % 41)) % horizon;
-    ctx.fillRect(x, drop, 1.5, 12);
-  }
-  ctx.strokeStyle = "#21eaff";
-  ctx.lineWidth = 1.5;
-  for (let i = -15; i <= 15; i++) line(ctx, w / 2 + i * 6, horizon, w / 2 + i * 83, h);
-  for (let i = 0; i < 13; i++) {
-    const y = horizon + (h - horizon) * (((i + time * 1.6) % 13) / 13) ** 2;
-    line(ctx, 0, y, w, y);
   }
 }
 

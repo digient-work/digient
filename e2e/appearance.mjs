@@ -32,6 +32,8 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:process.env.E2E_BROWSER_CHANNEL});
 try{
+  const moving = ['waves','sound','fireworks','cyber','dream','snow','flight'];
+  const fixed = ['rust','wasteland','steam','stars','ocean','forest','garden'];
   await checkIconThemes(browser,url,out,process.env.E2E_ICON_ARCHIVE);
   for(const theme of ['light','dark'])for(const width of [1464,1280,1024,800,640,390,320]){
     const page=await browser.newPage({viewport:{width,height:820},colorScheme:theme,reducedMotion:'reduce'});
@@ -42,7 +44,11 @@ try{
     const modes=page.getByRole('radiogroup',{name:'Visual effects',exact:true});
     const radio=mode=>modes.locator('input[value="'+mode+'"]');
     const chooseEffect=mode=>radio(mode).locator('..').click();
-    assert.equal(await modes.getByRole('radio').count(),6);
+    assert.equal(await modes.getByRole('radio').count(),15);
+    for (const [label, modesInGroup] of [['Dynamic',moving],['Static',fixed]]) {
+      const group = modes.getByRole('group',{name:label,exact:true});
+      assert.deepEqual(await group.locator('input').evaluateAll(els=>els.map(el=>el.value)),modesInGroup);
+    }
     assert.ok(await modes.evaluate(el=>el.scrollWidth<=el.clientWidth));
     const waves=radio('waves');
     const effectLayer=page.locator('.settings-dialog-surface > .visual-effect-layer');
@@ -80,20 +86,23 @@ try{
       assert.ok(await shell.evaluate(el=>el.toDataURL())===paused);
       await page.emulateMedia({reducedMotion:'reduce'});
     }
-    for(const mode of ['sound','fireworks','cyber','rust']) {
+    for(const mode of [...moving.slice(1),...fixed]) {
       await chooseEffect(mode);
       assert.equal(await modes.locator('input:checked').count(),1);
       assert.equal(await page.locator('html').getAttribute('data-visual-effect'),mode);
       assert.equal(await page.evaluate(()=>localStorage.getItem('pi-iridescent-waves')),mode);
       if(width===1280 || width===320) {
         await page.screenshot({path:out+'/'+mode+'-'+theme+'-'+width+'.png'});
+        const still = await effectLayer.evaluate(el=>el.toDataURL());
+        await page.waitForTimeout(100);
+        assert.ok(await effectLayer.evaluate(el=>el.toDataURL())===still, mode+' reduced motion');
         await page.emulateMedia({reducedMotion:'no-preference'});
         const changed=await effectLayer.evaluate(async el=>{
           const initial=el.toDataURL();
           await new Promise(resolve=>setTimeout(resolve,200));
           return el.toDataURL()!==initial;
         });
-        assert.equal(changed,mode!=='rust',mode+' motion');
+        assert.equal(changed,moving.includes(mode),mode+' motion');
         await page.emulateMedia({reducedMotion:'reduce'});
       }
     }
@@ -173,9 +182,9 @@ try{
   await zh.goto(url);
   const options=zh.getByRole('radiogroup',{name:'幻彩效果'});
   await options.waitFor();
-  assert.deepEqual(await options.locator('label').allTextContents(),['关闭','波浪','音波','烟花','赛博','铁锈']);
+  assert.deepEqual(await options.locator('label').allTextContents(),['关闭','波浪','音波','烟花','赛博','梦境','冬雪','翱翔','铁锈','废土','蒸汽','星空','海洋','森林','庭院']);
   assert.ok(await options.getByRole('radio',{name:'波浪'}).isChecked());
-  for (const mode of ['sound','fireworks','cyber','rust','waves']) {
+  for (const mode of [...moving.slice(1),...fixed,'waves']) {
     await options.locator('input[value="'+mode+'"]').locator('..').click();
     await zh.reload();
     await options.waitFor();

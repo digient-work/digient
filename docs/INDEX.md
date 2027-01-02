@@ -1,6 +1,6 @@
 # Digient Works 文档索引
 
-共收录 84 份文档。点击文件名打开原文，路径以仓库根目录为准。
+共收录 86 份文档。点击文件名打开原文，路径以仓库根目录为准。
 
 更新时间采用北京时间（UTC+8）。首次收录已有文档时取最近一次 Git 提交时间，新增或修改中的文档取文件修改时间。
 
@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | 参与贡献 Digient Web | [docs/CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) | 2026-12-28 11:24:22 |
 | Digient Works（数码体） | [docs/README.zh-CN.md](README.zh-CN.md) | 2027-01-01 23:43:26 |
-| Digient 外观与界面图标 | [docs/appearance.zh-CN.md](appearance.zh-CN.md) | 2027-01-01 22:19:12 |
+| Digient 外观与界面图标 | [docs/appearance.zh-CN.md](appearance.zh-CN.md) | 2027-01-02 20:44:28 |
 | Digient Works 部署指南 | [docs/deployment.md](deployment.md) | 2027-01-01 23:43:30 |
 | 插件发现：初步设计 | [docs/design/plugin-discovery.md](design/plugin-discovery.md) | 2026-11-17 22:29:47 |
 | digient-desktop 插件开发与桌面接入方案 | [docs/desktop-plugin-development.zh-CN.md](desktop-plugin-development.zh-CN.md) | 2027-01-02 16:00:20 |
@@ -45,8 +45,10 @@
 | Digient Works 版本管理与私有部署 | [docs/release.md](release.md) | 2027-01-01 23:43:34 |
 | Digient Desktop v1.0.6 | [docs/releases/v1.0.6.md](releases/v1.0.6.md) | 2027-01-02 08:28:59 |
 | Digient Desktop v1.0.7 | [docs/releases/v1.0.7.md](releases/v1.0.7.md) | 2027-01-02 14:39:13 |
+| Digient Desktop v1.0.8 | [docs/releases/v1.0.8.md](releases/v1.0.8.md) | 2027-01-02 21:25:46 |
 | Digient Web 1.0.3 · Linux amd64 | [docs/releases/web-v1.0.3.md](releases/web-v1.0.3.md) | 2027-01-02 16:00:20 |
 | Digient Web 1.0.4 · Linux amd64 | [docs/releases/web-v1.0.4.md](releases/web-v1.0.4.md) | 2027-01-02 18:44:24 |
+| Digient Web 1.0.5 · Linux amd64 | [docs/releases/web-v1.0.5.md](releases/web-v1.0.5.md) | 2027-01-02 21:25:47 |
 | Deploying the remote relay | [docs/remote-relay-deploy.md](remote-relay-deploy.md) | 2026-12-28 12:02:06 |
 | Remote relay with end-to-end encryption — design | [docs/remote-relay.md](remote-relay.md) | 2026-11-03 00:45:29 |
 | Digient Desktop 远程工作区 | [docs/remote-workspaces.md](remote-workspaces.md) | 2026-12-28 12:02:06 |
