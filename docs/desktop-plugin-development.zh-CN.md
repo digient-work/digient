@@ -1,19 +1,20 @@
 # digient-desktop 插件开发与桌面接入方案
 
-原方案基于 `remote-workspace` 的 `3e777df2` 和 Pi SDK 1.10.0。当前 `main` 锁定 Pi SDK 1.12.0。先运行[书签样例](../examples/pi-review-marks/README.md)，再按第 3 节开发宿主快捷操作。本次交付包含可安装的 Pi 包、测试和设计文档，宿主行为保持原样。
+原方案基于 `remote-workspace` 的 `3e777df2` 和 Pi SDK 1.10.0。当前 `main` 锁定 Pi SDK 1.12.0。先运行[书签样例](../examples/pi-review-marks/README.md)，再按第 3 节开发宿主快捷操作。欢迎页 Markdown 已实现，见第 6 节和[公告样例](../examples/pi-welcome/README.md)。
 
 ## 1. 能力与边界
 
 | 需求 | 安装后现在就能使用 | 需要桌面宿主实现 |
 | --- | --- | --- |
+| 新会话欢迎页 | 在包中声明 piDesktop.welcome，副标题下自动展示 Markdown | 已实现 |
 | 侧栏、顶栏、配置 | 用 `pi.registerCommand` 注册命令，`ctx.ui.select/input/confirm` 收集配置 | 将选定命令固定到侧栏或顶栏，点击后打开同一对话框 |
 | 状态栏 | `ctx.ui.setStatus(key, text)` 更新输入框下方的状态行，传 `undefined` 清除 | 本例无需改造。当前状态行只显示文字，不把命令文本当按钮 |
 | 气泡 | 通过 `getBranch()` 找消息，按条目 ID 记录书签。也能用 `sendMessage` 新增自定义气泡 | 在现有消息操作区加命令，自动带上该条目的 ID。常驻星标需要独立的状态投影 |
 | 工作区 | 自定义气泡提供相对文件链接，用户点击后由桌面打开文件 | 如需直接打开标签页或切换面板，使用宿主已实现的工作区操作，见第 4 节 |
 
-四项可独立使用。只做状态的扩展只需订阅生命周期并调用 setStatus。仅做配置的命令可以没有状态、消息和文件操作。没有桌面快捷操作时，标准命令仍可在 Pi CLI 运行。
+五项可独立使用。只做状态的扩展只需订阅生命周期并调用 setStatus。仅做配置的命令可以没有状态、消息和文件操作。没有桌面快捷操作时，标准命令仍可在 Pi CLI 运行。
 
-[贡献范围](../CONTRIBUTING.md)排除了通用 UI 插槽系统和 Digient Web 专有扩展 API。因此建议在本分支做**用户固定现有命令**的功能。包中不放前端脚本、桌面专用清单或额外协议字段。安装后自动发现命令，按钮由用户选择固定。若产品要求安装即自动占用指定位置，需要另行调整产品范围，当前方案不会自动布置按钮。
+[贡献范围](../CONTRIBUTING.md)排除了通用 UI 插槽系统和 Digient Web 专有扩展 API。因此建议在本分支做**用户固定现有命令**的功能。快捷操作不依赖前端脚本、桌面专用清单或额外协议字段。欢迎公告是本分支单独支持的只读包元数据。安装后自动发现命令，按钮由用户选择固定。若产品要求安装即自动占用指定位置，需要另行调整产品范围，当前方案不会自动布置按钮。
 
 ## 2. 从零到可安装的 Pi 包
 
@@ -104,3 +105,25 @@ node_modules/.bin/eslint examples/pi-review-marks/index.ts examples/pi-review-ma
 | 回归 | 运行相关 rpc-manager、会话隔离和文件链接测试，以及仓库的 e2e/send-reply.mjs 门禁。桌面与窄屏分别检查菜单和键盘操作 |
 
 回滚时先取消固定，禁用或移除包并重建会话。历史 custom 条目和已插入的消息留在原会话，不重写 JSONL。升级 SDK 时复核命令解析、createCommandContext、生命周期和 UI 回答路径。
+
+## 6. 新会话欢迎页 Markdown（已实现）
+
+从仓库根目录运行 `pi install ./examples/pi-welcome`，新建会话。修改 [welcome.md](../examples/pi-welcome/welcome.md) 可更换内容。现有 Pi 包只需在 package.json 根对象中合并以下字段，并确保 npm 包的 files 包含 Markdown 文件。
+
+```json
+{
+  "piDesktop": {
+    "welcome": {
+      "markdown": "./welcome.md",
+      "order": 10
+    }
+  }
+}
+```
+
+- **位置和生命周期**。ChatWindow 的 isEmptyNew 控制 [NewSessionWelcome](../components/NewSessionWelcome.tsx)。公告紧跟项目副标题，进入对话时一起卸载，不创建 AgentSession、不写入消息、不占用模型上下文。没有公告时维持原布局。Pi CLI 忽略 piDesktop，样例另提供标准命令 `/welcome-notice`。
+- **发现**。[GET /api/plugins/welcome](../app/api/plugins/welcome/route.ts) 在检查 cwd 访问范围后，按 Pi 全局和可信项目设置查找已安装目录。无项目的聊天只用全局包。禁用包或配置 `extensions: []` 后跳过。相同真实目录去重。缺失或无效声明独立跳过，不安装依赖、不导入扩展、不拉取远程公告。
+- **限制**。markdown 为包内相对 .md 文件名，使用正斜杠。禁止绝对路径、上级目录和跳出包目录的链接。包清单最多 256 KiB，单条公告最多 16 KiB。order 为数值，默认 0，升序取前 8 条，同序按全局再项目的配置顺序。长内容在区域内滚动。
+- **动态内容**。[PluginWelcome](../components/PluginWelcome.tsx) 在普通文本中替换 `{{date}}`、`{{time}}`（客户端当地时间）和 `{{project}}`（项目目录名，聊天为空）。代码和链接地址不展开。实时业务数据可由已有服务定时生成 Markdown 并原子替换该文件。新建、切换项目、窗口重新聚焦或设置中的插件列表更新时重新读取，无后台轮询。包升级可能覆盖本地文件。
+- **渲染**。支持常用 Markdown 与 GFM 表格、列表、删除线。仅允许显式 HTTP(S) 链接，外链使用独立窗口并隔离 opener。图片只显示替代文字，原始 HTML 不执行。不要在公告中放置凭据或私密信息，全局公告可被该服务的已授权客户端看到。
+- **验证**。运行 `node --test lib/plugin-welcome.test.mjs`。手测时同时启用两份不同顺序的包，再禁用其中一份，检查公告顺序、切换项目后的内容隔离、窄屏滚动和首次发送后的隐藏行为。

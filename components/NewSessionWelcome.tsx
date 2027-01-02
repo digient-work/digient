@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PluginWelcome } from "./PluginWelcome";
 import { useI18n } from "@/hooks/useI18n";
 
 interface Props {
@@ -40,6 +41,7 @@ export function NewSessionWelcome({ cwd, isChat }: Props) {
           ? t("welcome.subtitleChat")
           : t("welcome.subtitleProject", { project })}
       </p>
+      <PluginWelcome key={isChat ? "chat" : cwd} cwd={isChat ? "" : cwd ?? ""} project={isChat ? "" : project ?? ""} />
     </div>
   );
 }

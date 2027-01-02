@@ -582,6 +582,9 @@ export function PluginsConfig({
 }) {
   const { t } = useI18n();
   const [data, setData] = useState<PluginsResponse | null>(null);
+  useEffect(() => {
+    if (data) window.dispatchEvent(new Event("plugins:changed"));
+  }, [data]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(() => getLastSettingsSelection("plugins", cwd));

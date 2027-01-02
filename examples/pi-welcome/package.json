@@ -1,0 +1,12 @@
+{
+  "name": "pi-welcome",
+  "version": "0.1.0",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "files": ["index.ts", "welcome.md"],
+  "pi": { "extensions": ["./index.ts"] },
+  "piDesktop": {
+    "welcome": { "markdown": "./welcome.md", "order": 10 }
+  },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" }
+}

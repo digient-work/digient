@@ -13047,3 +13047,25 @@ html.dark .artifacts-thumb[data-tone="data"] { --tone: #4fc1d6; }
 .ansi-cell-1, .ansi-cell-2 { display: inline-block; text-align: center; text-decoration: inherit; }
 .ansi-cell-1 { width: 1ch; }
 .ansi-cell-2 { width: 2ch; }
+
+.plugin-welcome {
+  margin-top: 14px;
+  width: min(100%, 620px);
+  max-height: min(32dvh, 300px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-body);
+  color: var(--text-muted);
+}
+
+.plugin-welcome .markdown-body + .markdown-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: var(--hairline) solid var(--border);
+}
+
+.plugin-welcome :is(ul, ol, pre, table, blockquote) {
+  text-align: start;
+}
+
+.my-auto:has(> .new-session-welcome .plugin-welcome) { max-height: 100%; overflow-y: auto; }
